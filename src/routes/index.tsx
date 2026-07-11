@@ -1,24 +1,73 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import portrait from "@/assets/portrait.jpg";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <section className="mx-auto max-w-6xl px-6 pt-16 pb-24 sm:pt-24">
+      <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+        <div className="flex flex-col justify-center">
+          <p className="eyebrow">Édition — Été 2026</p>
+          <h1 className="mt-6 font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+            Enquêter <br />
+            <span className="italic text-muted-foreground">avec méthode,</span>
+            <br />
+            raconter avec justesse.
+          </h1>
+          <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Mathys Gautier, journaliste en formation à l’École de Journalisme de
+            Sciences Po Paris. Terrain de prédilection&nbsp;: le datajournalisme,
+            l’OSINT et les enquêtes au long cours — de la Seine-Saint-Denis
+            jusqu’à Helsinki.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
+            <Link
+              to="/portfolio"
+              className="group inline-flex items-center gap-3 border border-foreground bg-foreground px-6 py-3 text-background transition-colors hover:bg-background hover:text-foreground"
+            >
+              Voir les articles
+              <span className="transition-transform group-hover:translate-x-1">→</span>
+            </Link>
+            <Link to="/contact" className="border-b border-foreground pb-1">
+              Prendre contact
+            </Link>
+          </div>
+
+          <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
+            {[
+              { k: "15+", v: "Reportages publiés" },
+              { k: "18", v: "Émissions produites" },
+              { k: "3", v: "Terrains de prédilection" },
+            ].map((s) => (
+              <div key={s.v}>
+                <dt className="font-serif text-3xl">{s.k}</dt>
+                <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  {s.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <figure className="relative">
+          <div className="absolute -inset-x-4 -inset-y-4 border border-border" aria-hidden />
+          <img
+            src={portrait}
+            alt="Portrait de Mathys Gautier"
+            width={1024}
+            height={1280}
+            className="relative aspect-[4/5] w-full object-cover grayscale"
+          />
+          <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span>Mathys Gautier</span>
+            <span>Paris — 2026</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
   );
 }
