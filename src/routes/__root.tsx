@@ -120,6 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
 const navItems = [
   { to: "/", label: "Accueil" },
   { to: "/portfolio", label: "Portfolio" },
+  { to: "/dataviz", label: "Dataviz" },
   { to: "/parcours", label: "Parcours" },
   { to: "/contact", label: "Contact" },
 ] as const;
