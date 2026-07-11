@@ -12,10 +12,10 @@ function Home() {
         <div className="flex flex-col justify-center">
           <p className="eyebrow uppercase">Datajournaliste en devenir</p>
           <h1 className="mt-6 font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
-            Enquêter <br />
-            <span className="italic text-muted-foreground">avec méthode,</span>
+            Fouiller et croiser <br />
+            <span className="italic text-muted-foreground">les données,</span>
             <br />
-            raconter avec justesse.
+            pour décrypter le réel.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Mathys Gautier, journaliste en formation à l’École de Journalisme de
