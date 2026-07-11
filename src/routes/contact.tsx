@@ -49,14 +49,6 @@ function Contact() {
                 </a>
               </dd>
             </div>
-            <div>
-              <dt className="eyebrow">Téléphone</dt>
-              <dd className="mt-2 font-serif text-2xl">+33 6 37 86 15 03</dd>
-            </div>
-            <div>
-              <dt className="eyebrow">Basé à</dt>
-              <dd className="mt-2 font-serif text-2xl">Paris, France</dd>
-            </div>
           </dl>
         </div>
 
