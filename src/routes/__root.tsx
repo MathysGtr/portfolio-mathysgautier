@@ -131,7 +131,7 @@ function SiteHeader() {
         <Link to="/" className="group flex items-baseline gap-2">
           <span className="font-serif text-xl leading-none">Mathys Gautier</span>
           <span className="hidden text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:inline">
-            DATAJOURNALISTE
+            {"\n"}
           </span>
         </Link>
         <nav className="flex items-center gap-6 text-sm">
