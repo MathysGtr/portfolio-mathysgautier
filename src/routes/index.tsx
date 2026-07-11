@@ -40,7 +40,7 @@ function Home() {
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
               { k: "15+", v: "Reportages publiés" },
-              { k: "18", v: "Émissions produites" },
+              { k: "18", v: "podcasts réalisés" },
               { k: "3", v: "Terrains de prédilection" },
             ].map((s) => (
               <div key={s.v}>
