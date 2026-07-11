@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ParcoursRouteImport } from './routes/parcours'
+import { Route as DatavizRouteImport } from './routes/dataviz'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -22,6 +23,11 @@ const PortfolioRoute = PortfolioRouteImport.update({
 const ParcoursRoute = ParcoursRouteImport.update({
   id: '/parcours',
   path: '/parcours',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatavizRoute = DatavizRouteImport.update({
+  id: '/dataviz',
+  path: '/dataviz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -38,12 +44,14 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/contact': typeof ContactRoute
+  '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contact' | '/parcours' | '/portfolio'
+  fullPaths: '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contact' | '/parcours' | '/portfolio'
-  id: '__root__' | '/' | '/contact' | '/parcours' | '/portfolio'
+  to: '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
+  id: '__root__' | '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactRoute: typeof ContactRoute
+  DatavizRoute: typeof DatavizRoute
   ParcoursRoute: typeof ParcoursRoute
   PortfolioRoute: typeof PortfolioRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/parcours'
       fullPath: '/parcours'
       preLoaderRoute: typeof ParcoursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dataviz': {
+      id: '/dataviz'
+      path: '/dataviz'
+      fullPath: '/dataviz'
+      preLoaderRoute: typeof DatavizRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactRoute: ContactRoute,
+  DatavizRoute: DatavizRoute,
   ParcoursRoute: ParcoursRoute,
   PortfolioRoute: PortfolioRoute,
 }
