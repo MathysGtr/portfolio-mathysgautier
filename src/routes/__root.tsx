@@ -162,7 +162,7 @@ function SiteFooter() {
         <div>
           <p className="font-serif text-2xl leading-none">Mathys Gautier</p>
           <p className="mt-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            Investigation · Data · International
+            INVESTIGATION · DATA · VISUALISATION
           </p>
         </div>
         <div className="text-xs text-muted-foreground">
