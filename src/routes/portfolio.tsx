@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -39,6 +39,67 @@ interface Article {
 const parisien: Article[] = [
   {
     title:
+      "Coupe du monde 2026 : des audiences qui font jeu égal avec celles des précédentes éditions malgré des horaires en décalé",
+    excerpt:
+      "Analyse des audiences TV du Mondial 2026, comparées aux précédentes éditions malgré des créneaux nord-américains.",
+    href: "https://www.leparisien.fr/culture-loisirs/tv/coupe-du-monde-2026-des-audiences-qui-font-jeu-egal-avec-celles-des-precedentes-editions-malgre-des-horaires-en-decale-10-07-2026-LUJDHG4PHRH45EITBPFWOMSE7E.php",
+    date: "2026-07-10",
+    dateLabel: "10 juillet 2026",
+    access: "Gratuit",
+  },
+  {
+    title:
+      "« On a un mois d’avance » : des niveaux de sécheresse jamais vus pour un mois de juillet en France",
+    excerpt:
+      "Cartographie inédite de l’état des sols français, en proie à une sécheresse précoce et record pour la saison.",
+    href: "https://www.leparisien.fr/environnement/on-a-un-mois-davance-des-niveaux-de-secheresse-jamais-vus-pour-un-mois-de-juillet-en-france-09-07-2026-KFY4G6AUYZHHPFXUJNRXSX7XQQ.php",
+    date: "2026-07-09",
+    dateLabel: "9 juillet 2026",
+    access: "Abonnés",
+    favorite: true,
+  },
+  {
+    title:
+      "Assistants parlementaires du RN : chronologie d’une affaire en 15 dates clés",
+    excerpt:
+      "Frise chronologique retraçant les 15 dates clés de l’affaire des assistants parlementaires du Rassemblement national.",
+    href: "https://www.leparisien.fr/politique/assistants-parlementaires-du-rn-chronologie-dune-affaire-en-15-dates-cles-08-07-2026-45JD7XIVMFCQVOUDLFLDXUT4B4.php",
+    date: "2026-07-08",
+    dateLabel: "8 juillet 2026",
+    access: "Abonnés",
+  },
+  {
+    title:
+      "Réchauffement des mers françaises : un phénomène silencieux aux conséquences abyssales",
+    excerpt:
+      "Enquête data sur le réchauffement des eaux françaises et ses répercussions sur la biodiversité marine.",
+    href: "https://www.leparisien.fr/environnement/rechauffement-des-mers-francaises-un-phenomene-silencieux-aux-consequences-abyssales-04-07-2026-PUKRJM4YG5DZXCTOR4LDTMOWS4.php",
+    date: "2026-07-04",
+    dateLabel: "4 juillet 2026",
+    access: "Abonnés",
+    favorite: true,
+  },
+  {
+    title:
+      "Canicule : pourquoi les lignes régionales sont les principales victimes des suppressions de trains",
+    excerpt:
+      "Analyse des suppressions de trains liées à la canicule et de leur impact disproportionné sur les lignes régionales.",
+    href: "https://www.leparisien.fr/info-paris-ile-de-france-oise/transports/canicule-pourquoi-les-lignes-regionales-sont-les-principales-victimes-des-suppressions-de-trains-27-06-2026-Y2PQJZ4IRVE2DLAP2KAJEPHHOI.php",
+    date: "2026-06-27",
+    dateLabel: "27 juin 2026",
+    access: "Abonnés",
+  },
+  {
+    title: "Canicule : habitez-vous dans un îlot de chaleur ?",
+    excerpt:
+      "Outil interactif permettant de savoir si son quartier fait partie des îlots de chaleur urbains en France.",
+    href: "https://www.leparisien.fr/environnement/climat/canicule-habitez-vous-dans-un-ilot-de-chaleur-26-06-2026-ILEJAZXYB5EYTNFSZZ4RWH7ARU.php",
+    date: "2026-06-26",
+    dateLabel: "26 juin 2026",
+    access: "Gratuit",
+  },
+  {
+    title:
       "Canicule : Moyen-Orient, Afrique subsaharienne… où fait-il plus chaud qu’en France ailleurs dans le monde ?",
     excerpt:
       "Décryptage cartographique des régions du globe où le mercure surpasse la canicule française record de juin 2026.",
@@ -53,9 +114,40 @@ const parisien: Article[] = [
       "« Jusqu’à vingt minutes de route pour s’y rendre » : après les déserts médicaux, le spectre des déserts pharmaceutiques",
     excerpt:
       "Enquête data sur la fermeture des officines et l’émergence de nouveaux déserts pharmaceutiques en France.",
-    href: "https://www.leparisien.fr/auteur/mathys-gautier/",
+    href: "https://www.leparisien.fr/societe/sante/jusqua-vingt-minutes-de-route-pour-sy-rendre-apres-les-deserts-medicaux-le-spectre-des-deserts-pharmaceutiques-17-06-2026-FG2ZJWGW4JE7NIYPDJU3TCIWPI.php",
     date: "2026-06-17",
     dateLabel: "17 juin 2026",
+    access: "Abonnés",
+    favorite: true,
+  },
+  {
+    title:
+      "Coupe du monde 2026 : climat, distance, jour de repos, quelles sont les équipes avantagées au premier tour ?",
+    excerpt:
+      "Décryptage data des conditions climatiques et logistiques du premier tour du Mondial pour chaque sélection.",
+    href: "https://www.leparisien.fr/sports/football/coupe-du-monde/coupe-du-monde-2026-climat-distance-jour-de-repos-quelles-sont-les-equipes-avantagees-au-premier-tour-12-06-2026-XG4L72N25VDDVAUUIDSZ3BU2MA.php",
+    date: "2026-06-12",
+    dateLabel: "12 juin 2026",
+    access: "Abonnés",
+  },
+  {
+    title:
+      "Coupe du monde 2026 : le Mondialdoku, le jeu quotidien du Parisien qui va vous rendre accro",
+    excerpt:
+      "Lancement du Mondialdoku, jeu quotidien mêlant équipes, joueurs et Coupe du monde pour toute la durée du tournoi.",
+    href: "https://www.leparisien.fr/sports/football/coupe-du-monde/coupe-du-monde-2026-le-mondialdoku-le-jeu-quotidien-du-parisien-qui-va-vous-rendre-accro-10-06-2026-PRN6B4ET5BEJ5O2JJ6AQ4X3KP4.php",
+    date: "2026-06-10",
+    dateLabel: "10 juin 2026",
+    access: "Gratuit",
+  },
+  {
+    title:
+      "+ 37,2 % sur un an : pourquoi les prix des forfaits mobiles s’envolent-ils ces derniers mois ?",
+    excerpt:
+      "Décryptage graphique de la flambée des forfaits mobiles et des stratégies des opérateurs français.",
+    href: "https://www.leparisien.fr/economie/consommation/372-sur-un-an-pourquoi-les-prix-des-forfaits-mobiles-senvolent-ils-ces-derniers-mois-04-06-2026-I5R5IK2YQ5HSRNMTOJBT7XXUFE.php",
+    date: "2026-06-04",
+    dateLabel: "4 juin 2026",
     access: "Abonnés",
   },
   {
@@ -67,7 +159,6 @@ const parisien: Article[] = [
     date: "2026-06-02",
     dateLabel: "2 juin 2026",
     access: "Gratuit",
-    favorite: true,
   },
   {
     title:
@@ -78,6 +169,17 @@ const parisien: Article[] = [
     date: "2026-05-30",
     dateLabel: "30 mai 2026",
     access: "Gratuit",
+  },
+  {
+    title:
+      "Vague de chaleur : votre ville a-t-elle suffisamment végétalisé son territoire ces dernières années ?",
+    excerpt:
+      "Outil interactif pour mesurer les efforts de végétalisation de sa commune face aux vagues de chaleur.",
+    href: "https://www.leparisien.fr/environnement/vague-de-chaleur-votre-ville-a-t-elle-suffisamment-vegetalise-son-territoire-ces-dernieres-annees-28-05-2026-Y7WEMIRQUZGO5CCUKCD6N642MY.php",
+    date: "2026-05-28",
+    dateLabel: "28 mai 2026",
+    access: "Abonnés",
+    favorite: true,
   },
   {
     title: "Tennis : connaissez-vous bien toutes les règles du jeu ?",
@@ -97,7 +199,6 @@ const parisien: Article[] = [
     date: "2026-05-21",
     dateLabel: "21 mai 2026",
     access: "Gratuit",
-    favorite: true,
   },
   {
     title: "Ebola : où en est-on par rapport aux précédentes épidémies ?",
@@ -121,6 +222,7 @@ const citoyens: Article[] = [
     date: "2025-06-12",
     dateLabel: "12 juin 2025",
     access: "Abonnés",
+    favorite: true,
     section: "Articles",
   },
   {
@@ -229,22 +331,13 @@ const citoyens: Article[] = [
   },
 ];
 
-const unpublished = [
-  "“Que ce soit olympique ou paralympique, ça ne change rien” : des collégiens de l’Académie de Créteil réunis pour des olympiades inclusives",
-  "À Gustave Roussy, l’ambition de traiter toujours plus de cancers grâce à la médecine nucléaire",
-  "“Toute structure doit rendre des comptes” : pas de trêve estivale pour les contrôles dans les centres de loisirs",
-  "“Vous venez d’être pris à 44 km/h” : opération coup de frein sur la voie verte de l’Est parisien",
-  "Orly poursuit son renouvellement urbain avec la réhabilitation de logements sociaux",
-];
-
 // ---------- CHRONIQUE 2027 ----------
 const chronique2027 = [
   {
     title: "Municipales 2026 : la réforme de la loi PLM",
     excerpt:
       "Capsule vidéo décryptant la réforme de la loi PLM en vue des élections municipales de 2026 à Paris, Lyon et Marseille.",
-    reelId: "DRaRPNzDvZY",
-    href: "https://www.instagram.com/sciencespotv/reel/DRaRPNzDvZY/",
+    reelUrl: "https://www.instagram.com/reel/DYh1752MTcy/",
   },
 ];
 
@@ -333,23 +426,76 @@ function sortDesc(list: Article[]) {
   return [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
+type Filter = "all" | "fav" | "gratuit" | "abonnes";
+
+function InstagramEmbed({ url, title }: { url: string; title: string }) {
+  useEffect(() => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://www.instagram.com/embed.js"]',
+    );
+    if (!existing) {
+      const s = document.createElement("script");
+      s.src = "https://www.instagram.com/embed.js";
+      s.async = true;
+      document.body.appendChild(s);
+    } else {
+      // @ts-expect-error – Instagram provides this global once embed.js is loaded
+      window.instgrm?.Embeds?.process?.();
+    }
+  }, [url]);
+
+  return (
+    <blockquote
+      className="instagram-media"
+      data-instgrm-permalink={`${url}?utm_source=ig_embed&utm_campaign=loading`}
+      data-instgrm-version="14"
+      style={{
+        background: "#000",
+        border: 0,
+        margin: 0,
+        maxWidth: "540px",
+        minWidth: "280px",
+        width: "100%",
+      }}
+    >
+      <a href={url} target="_blank" rel="noopener noreferrer">
+        {title} — voir sur Instagram
+      </a>
+    </blockquote>
+  );
+}
+
 function Portfolio() {
-  const [favOnly, setFavOnly] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
 
-  const parisienList = useMemo(() => {
-    const s = sortDesc(parisien);
-    return favOnly ? s.filter((a) => a.favorite) : s;
-  }, [favOnly]);
+  const applyFilter = (list: Article[]) => {
+    if (filter === "fav") return list.filter((a) => a.favorite);
+    if (filter === "gratuit") return list.filter((a) => a.access === "Gratuit");
+    if (filter === "abonnes") return list.filter((a) => a.access === "Abonnés");
+    return list;
+  };
 
-  const citoyensArticles = useMemo(() => {
-    const s = sortDesc(citoyens.filter((a) => a.section === "Articles"));
-    return favOnly ? s.filter((a) => a.favorite) : s;
-  }, [favOnly]);
+  const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter]);
+  const citoyensArticles = useMemo(
+    () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Articles"))),
+    [filter],
+  );
+  const citoyensDossiers = useMemo(
+    () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Dossiers"))),
+    [filter],
+  );
 
-  const citoyensDossiers = useMemo(() => {
-    const s = sortDesc(citoyens.filter((a) => a.section === "Dossiers"));
-    return favOnly ? s.filter((a) => a.favorite) : s;
-  }, [favOnly]);
+  const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
+    <button
+      type="button"
+      onClick={() => setFilter(value)}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
+        filter === value ? active : "border-border text-foreground/70 hover:text-foreground"
+      }`}
+    >
+      {label}
+    </button>
+  );
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
@@ -363,28 +509,20 @@ function Portfolio() {
         </p>
       </header>
 
-      {/* ------- FILTRE COUPS DE CŒUR ------- */}
+      {/* ------- FILTRES ------- */}
       <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-4">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
-        <button
-          type="button"
-          onClick={() => setFavOnly(false)}
-          className={`rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
-            !favOnly ? "border-foreground bg-foreground text-background" : "border-border text-foreground/70 hover:text-foreground"
-          }`}
-        >
-          Tout
-        </button>
-        <button
-          type="button"
-          onClick={() => setFavOnly(true)}
-          className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
-            favOnly ? "border-red-600 bg-red-600 text-white" : "border-border text-foreground/70 hover:text-foreground"
-          }`}
-        >
-          <span className={favOnly ? "text-white" : "text-red-600"}>♥</span>
-          Coups de cœur
-        </button>
+        {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
+        {filterBtn(
+          "fav",
+          <>
+            <span className={filter === "fav" ? "text-white" : "text-red-600"}>♥</span>
+            Coups de cœur
+          </>,
+          "border-red-600 bg-red-600 text-white",
+        )}
+        {filterBtn("gratuit", "Gratuit", "border-foreground bg-foreground text-background")}
+        {filterBtn("abonnes", "Abonnés", "border-foreground bg-foreground text-background")}
       </div>
 
       {/* ------- LE PARISIEN ------- */}
@@ -397,7 +535,7 @@ function Portfolio() {
           intro="Datajournaliste stagiaire au Parisien : enquêtes, cartographies et visualisations pour la rédaction data."
         />
         {parisienList.length === 0 ? (
-          <p className="mt-10 text-sm italic text-muted-foreground">Aucun coup de cœur dans cette rubrique.</p>
+          <p className="mt-10 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
         ) : (
           <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
             {parisienList.map((a) => (
@@ -424,23 +562,15 @@ function Portfolio() {
         />
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           {chronique2027.map((v) => (
-            <article key={v.reelId} className="flex flex-col gap-4">
-              <div className="relative w-full overflow-hidden border border-border bg-black" style={{ aspectRatio: "9 / 16", maxHeight: "80vh" }}>
-                <iframe
-                  src={`https://www.instagram.com/reel/${v.reelId}/embed`}
-                  className="absolute inset-0 h-full w-full"
-                  frameBorder={0}
-                  scrolling="no"
-                  allowTransparency
-                  allow="encrypted-media"
-                  title={v.title}
-                />
+            <article key={v.reelUrl} className="flex flex-col gap-4">
+              <div className="flex justify-center">
+                <InstagramEmbed url={v.reelUrl} title={v.title} />
               </div>
               <div>
                 <h3 className="font-serif text-2xl leading-snug">{v.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.excerpt}</p>
                 <a
-                  href={v.href}
+                  href={v.reelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-3 inline-block border-b border-foreground pb-0.5 text-xs uppercase tracking-[0.2em] hover:opacity-70"
@@ -466,7 +596,7 @@ function Portfolio() {
         <div className="mt-10">
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
           {citoyensArticles.length === 0 ? (
-            <p className="mt-4 text-sm italic text-muted-foreground">Aucun coup de cœur.</p>
+            <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
           ) : (
             <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
               {citoyensArticles.map((a) => (
@@ -479,7 +609,7 @@ function Portfolio() {
         <div className="mt-12">
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Dossiers co-écrits</p>
           {citoyensDossiers.length === 0 ? (
-            <p className="mt-4 text-sm italic text-muted-foreground">Aucun coup de cœur.</p>
+            <p className="mt-4 text-sm italic text-muted-foreground">Aucun dossier ne correspond à ce filtre.</p>
           ) : (
             <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2">
               {citoyensDossiers.map((a) => (
@@ -489,16 +619,12 @@ function Portfolio() {
           )}
         </div>
 
-        {!favOnly && (
-          <div className="mt-12">
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles écrits, non parus</p>
-            <ul className="mt-4 space-y-2 text-sm text-foreground/80">
-              {unpublished.map((t) => (
-                <li key={t} className="border-l border-border pl-4 italic">« {t} »</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <p className="mt-6 text-xs text-muted-foreground">
+          Retrouver l’ensemble des publications sur{" "}
+          <a href="https://citoyens.com/" target="_blank" rel="noopener noreferrer" className="border-b border-foreground hover:opacity-70">
+            citoyens.com
+          </a>
+        </p>
       </div>
 
       {/* ------- ABROAD ------- */}
@@ -566,6 +692,12 @@ function Portfolio() {
             ))}
           </ol>
         </div>
+        <p className="mt-6 text-xs text-muted-foreground">
+          Retrouver tous les épisodes sur{" "}
+          <a href="https://podcasts.apple.com/my/podcast/radio-germaine/id1439013432" target="_blank" rel="noopener noreferrer" className="border-b border-foreground hover:opacity-70">
+            Apple Podcasts — Radio Germaine
+          </a>
+        </p>
       </div>
     </section>
   );
