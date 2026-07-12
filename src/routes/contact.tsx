@@ -29,9 +29,27 @@ const SUBJECT_OPTIONS = [
 ];
 
 function Contact() {
+  const navigate = useNavigate();
   const [sent, setSent] = useState(false);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
+  const [errors, setErrors] = useState<{
+    email?: string;
+    message?: string;
+  }>({});
+
+  const resetForm = () => {
+    setSent(false);
+    setSubject("");
+    setOtherSubject("");
+    setErrors({});
+    const form = document.getElementById("contact-form") as HTMLFormElement | null;
+    form?.reset();
+  };
+
+  const validateEmail = (value: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  };
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
@@ -63,15 +81,37 @@ function Contact() {
         </div>
 
         <form
+          id="contact-form"
           onSubmit={(e) => {
             e.preventDefault();
-            setSent(true);
+            const formData = new FormData(e.currentTarget);
+            const email = String(formData.get("email") ?? "");
+            const message = String(formData.get("message") ?? "");
+
+            const newErrors: { email?: string; message?: string } = {};
+            if (!validateEmail(email)) {
+              newErrors.email = "Veuillez saisir une adresse courriel valide.";
+            }
+            if (message.trim().length <= 30) {
+              newErrors.message = "Le message doit contenir plus de 30 caractères.";
+            }
+
+            setErrors(newErrors);
+            if (Object.keys(newErrors).length === 0) {
+              setSent(true);
+            }
           }}
           className="relative border border-border bg-background p-8 sm:p-10"
         >
           <div className="space-y-6">
             <Field label="Nom et prénom" name="name" type="text" required />
-            <Field label="Courriel" name="email" type="email" required />
+            <Field
+              label="Courriel"
+              name="email"
+              type="email"
+              required
+              error={errors.email}
+            />
             <Field label="Téléphone" name="phone" type="tel" />
             <div>
               <label className="eyebrow" htmlFor="subject">
@@ -116,6 +156,9 @@ function Contact() {
                 rows={5}
                 className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
               />
+              {errors.message && (
+                <p className="mt-2 text-xs text-red-500">{errors.message}</p>
+              )}
             </div>
             <button
               type="submit"
@@ -136,17 +179,22 @@ function Contact() {
                 <p className="mt-3 text-muted-foreground">
                   Je réponds en général assez vite, sous 2 à 3 jours.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSent(false);
-                    setSubject("");
-                    setOtherSubject("");
-                  }}
-                  className="mt-8 inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm"
-                >
-                  Envoyer un autre message
-                </button>
+                <div className="mt-8 flex flex-col items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm"
+                  >
+                    Envoyer un autre message
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ to: "/" })}
+                    className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                  >
+                    Revenir à la page d’accueil
+                  </button>
+                </div>
               </div>
             </div>
           )}
