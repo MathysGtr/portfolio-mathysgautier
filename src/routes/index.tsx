@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import portrait from "@/assets/portrait.jpg";
+import identiteAsset from "@/assets/identite-5.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Home,
