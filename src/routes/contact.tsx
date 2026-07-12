@@ -182,19 +182,14 @@ function Contact() {
                 <p className="mt-2 text-xs text-red-500">{errors.message}</p>
               )}
             </div>
-            {submitError && (
-              <p className="text-sm text-red-500">{submitError}</p>
-            )}
             <button
               type="submit"
-              disabled={submitting}
-              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-colors hover:bg-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-colors hover:bg-foreground"
             >
-              {submitting ? "Envoi en cours…" : "Envoyer"}
-              {!submitting && (
-                <span className="transition-transform group-hover:translate-x-1">→</span>
-              )}
+              Envoyer
+              <span className="transition-transform group-hover:translate-x-1">→</span>
             </button>
+
           </div>
 
           {sent && (
