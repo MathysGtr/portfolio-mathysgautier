@@ -76,43 +76,53 @@ function Contact() {
         <form
           id="contact-form"
           noValidate
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
-            const name = String(formData.get("name") ?? "");
-            const email = String(formData.get("email") ?? "");
-            const phone = String(formData.get("phone") ?? "");
+            const name = String(formData.get("name") ?? "").trim();
+            const email = String(formData.get("email") ?? "").trim();
+            const phone = String(formData.get("phone") ?? "").trim();
             const subjectValue = String(formData.get("subject") ?? "");
-            const subjectOther = String(formData.get("subject_other") ?? "");
-            const message = String(formData.get("message") ?? "");
+            const subjectOther = String(formData.get("subject_other") ?? "").trim();
+            const message = String(formData.get("message") ?? "").trim();
 
             const newErrors: { name?: string; email?: string; message?: string } = {};
-            if (name.trim().length === 0) {
+            if (name.length === 0) {
               newErrors.name = "Veuillez saisir votre nom et prénom.";
             }
             if (!validateEmail(email)) {
               newErrors.email = "Veuillez saisir une adresse courriel valide.";
             }
-            if (message.trim().length <= 30) {
+            if (message.length <= 30) {
               newErrors.message = "Le message doit contenir plus de 30 caractères.";
             }
 
             setErrors(newErrors);
-            if (Object.keys(newErrors).length === 0) {
-              const finalSubject =
-                subjectValue === "Autre" && subjectOther.trim()
-                  ? subjectOther.trim()
-                  : subjectValue;
-              const body =
-                `${message}\n\n—\n${name}` +
-                (phone ? `\nTéléphone : ${phone}` : "") +
-                `\nCourriel : ${email}`;
-              const mailto = `mailto:mathys.gautier@sciencespo.fr?subject=${encodeURIComponent(
-                `[Portfolio] ${finalSubject}`,
-              )}&body=${encodeURIComponent(body)}`;
-              window.location.href = mailto;
-              setSent(true);
+            if (Object.keys(newErrors).length > 0) return;
+
+            const finalSubject =
+              subjectValue === "Autre" && subjectOther
+                ? subjectOther
+                : subjectValue;
+
+            setSubmitting(true);
+            setSubmitError(null);
+            const { error } = await supabase.from("contact_messages").insert({
+              name,
+              email,
+              phone: phone || null,
+              subject: finalSubject,
+              message,
+            });
+            setSubmitting(false);
+
+            if (error) {
+              setSubmitError(
+                "Impossible d'envoyer le message pour le moment. Merci de réessayer dans un instant.",
+              );
+              return;
             }
+            setSent(true);
           }}
           className="relative border border-border bg-background p-8 sm:p-10"
         >
