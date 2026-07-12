@@ -28,12 +28,12 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
             <Link
               to="/portfolio"
-              className="group inline-flex items-center gap-3 border border-foreground bg-foreground px-6 py-3 text-background transition-colors hover:bg-background hover:text-foreground"
+              className="group inline-flex items-center gap-3 bg-copper px-6 py-3 text-paper transition-colors hover:bg-foreground"
             >
               Voir les articles
               <span className="transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            <Link to="/contact" className="border-b border-foreground pb-1">
+            <Link to="/contact" className="border-b border-copper pb-1 hover:text-copper">
               Prendre contact
             </Link>
           </div>
