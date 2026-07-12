@@ -83,13 +83,18 @@ function Contact() {
 
         <form
           id="contact-form"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
+            const name = String(formData.get("name") ?? "");
             const email = String(formData.get("email") ?? "");
             const message = String(formData.get("message") ?? "");
 
-            const newErrors: { email?: string; message?: string } = {};
+            const newErrors: { name?: string; email?: string; message?: string } = {};
+            if (name.trim().length === 0) {
+              newErrors.name = "Veuillez saisir votre nom et prénom.";
+            }
             if (!validateEmail(email)) {
               newErrors.email = "Veuillez saisir une adresse courriel valide.";
             }
