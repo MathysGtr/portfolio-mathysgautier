@@ -34,6 +34,7 @@ function Contact() {
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
+    name?: string;
     email?: string;
     message?: string;
   }>({});
