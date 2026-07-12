@@ -581,7 +581,7 @@ function Portfolio() {
       </div>
 
       {/* ------- LE PARISIEN ------- */}
-      <div className="mt-20">
+      <div id="section-parisien" className="mt-20 scroll-mt-24">
         <SectionHeader
           eyebrow="01 — Stage datajournalisme"
           title="Le Parisien"
@@ -607,7 +607,7 @@ function Portfolio() {
       </div>
 
       {/* ------- CHRONIQUE 2027 ------- */}
-      <div className="mt-24">
+      <div id="section-chronique" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="02 — Contributeur vidéo"
           title="Chronique 2027"
@@ -639,7 +639,7 @@ function Portfolio() {
       </div>
 
       {/* ------- CITOYENS.COM ------- */}
-      <div className="mt-24">
+      <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="03 — Stage PQR"
           title="Citoyens.com"
@@ -683,7 +683,7 @@ function Portfolio() {
       </div>
 
       {/* ------- ABROAD ------- */}
-      <div className="mt-24">
+      <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="04 — Producteur podcast"
           title="Abroad — Saison 3"
