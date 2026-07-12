@@ -18,10 +18,11 @@ function Home() {
             pour décrypter le réel.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Mathys Gautier, journaliste en formation à l’École de Journalisme de
-            Sciences Po Paris. Terrain de prédilection&nbsp;: le datajournalisme,
-            l’OSINT et les enquêtes au long cours — de la Seine-Saint-Denis
-            jusqu’à Helsinki.
+            Actuellement en master à l’École de Journalisme de Sciences Po Paris,
+            doublement diplômé en sciences sociales (Sciences Po) et en
+            mathématiques (Université Paris Cité), je me spécialise progressivement
+            dans le datajournalisme en me formant à l’investigation, l’OSINT et
+            l’analyse de données.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
