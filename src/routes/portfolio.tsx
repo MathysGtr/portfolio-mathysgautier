@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
-
+import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
 import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
 import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
 import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
@@ -528,31 +528,37 @@ function Portfolio() {
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-3">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", dark: false },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", dark: false },
-                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", dark: false },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", dark: true },
-              ].map((l) => (
-                <li key={l.alt}>
-                  <a
-                    href={l.href}
-                    aria-label={`Aller à la section ${l.alt}`}
-                    className={`flex aspect-[5/3] items-center justify-center rounded-sm border border-border px-4 py-3 transition-transform hover:-translate-y-0.5 hover:border-copper ${
-                      l.dark ? "bg-foreground" : "bg-paper"
-                    }`}
-                  >
-                    <img
-                      src={l.src}
-                      alt={l.alt}
-                      className="max-h-full max-w-full object-contain"
-                      loading="lazy"
-                    />
-                  </a>
-                </li>
-              ))}
+                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false },
+                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true },
+                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false },
+              ].map((l) => {
+                const isRoute = l.href.startsWith("/");
+                return (
+                  <li key={l.alt}>
+                    <a
+                      href={l.href}
+                      aria-label={`Aller à la section ${l.alt}`}
+                      {...(isRoute ? {} : {})}
+                      className="flex aspect-[5/3] items-center justify-center rounded-sm border border-border bg-paper px-4 py-3 transition-transform hover:-translate-y-0.5 hover:border-copper"
+                    >
+                      <img
+                        src={l.src}
+                        alt={`Logo ${l.alt}`}
+                        className={`max-h-full max-w-full object-contain ${l.invert ? "invert" : ""}`}
+                        loading="lazy"
+                      />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
+            <p className="mt-4 text-[0.6rem] uppercase tracking-[0.22em] text-muted-foreground">
+              Logos © leurs détenteurs respectifs — D.R.
+            </p>
           </div>
         </div>
       </div>
