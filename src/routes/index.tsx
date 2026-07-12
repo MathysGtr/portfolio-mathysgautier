@@ -56,7 +56,7 @@ function Home() {
         <figure className="relative">
           <div className="absolute -inset-x-4 -inset-y-4 border border-border" aria-hidden />
           <img
-            src={portrait}
+            src={identiteAsset.url}
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
