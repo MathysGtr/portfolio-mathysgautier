@@ -128,13 +128,7 @@ const navItems = [
 function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <Link to="/" className="group flex items-baseline gap-2">
-          <span className="font-serif text-xl leading-none">Mathys Gautier</span>
-          <span className="hidden text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:inline">
-            {"\n"}
-          </span>
-        </Link>
+      <div className="mx-auto flex max-w-6xl items-center justify-end px-6 py-5">
         <nav className="flex items-center gap-6 text-sm">
           {navItems.map((item) => (
             <Link
