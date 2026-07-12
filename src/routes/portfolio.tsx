@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
-
+import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
 import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
 import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
 import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
