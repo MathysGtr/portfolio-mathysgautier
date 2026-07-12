@@ -40,9 +40,9 @@ function Home() {
 
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
-              { k: "15+", v: "Reportages publiés" },
+              { k: "5", v: "expériences dans les médias" },
               { k: "18", v: "podcasts réalisés" },
-              { k: "3", v: "Terrains de prédilection" },
+              { k: "1000+", v: "lignes de code sur RStudio" },
             ].map((s) => (
               <div key={s.v}>
                 <dt className="font-serif text-3xl">{s.k}</dt>
