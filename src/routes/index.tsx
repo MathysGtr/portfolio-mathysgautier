@@ -63,8 +63,8 @@ function Home() {
             className="relative aspect-[4/5] w-full object-cover grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span>Mathys Gautier</span>
-            <span>Paris — 2026</span>
+            <span></span>
+            <span>Paris — 2025</span>
           </figcaption>
         </figure>
       </div>
