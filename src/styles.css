@@ -38,10 +38,12 @@
 
 :root {
   --radius: 0.25rem;
-  /* Palette: papier / encre */
-  --paper: oklch(0.975 0.005 90);   /* blanc cassé */
-  --ink: oklch(0.14 0.005 260);      /* noir profond */
-  --rule: oklch(0.86 0.005 90);
+  /* Palette: Bleu Nuit & Cuivre — ivoire, encre bleu nuit, accent cuivre */
+  --paper: oklch(0.96 0.012 85);     /* ivoire chaud #f4f1ea */
+  --ink: oklch(0.26 0.045 258);       /* bleu nuit #1c2a3f */
+  --copper: oklch(0.65 0.12 55);      /* cuivre #c47a3d */
+  --stone: oklch(0.55 0.015 255);     /* gris pierre #5a6472 */
+  --rule: oklch(0.86 0.015 80);
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -51,17 +53,17 @@
   --popover-foreground: var(--ink);
   --primary: var(--ink);
   --primary-foreground: var(--paper);
-  --secondary: oklch(0.94 0.005 90);
+  --secondary: oklch(0.93 0.015 80);
   --secondary-foreground: var(--ink);
-  --muted: oklch(0.94 0.005 90);
-  --muted-foreground: oklch(0.42 0.005 260);
-  --accent: oklch(0.92 0.005 90);
-  --accent-foreground: var(--ink);
+  --muted: oklch(0.93 0.015 80);
+  --muted-foreground: var(--stone);
+  --accent: var(--copper);
+  --accent-foreground: var(--paper);
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: var(--paper);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--ink);
+  --ring: var(--copper);
 }
 
 @layer base {
