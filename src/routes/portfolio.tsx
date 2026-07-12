@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
+import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
+import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
+import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
+import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -499,14 +504,58 @@ function Portfolio() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
-      <header className="max-w-3xl">
-        <p className="eyebrow">Portfolio</p>
-        <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Mes réalisations, <em className="text-muted-foreground">par ordre chronologique</em>.
-        </h1>
-        <p className="mt-6 text-muted-foreground">
-          Du datajournalisme au Parisien aux voix du podcast Abroad — une sélection organisée expérience par expérience.
-        </p>
+      {/* ------- COVER ------- */}
+      <div className="relative overflow-hidden border border-border bg-foreground text-paper">
+        {/* filet cuivré */}
+        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <div className="grid gap-8 px-8 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          <div>
+            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">
+              Portfolio · Sélection
+            </p>
+            <h1 className="mt-6 font-serif text-5xl leading-[1.02] sm:text-6xl">
+              Mes réalisations,{" "}
+              <em className="text-copper">par ordre chronologique</em>.
+            </h1>
+            <p className="mt-6 max-w-lg text-sm leading-relaxed text-paper/70">
+              Du datajournalisme au Parisien aux voix du podcast Abroad — une
+              sélection organisée expérience par expérience, avec les médias qui
+              m’ont accueilli.
+            </p>
+          </div>
+
+          <div className="flex flex-col justify-center">
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-paper/50">
+              Ils m’ont accueilli
+            </p>
+            <ul className="mt-5 grid grid-cols-3 gap-x-6 gap-y-6 sm:gap-x-8 sm:gap-y-8">
+              {[
+                { src: leParisienLogo.url, alt: "Le Parisien", h: "h-7" },
+                { src: franceTvLogo.url, alt: "France.tv", h: "h-6" },
+                { src: citoyensLogo.url, alt: "Citoyens.com", h: "h-9" },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine", h: "h-8" },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", h: "h-9" },
+              ].map((l) => (
+                <li key={l.alt} className="flex items-center justify-start">
+                  <img
+                    src={l.src}
+                    alt={l.alt}
+                    className={`${l.h} w-auto max-w-full object-contain opacity-90 mix-blend-screen invert brightness-0`}
+                    loading="lazy"
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <header className="mt-16 max-w-3xl">
+        <p className="eyebrow text-copper">Sommaire</p>
+        <h2 className="mt-4 font-serif text-3xl leading-tight">
+          Quatre expériences, un fil : <em className="text-copper">décrypter le réel</em>.
+        </h2>
       </header>
 
       {/* ------- FILTRES ------- */}
