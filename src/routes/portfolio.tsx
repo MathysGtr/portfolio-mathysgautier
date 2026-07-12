@@ -505,8 +505,7 @@ function Portfolio() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
-      <div className="relative overflow-hidden border border-border bg-foreground text-paper">
-        {/* filet cuivré */}
+      <div className="relative overflow-hidden border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-8 px-8 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
@@ -518,7 +517,7 @@ function Portfolio() {
               Mes réalisations,{" "}
               <em className="text-copper">par ordre chronologique</em>.
             </h1>
-            <p className="mt-6 max-w-lg text-sm leading-relaxed text-paper/70">
+            <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Du datajournalisme au Parisien aux voix du podcast Abroad — une
               sélection organisée expérience par expérience, avec les médias qui
               m’ont accueilli.
@@ -526,27 +525,31 @@ function Portfolio() {
           </div>
 
           <div className="flex flex-col justify-center">
-            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-paper/50">
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-4">
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien" },
-                { src: franceTvLogo.url, alt: "France.tv" },
-                { src: citoyensLogo.url, alt: "Citoyens.com" },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine" },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV" },
+                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", dark: false },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", dark: false },
+                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", dark: false },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", dark: true },
               ].map((l) => (
-                <li
-                  key={l.alt}
-                  className="flex aspect-[5/3] items-center justify-center rounded-sm bg-paper px-4 py-3"
-                >
-                  <img
-                    src={l.src}
-                    alt={l.alt}
-                    className="max-h-full max-w-full object-contain"
-                    loading="lazy"
-                  />
+                <li key={l.alt}>
+                  <a
+                    href={l.href}
+                    aria-label={`Aller à la section ${l.alt}`}
+                    className={`flex aspect-[5/3] items-center justify-center rounded-sm border border-border px-4 py-3 transition-transform hover:-translate-y-0.5 hover:border-copper ${
+                      l.dark ? "bg-foreground" : "bg-paper"
+                    }`}
+                  >
+                    <img
+                      src={l.src}
+                      alt={l.alt}
+                      className="max-h-full max-w-full object-contain"
+                      loading="lazy"
+                    />
+                  </a>
                 </li>
               ))}
             </ul>
