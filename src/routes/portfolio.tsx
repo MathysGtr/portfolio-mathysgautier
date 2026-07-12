@@ -557,7 +557,7 @@ function Portfolio() {
               })}
             </ul>
             <p className="mt-4 text-[0.6rem] uppercase tracking-[0.22em] text-muted-foreground">
-              Logos © leurs détenteurs respectifs — D.R.
+              Logos © D.R.
             </p>
           </div>
         </div>
