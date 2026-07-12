@@ -167,7 +167,7 @@ function SiteFooter() {
           </p>
         </div>
         <div className="text-xs text-muted-foreground">
-          <p>mathys.gautier@sciencespo.fr</p>
+          <p>{"\n"}</p>
           <p className="mt-1">© {new Date().getFullYear()} — Tous droits réservés</p>
         </div>
       </div>
