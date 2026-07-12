@@ -215,6 +215,7 @@ function Field({
   required,
   value,
   onChange,
+  error,
 }: {
   label: string;
   name: string;
@@ -222,6 +223,7 @@ function Field({
   required?: boolean;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  error?: string;
 }) {
   return (
     <div>
@@ -237,6 +239,7 @@ function Field({
         onChange={onChange}
         className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
       />
+      {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
     </div>
   );
 }
