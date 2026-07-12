@@ -67,91 +67,97 @@ function Contact() {
             e.preventDefault();
             setSent(true);
           }}
-          className="border border-border bg-background p-8 sm:p-10"
+          className="relative border border-border bg-background p-8 sm:p-10"
         >
-          {sent ? (
-            <div className="flex h-full min-h-[300px] flex-col items-start justify-center">
-              <p className="eyebrow">Merci</p>
-              <p className="mt-4 font-serif text-3xl leading-snug">
-                Message reçu. <br />
-                <span className="italic text-muted-foreground">
-                  Je vous réponds sous 48&nbsp;heures.
-                </span>
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSent(false);
-                  setSubject("");
-                  setOtherSubject("");
-                }}
-                className="mt-8 border-b border-foreground pb-1 text-sm"
+          <div className="space-y-6">
+            <Field label="Nom et prénom" name="name" type="text" required />
+            <Field label="Courriel" name="email" type="email" required />
+            <Field label="Téléphone" name="phone" type="tel" />
+            <div>
+              <label className="eyebrow" htmlFor="subject">
+                Objet <RequiredMark />
+              </label>
+              <select
+                id="subject"
+                name="subject"
+                required
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
               >
-                Envoyer un autre message
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <Field label="Nom et prénom" name="name" type="text" required />
-              <Field label="Courriel" name="email" type="email" required />
-              <Field label="Téléphone" name="phone" type="tel" />
-              <div>
-                <label className="eyebrow" htmlFor="subject">
-                  Objet
-                </label>
-                <select
-                  id="subject"
-                  name="subject"
-                  required
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
-                >
-                  <option value="" disabled>
-                    Choisir une raison…
+                <option value="" disabled>
+                  Choisir une raison…
+                </option>
+                {SUBJECT_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
                   </option>
-                  {SUBJECT_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
+                ))}
+              </select>
+            </div>
+            {subject === "Autre" && (
+              <Field
+                label="Précisez"
+                name="subject_other"
+                type="text"
+                required
+                value={otherSubject}
+                onChange={(e) => setOtherSubject(e.target.value)}
+              />
+            )}
+            <div>
+              <label className="eyebrow" htmlFor="message">
+                Message <RequiredMark />
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                rows={5}
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+              />
+            </div>
+            <button
+              type="submit"
+              className="group inline-flex w-full items-center justify-center gap-3 border border-foreground bg-foreground px-6 py-3 text-sm text-background transition-colors hover:bg-background hover:text-foreground"
+            >
+              Envoyer
+              <span className="transition-transform group-hover:translate-x-1">→</span>
+            </button>
+          </div>
+
+          {sent && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
+              <div className="max-w-sm border border-border bg-background p-8 text-center shadow-lg">
+                <p className="eyebrow">Merci</p>
+                <p className="mt-4 font-serif text-2xl leading-snug">
+                  Message bien reçu.
+                </p>
+                <p className="mt-3 text-muted-foreground">
+                  Je réponds en général assez vite, sous 2 à 3 jours.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    setSubject("");
+                    setOtherSubject("");
+                  }}
+                  className="mt-8 inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm"
+                >
+                  Envoyer un autre message
+                </button>
               </div>
-              {subject === "Autre" && (
-                <Field
-                  label="Précisez"
-                  name="subject_other"
-                  type="text"
-                  required
-                  value={otherSubject}
-                  onChange={(e) => setOtherSubject(e.target.value)}
-                />
-              )}
-              <div>
-                <label className="eyebrow" htmlFor="message">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
-                />
-              </div>
-              <button
-                type="submit"
-                className="group inline-flex w-full items-center justify-center gap-3 border border-foreground bg-foreground px-6 py-3 text-sm text-background transition-colors hover:bg-background hover:text-foreground"
-              >
-                Envoyer
-                <span className="transition-transform group-hover:translate-x-1">→</span>
-              </button>
             </div>
           )}
         </form>
       </div>
     </section>
   );
+}
+
+function RequiredMark() {
+  return <span className="ml-0.5 text-muted-foreground">*</span>;
 }
 
 function Field({
@@ -172,7 +178,7 @@ function Field({
   return (
     <div>
       <label className="eyebrow" htmlFor={name}>
-        {label}
+        {label} {required && <RequiredMark />}
       </label>
       <input
         id={name}
@@ -186,3 +192,4 @@ function Field({
     </div>
   );
 }
+
