@@ -18,10 +18,11 @@ function Home() {
             pour décrypter le réel.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Mathys Gautier, journaliste en formation à l’École de Journalisme de
-            Sciences Po Paris. Terrain de prédilection&nbsp;: le datajournalisme,
-            l’OSINT et les enquêtes au long cours — de la Seine-Saint-Denis
-            jusqu’à Helsinki.
+            Actuellement en master à l’École de Journalisme de Sciences Po Paris,
+            doublement diplômé en sciences sociales (Sciences Po) et en
+            mathématiques (Université Paris Cité), je me spécialise progressivement
+            dans le datajournalisme en me formant à l’investigation, l’OSINT et
+            l’analyse de données.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
@@ -39,9 +40,9 @@ function Home() {
 
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
-              { k: "15+", v: "Reportages publiés" },
+              { k: "5", v: "expériences dans les médias" },
               { k: "18", v: "podcasts réalisés" },
-              { k: "3", v: "Terrains de prédilection" },
+              { k: "1000+", v: "lignes de code sur RStudio" },
             ].map((s) => (
               <div key={s.v}>
                 <dt className="font-serif text-3xl">{s.k}</dt>
@@ -60,7 +61,7 @@ function Home() {
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
-            className="relative aspect-[4/5] w-full object-cover grayscale"
+            className="relative aspect-[4/5] w-full object-cover object-[center_40%] grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <span></span>
