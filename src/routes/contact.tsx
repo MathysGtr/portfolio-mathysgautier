@@ -32,6 +32,8 @@ const SUBJECT_OPTIONS = [
 function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
