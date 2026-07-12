@@ -32,8 +32,6 @@ const SUBJECT_OPTIONS = [
 function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
@@ -44,7 +42,6 @@ function Contact() {
 
   const resetForm = () => {
     setSent(false);
-    setSubmitError(null);
     setSubject("");
     setOtherSubject("");
     setErrors({});
@@ -76,7 +73,7 @@ function Contact() {
         <form
           id="contact-form"
           noValidate
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
@@ -105,27 +102,23 @@ function Contact() {
                 ? subjectOther
                 : subjectValue;
 
-            setSubmitting(true);
-            setSubmitError(null);
-            const { error } = await supabase.from("contact_messages").insert({
-              name,
-              email,
-              phone: phone || null,
-              subject: finalSubject,
-              message,
-            });
-            setSubmitting(false);
+            const signature = phone
+              ? `\n\n—\n${name}\nTél. : ${phone}\n${email}`
+              : `\n\n—\n${name}\n${email}`;
+            const body = `${message}${signature}`;
 
-            if (error) {
-              setSubmitError(
-                "Impossible d'envoyer le message pour le moment. Merci de réessayer dans un instant.",
-              );
-              return;
-            }
+            const mailto =
+              `mailto:mathys.gautier@sciencespo.fr` +
+              `?subject=${encodeURIComponent(finalSubject)}` +
+              `&cc=${encodeURIComponent(email)}` +
+              `&body=${encodeURIComponent(body)}`;
+
+            window.location.href = mailto;
             setSent(true);
           }}
           className="relative border border-border bg-background p-8 sm:p-10"
         >
+
           <div className="space-y-6">
             <Field
               label="Nom et prénom"
