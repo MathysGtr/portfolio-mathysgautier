@@ -61,7 +61,7 @@ function Home() {
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
-            className="relative aspect-[4/5] w-full object-cover grayscale"
+            className="relative aspect-[4/5] w-full object-cover object-[center_40%] grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <span></span>
