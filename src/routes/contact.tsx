@@ -44,6 +44,7 @@ function Contact() {
 
   const resetForm = () => {
     setSent(false);
+    setSubmitError(null);
     setSubject("");
     setOtherSubject("");
     setErrors({});
