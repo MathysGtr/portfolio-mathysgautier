@@ -110,7 +110,13 @@ function Contact() {
           className="relative border border-border bg-background p-8 sm:p-10"
         >
           <div className="space-y-6">
-            <Field label="Nom et prénom" name="name" type="text" required />
+            <Field
+              label="Nom et prénom"
+              name="name"
+              type="text"
+              required
+              error={errors.name}
+            />
             <Field
               label="Courriel"
               name="email"
