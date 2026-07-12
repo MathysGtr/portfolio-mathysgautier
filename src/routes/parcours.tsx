@@ -56,7 +56,6 @@ const journalisme: Entry[] = [
     period: "Janvier 2019",
     role: "Observation en milieu professionnel, stage",
     place: "France Télévisions — Paris",
-    anchorId: "francetv",
     bullets: [
       "Suivi de deux journalistes : Justine Weyl (prélèvement à la source) et Linh-Lan Dao (reportage dessiné).",
     ],
