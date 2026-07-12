@@ -66,19 +66,7 @@ function Contact() {
             de contact liée à une enquête.
           </p>
 
-          <dl className="mt-12 space-y-6 rule-top pt-8">
-            <div>
-              <dt className="eyebrow">Courriel</dt>
-              <dd className="mt-2 font-serif text-2xl">
-                <a
-                  href="mailto:mathys.gautier@sciencespo.fr"
-                  className="border-b border-foreground/30 pb-0.5 hover:border-foreground"
-                >
-                  mathys.gautier@sciencespo.fr
-                </a>
-              </dd>
-            </div>
-          </dl>
+          <h2 className="mt-12 font-serif text-3xl">Formulaire de contact</h2>
         </div>
 
         <form
