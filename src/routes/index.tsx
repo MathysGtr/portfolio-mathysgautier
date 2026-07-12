@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import portrait from "@/assets/portrait.jpg";
+import identiteAsset from "@/assets/identite-5.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -56,7 +56,7 @@ function Home() {
         <figure className="relative">
           <div className="absolute -inset-x-4 -inset-y-4 border border-border" aria-hidden />
           <img
-            src={portrait}
+            src={identiteAsset.url}
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
