@@ -77,6 +77,9 @@ function Contact() {
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "");
             const email = String(formData.get("email") ?? "");
+            const phone = String(formData.get("phone") ?? "");
+            const subjectValue = String(formData.get("subject") ?? "");
+            const subjectOther = String(formData.get("subject_other") ?? "");
             const message = String(formData.get("message") ?? "");
 
             const newErrors: { name?: string; email?: string; message?: string } = {};
@@ -92,6 +95,18 @@ function Contact() {
 
             setErrors(newErrors);
             if (Object.keys(newErrors).length === 0) {
+              const finalSubject =
+                subjectValue === "Autre" && subjectOther.trim()
+                  ? subjectOther.trim()
+                  : subjectValue;
+              const body =
+                `${message}\n\n—\n${name}` +
+                (phone ? `\nTéléphone : ${phone}` : "") +
+                `\nCourriel : ${email}`;
+              const mailto = `mailto:mathys.gautier@sciencespo.fr?subject=${encodeURIComponent(
+                `[Portfolio] ${finalSubject}`,
+              )}&body=${encodeURIComponent(body)}`;
+              window.location.href = mailto;
               setSent(true);
             }
           }}
