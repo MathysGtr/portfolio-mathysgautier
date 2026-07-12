@@ -10,10 +10,10 @@ function Home() {
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24 sm:pt-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
         <div className="flex flex-col justify-center">
-          <p className="eyebrow uppercase">Datajournaliste en devenir</p>
+          <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
           <h1 className="mt-6 font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
-            <span className="italic text-muted-foreground">les données,</span>
+            <span className="italic text-copper">les données,</span>
             <br />
             pour décrypter le réel.
           </h1>
