@@ -177,7 +177,7 @@ function Contact() {
             </div>
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-3 border border-foreground bg-foreground px-6 py-3 text-sm text-background transition-colors hover:bg-background hover:text-foreground"
+              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-colors hover:bg-foreground"
             >
               Envoyer
               <span className="transition-transform group-hover:translate-x-1">→</span>
