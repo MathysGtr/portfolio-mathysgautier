@@ -195,13 +195,16 @@ function Contact() {
           {sent && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
               <div className="max-w-sm border border-border bg-background p-8 text-center shadow-lg">
-                <p className="eyebrow">Merci</p>
+                <p className="eyebrow">Application mail ouverte</p>
                 <p className="mt-4 font-serif text-2xl leading-snug">
-                  Message bien reçu.
+                  Il ne reste plus qu’à envoyer.
                 </p>
                 <p className="mt-3 text-muted-foreground">
-                  Je réponds en général assez vite, sous 2 à 3 jours.
+                  Votre logiciel de messagerie s’est ouvert avec le message
+                  pré-rempli. Cliquez sur « Envoyer » depuis celui-ci pour
+                  finaliser l’envoi.
                 </p>
+
                 <div className="mt-8 flex flex-col items-center gap-4">
                   <button
                     type="button"
