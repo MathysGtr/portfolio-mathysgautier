@@ -529,19 +529,22 @@ function Portfolio() {
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-paper/50">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-3 gap-x-6 gap-y-6 sm:gap-x-8 sm:gap-y-8">
+            <ul className="mt-5 grid grid-cols-3 gap-3 sm:gap-4">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien", h: "h-7" },
-                { src: franceTvLogo.url, alt: "France.tv", h: "h-6" },
-                { src: citoyensLogo.url, alt: "Citoyens.com", h: "h-9" },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine", h: "h-8" },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", h: "h-9" },
+                { src: leParisienLogo.url, alt: "Le Parisien" },
+                { src: franceTvLogo.url, alt: "France.tv" },
+                { src: citoyensLogo.url, alt: "Citoyens.com" },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine" },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV" },
               ].map((l) => (
-                <li key={l.alt} className="flex items-center justify-start">
+                <li
+                  key={l.alt}
+                  className="flex aspect-[5/3] items-center justify-center rounded-sm bg-paper px-4 py-3"
+                >
                   <img
                     src={l.src}
                     alt={l.alt}
-                    className={`${l.h} w-auto max-w-full object-contain opacity-90 mix-blend-screen invert brightness-0`}
+                    className="max-h-full max-w-full object-contain"
                     loading="lazy"
                   />
                 </li>
