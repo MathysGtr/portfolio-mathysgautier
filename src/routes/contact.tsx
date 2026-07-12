@@ -20,8 +20,18 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
+const SUBJECT_OPTIONS = [
+  "Idée de reportage",
+  "Proposition de pige",
+  "Proposition de collaboration sur un sujet data",
+  "Question ou remarque",
+  "Autre",
+];
+
 function Contact() {
   const [sent, setSent] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [otherSubject, setOtherSubject] = useState("");
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
@@ -70,7 +80,11 @@ function Contact() {
               </p>
               <button
                 type="button"
-                onClick={() => setSent(false)}
+                onClick={() => {
+                  setSent(false);
+                  setSubject("");
+                  setOtherSubject("");
+                }}
                 className="mt-8 border-b border-foreground pb-1 text-sm"
               >
                 Envoyer un autre message
@@ -78,9 +92,41 @@ function Contact() {
             </div>
           ) : (
             <div className="space-y-6">
-              <Field label="Nom" name="name" type="text" required />
+              <Field label="Nom et prénom" name="name" type="text" required />
               <Field label="Courriel" name="email" type="email" required />
-              <Field label="Objet" name="subject" type="text" />
+              <Field label="Téléphone" name="phone" type="tel" />
+              <div>
+                <label className="eyebrow" htmlFor="subject">
+                  Objet
+                </label>
+                <select
+                  id="subject"
+                  name="subject"
+                  required
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+                >
+                  <option value="" disabled>
+                    Choisir une raison…
+                  </option>
+                  {SUBJECT_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {subject === "Autre" && (
+                <Field
+                  label="Précisez"
+                  name="subject_other"
+                  type="text"
+                  required
+                  value={otherSubject}
+                  onChange={(e) => setOtherSubject(e.target.value)}
+                />
+              )}
               <div>
                 <label className="eyebrow" htmlFor="message">
                   Message
@@ -113,11 +159,15 @@ function Field({
   name,
   type,
   required,
+  value,
+  onChange,
 }: {
   label: string;
   name: string;
   type: string;
   required?: boolean;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
   return (
     <div>
@@ -129,6 +179,8 @@ function Field({
         name={name}
         type={type}
         required={required}
+        value={value}
+        onChange={onChange}
         className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
       />
     </div>
