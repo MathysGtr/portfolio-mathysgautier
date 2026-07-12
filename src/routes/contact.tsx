@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -32,8 +32,6 @@ const SUBJECT_OPTIONS = [
 function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
@@ -44,7 +42,6 @@ function Contact() {
 
   const resetForm = () => {
     setSent(false);
-    setSubmitError(null);
     setSubject("");
     setOtherSubject("");
     setErrors({});
@@ -76,7 +73,7 @@ function Contact() {
         <form
           id="contact-form"
           noValidate
-          onSubmit={async (e) => {
+          onSubmit={(e) => {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
@@ -105,27 +102,23 @@ function Contact() {
                 ? subjectOther
                 : subjectValue;
 
-            setSubmitting(true);
-            setSubmitError(null);
-            const { error } = await supabase.from("contact_messages").insert({
-              name,
-              email,
-              phone: phone || null,
-              subject: finalSubject,
-              message,
-            });
-            setSubmitting(false);
+            const signature = phone
+              ? `\n\n—\n${name}\nTél. : ${phone}\n${email}`
+              : `\n\n—\n${name}\n${email}`;
+            const body = `${message}${signature}`;
 
-            if (error) {
-              setSubmitError(
-                "Impossible d'envoyer le message pour le moment. Merci de réessayer dans un instant.",
-              );
-              return;
-            }
+            const mailto =
+              `mailto:mathys.gautier@sciencespo.fr` +
+              `?subject=${encodeURIComponent(finalSubject)}` +
+              `&cc=${encodeURIComponent(email)}` +
+              `&body=${encodeURIComponent(body)}`;
+
+            window.location.href = mailto;
             setSent(true);
           }}
           className="relative border border-border bg-background p-8 sm:p-10"
         >
+
           <div className="space-y-6">
             <Field
               label="Nom et prénom"
@@ -189,31 +182,29 @@ function Contact() {
                 <p className="mt-2 text-xs text-red-500">{errors.message}</p>
               )}
             </div>
-            {submitError && (
-              <p className="text-sm text-red-500">{submitError}</p>
-            )}
             <button
               type="submit"
-              disabled={submitting}
-              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-colors hover:bg-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-colors hover:bg-foreground"
             >
-              {submitting ? "Envoi en cours…" : "Envoyer"}
-              {!submitting && (
-                <span className="transition-transform group-hover:translate-x-1">→</span>
-              )}
+              Envoyer
+              <span className="transition-transform group-hover:translate-x-1">→</span>
             </button>
+
           </div>
 
           {sent && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
               <div className="max-w-sm border border-border bg-background p-8 text-center shadow-lg">
-                <p className="eyebrow">Merci</p>
+                <p className="eyebrow">Application mail ouverte</p>
                 <p className="mt-4 font-serif text-2xl leading-snug">
-                  Message bien reçu.
+                  Il ne reste plus qu’à envoyer.
                 </p>
                 <p className="mt-3 text-muted-foreground">
-                  Je réponds en général assez vite, sous 2 à 3 jours.
+                  Votre logiciel de messagerie s’est ouvert avec le message
+                  pré-rempli. Cliquez sur « Envoyer » depuis celui-ci pour
+                  finaliser l’envoi.
                 </p>
+
                 <div className="mt-8 flex flex-col items-center gap-4">
                   <button
                     type="button"
