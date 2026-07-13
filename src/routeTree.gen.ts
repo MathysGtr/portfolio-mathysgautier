@@ -9,12 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ParcoursRouteImport } from './routes/parcours'
 import { Route as DatavizRouteImport } from './routes/dataviz'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 
+const ProjetsRoute = ProjetsRouteImport.update({
+  id: '/projets',
+  path: '/projets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortfolioRoute = PortfolioRouteImport.update({
   id: '/portfolio',
   path: '/portfolio',
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
+  '/projets': typeof ProjetsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
+  '/projets': typeof ProjetsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,27 @@ export interface FileRoutesById {
   '/dataviz': typeof DatavizRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
+  '/projets': typeof ProjetsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
+  fullPaths:
+    | '/'
+    | '/contact'
+    | '/dataviz'
+    | '/parcours'
+    | '/portfolio'
+    | '/projets'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
-  id: '__root__' | '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio'
+  to: '/' | '/contact' | '/dataviz' | '/parcours' | '/portfolio' | '/projets'
+  id:
+    | '__root__'
+    | '/'
+    | '/contact'
+    | '/dataviz'
+    | '/parcours'
+    | '/portfolio'
+    | '/projets'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,10 +99,18 @@ export interface RootRouteChildren {
   DatavizRoute: typeof DatavizRoute
   ParcoursRoute: typeof ParcoursRoute
   PortfolioRoute: typeof PortfolioRoute
+  ProjetsRoute: typeof ProjetsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/projets': {
+      id: '/projets'
+      path: '/projets'
+      fullPath: '/projets'
+      preLoaderRoute: typeof ProjetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portfolio': {
       id: '/portfolio'
       path: '/portfolio'
@@ -125,6 +155,7 @@ const rootRouteChildren: RootRouteChildren = {
   DatavizRoute: DatavizRoute,
   ParcoursRoute: ParcoursRoute,
   PortfolioRoute: PortfolioRoute,
+  ProjetsRoute: ProjetsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,52 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/projets")({
+  head: () => ({
+    meta: [
+      { title: "Projets — Mathys Gautier" },
+      {
+        name: "description",
+        content:
+          "Brouillons, ratures et projets personnels de Mathys Gautier : travaux d’école et expérimentations, jamais publiés dans un média.",
+      },
+      { property: "og:title", content: "Projets — Mathys Gautier" },
+      {
+        property: "og:description",
+        content:
+          "L’envers du décor : brouillons, exercices de cours et projets personnels jamais publiés.",
+      },
+    ],
+  }),
+  component: Projets,
+});
+
+function Projets() {
+  return (
+    <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
+      <header className="max-w-3xl">
+        <p className="eyebrow text-copper">L’envers du décor</p>
+        <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+          Projets, <em className="text-copper">brouillons</em> & ratures.
+        </h1>
+        <p className="mt-6 text-base leading-relaxed text-muted-foreground">
+          Cette page rassemble mes travaux réalisés en dehors des rédactions&nbsp;:
+          exercices de cours, expérimentations et projets plus personnels — jamais
+          publiés dans un vrai média, mais parfois plus révélateurs de ma
+          démarche que ce qui l’a été.
+        </p>
+      </header>
+
+      <div className="mt-16 border-t border-border pt-16">
+        <p className="eyebrow">Bientôt en ligne</p>
+        <h2 className="mt-4 max-w-xl font-serif text-3xl leading-snug">
+          La sélection est en cours de préparation.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          Reviens prochainement — cette page accueillera petit à petit les
+          projets universitaires, les tentatives inabouties et les paris plus
+          personnels.
+        </p>
+      </div>
+    </section>
+  );
+}
