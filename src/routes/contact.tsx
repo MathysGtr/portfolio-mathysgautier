@@ -110,7 +110,6 @@ function Contact() {
             const mailto =
               `mailto:mathys.gautier@sciencespo.fr` +
               `?subject=${encodeURIComponent(finalSubject)}` +
-              `&cc=${encodeURIComponent(email)}` +
               `&body=${encodeURIComponent(body)}`;
 
             window.location.href = mailto;
