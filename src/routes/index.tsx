@@ -65,13 +65,13 @@ function Home() {
         </div>
 
         <figure className="relative">
-          <div className="absolute -inset-x-4 -inset-y-4 border border-border" aria-hidden />
+          <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
           <img
             src={identiteAsset.url}
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
-            className="relative aspect-[4/5] w-full object-cover object-[50%_30%] grayscale"
+            className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_30%] grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <span></span>

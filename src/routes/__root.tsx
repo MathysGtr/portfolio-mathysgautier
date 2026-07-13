@@ -129,8 +129,8 @@ const navItems = [
 function SiteHeader() {
   return (
     <header className="sticky top-4 z-40 px-4">
-      <div className="glass mx-auto flex max-w-5xl items-center justify-end rounded-full px-4 py-2.5">
-        <nav className="flex items-center gap-1 text-sm">
+      <div className="mx-auto flex max-w-6xl justify-end">
+        <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -138,8 +138,7 @@ function SiteHeader() {
               className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
               activeOptions={{ exact: item.to === "/" }}
               activeProps={{
-                className:
-                  "text-copper bg-copper/10",
+                className: "text-copper bg-copper/10",
               }}
             >
               {item.label}
@@ -156,7 +155,7 @@ function SiteFooter() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-serif text-2xl leading-none">Mathys Gautier</p>
+          <p className="font-serif text-2xl font-bold leading-none">Mathys Gautier</p>
           <p className="mt-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
             INVESTIGATION · DATA · VISUALISATION
           </p>
