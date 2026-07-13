@@ -23,9 +23,9 @@ function Dataviz() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       <header className="max-w-3xl">
-        <p className="eyebrow">Dataviz</p>
+        <p className="eyebrow text-copper">Dataviz</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Visualisations de <em className="text-muted-foreground">données</em>.
+          Visualisations de <em className="text-copper">données</em>.
         </h1>
         <p className="mt-6 text-muted-foreground">
           Infographies, graphiques et analyses visuelles.
