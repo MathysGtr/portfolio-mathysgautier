@@ -134,9 +134,9 @@ function Parcours() {
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <header className="mb-16 max-w-3xl">
-        <p className="eyebrow">Curriculum vitæ</p>
+        <p className="eyebrow text-copper">Curriculum vitæ</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Parcours
+          <em className="text-copper not-italic">Parcours</em>
         </h1>
         <p className="mt-6 max-w-2xl text-muted-foreground">
           Actuellement en double-diplôme à Sciences Po Paris (économie et sociologie)

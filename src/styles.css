@@ -39,7 +39,7 @@
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.875rem;
   /* Palette: Bleu Nuit & Cuivre — ivoire, encre bleu nuit, accent cuivre */
   --paper: oklch(0.96 0.012 85);     /* ivoire chaud #f4f1ea */
   --ink: oklch(0.26 0.045 258);       /* bleu nuit #1c2a3f */
@@ -103,4 +103,13 @@
 
 @utility rule-top {
   border-top: 1px solid var(--rule);
+}
+
+@utility glass {
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 40%, transparent) inset,
+    0 10px 30px -18px color-mix(in oklab, var(--ink) 30%, transparent);
 }
