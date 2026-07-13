@@ -210,7 +210,7 @@ function Contact() {
 
           {sent && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
-              <div className="max-w-sm border border-border bg-background p-8 text-center shadow-lg">
+              <div className="max-w-sm rounded-2xl border border-border bg-background p-8 text-center shadow-lg">
                 <p className="eyebrow">Application mail ouverte</p>
                 <p className="mt-4 font-serif text-2xl leading-snug">
                   Il ne reste plus qu’à envoyer.
