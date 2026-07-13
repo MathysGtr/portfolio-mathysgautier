@@ -400,28 +400,28 @@ function ArticleCard({ a }: { a: Article }) {
       href={a.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col justify-between bg-background p-6 transition-colors hover:bg-secondary"
+      className="group flex h-full flex-col justify-between bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
           <span>{a.dateLabel}</span>
           <span className="flex items-center gap-2">
             {a.favorite && (
-              <span title="Coup de cœur" aria-label="Coup de cœur" className="text-base leading-none text-red-600">
+              <span title="Coup de cœur" aria-label="Coup de cœur" className="text-base leading-none text-red-600 transition-transform duration-300 group-hover:scale-110">
                 ♥
               </span>
             )}
             <span className="rounded-full border border-border px-2 py-0.5">{a.access}</span>
           </span>
         </div>
-        <h3 className="mt-5 font-serif text-xl leading-snug group-hover:underline">{a.title}</h3>
+        <h3 className="mt-5 font-serif text-xl leading-snug decoration-copper underline-offset-4 group-hover:underline">{a.title}</h3>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
         {a.coauthor && (
           <p className="mt-3 text-xs italic text-muted-foreground">Co-écrit avec {a.coauthor}</p>
         )}
       </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-        Lire l’article →
+      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground transition-colors group-hover:text-copper">
+        Lire l’article <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
       </p>
     </a>
   );
