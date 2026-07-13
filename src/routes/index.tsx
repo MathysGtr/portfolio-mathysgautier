@@ -28,28 +28,38 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
             <Link
               to="/portfolio"
-              className="group inline-flex items-center gap-3 bg-copper px-6 py-3 text-paper transition-colors hover:bg-foreground"
+              className="group inline-flex items-center gap-3 bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-foreground hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5"
             >
               Voir les articles
-              <span className="transition-transform group-hover:translate-x-1">→</span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </Link>
-            <Link to="/contact" className="border-b border-copper pb-1 hover:text-copper">
+            <Link
+              to="/contact"
+              className="group relative pb-1 transition-colors hover:text-copper"
+            >
               Prendre contact
+              <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-100 bg-copper transition-transform duration-300 group-hover:scale-x-75" />
             </Link>
           </div>
 
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
-              { k: "5", v: "expériences dans les médias" },
-              { k: "18", v: "podcasts réalisés" },
-              { k: "1000+", v: "lignes de code sur RStudio" },
+              { k: "5", v: "expériences dans les médias", to: "/parcours" as const },
+              { k: "18", v: "podcasts réalisés", to: "/portfolio" as const },
+              { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
-              <div key={s.v}>
-                <dt className="font-serif text-3xl">{s.k}</dt>
-                <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+              <Link
+                key={s.v}
+                to={s.to}
+                className="group block transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">
+                  {s.k}
+                </dt>
+                <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
                   {s.v}
                 </dd>
-              </div>
+              </Link>
             ))}
           </dl>
         </div>
