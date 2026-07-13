@@ -428,7 +428,11 @@ function ArticleCard({ a }: { a: Article }) {
 }
 
 function sortDesc(list: Article[]) {
-  return [...list].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const byDateDesc = (a: Article, b: Article) =>
+    a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+  const favs = list.filter((a) => a.favorite).sort(byDateDesc);
+  const rest = list.filter((a) => !a.favorite).sort(byDateDesc);
+  return [...favs, ...rest];
 }
 
 type Filter = "all" | "fav" | "gratuit" | "abonnes";
