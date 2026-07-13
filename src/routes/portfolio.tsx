@@ -567,13 +567,6 @@ function Portfolio() {
         </div>
       </div>
 
-      <header className="mt-16 max-w-3xl">
-        <p className="eyebrow text-copper">Sommaire</p>
-        <h2 className="mt-4 font-serif text-3xl leading-tight">
-          Quatre expériences, un fil : <em className="text-copper">décrypter le réel</em>.
-        </h2>
-      </header>
-
       {/* ------- FILTRES ------- */}
       <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-4">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
