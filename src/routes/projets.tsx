@@ -31,8 +31,8 @@ function Projets() {
         <p className="mt-6 text-base leading-relaxed text-muted-foreground">
           Cette page rassemble mes travaux réalisés en dehors des rédactions&nbsp;:
           exercices de cours, expérimentations et projets plus personnels — jamais
-          publiés dans un vrai média, mais parfois plus révélateurs de ma
-          démarche que ce qui l’a été.
+          publiés dans un média, mais parfois plus révélateurs de mon ambition
+          et mon approche que ce qui l’a été.
         </p>
       </header>
 
