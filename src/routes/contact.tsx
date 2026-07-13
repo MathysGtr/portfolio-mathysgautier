@@ -132,7 +132,7 @@ function Contact() {
             window.location.href = mailto;
             setSent(true);
           }}
-          className="relative border border-border bg-background p-8 sm:p-10"
+          className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
 
           <div className="space-y-6">
