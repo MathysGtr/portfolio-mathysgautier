@@ -200,7 +200,7 @@ function Contact() {
             </div>
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-3 bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-foreground hover:-translate-y-0.5 hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)]"
+              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-foreground hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(196,122,61,0.55)]"
             >
               Envoyer
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
