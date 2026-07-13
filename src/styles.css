@@ -104,3 +104,12 @@
 @utility rule-top {
   border-top: 1px solid var(--rule);
 }
+
+@utility glass {
+  background: color-mix(in oklab, var(--paper) 55%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 40%, transparent) inset,
+    0 10px 30px -18px color-mix(in oklab, var(--ink) 30%, transparent);
+}
