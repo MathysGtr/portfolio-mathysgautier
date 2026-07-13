@@ -129,8 +129,8 @@ const navItems = [
 function SiteHeader() {
   return (
     <header className="sticky top-4 z-40 px-4">
-      <div className="glass mx-auto flex max-w-5xl items-center justify-end rounded-full px-4 py-2.5">
-        <nav className="flex items-center gap-1 text-sm">
+      <div className="mx-auto flex max-w-6xl justify-end">
+        <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
           {navItems.map((item) => (
             <Link
               key={item.to}
@@ -138,8 +138,7 @@ function SiteHeader() {
               className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
               activeOptions={{ exact: item.to === "/" }}
               activeProps={{
-                className:
-                  "text-copper bg-copper/10",
+                className: "text-copper bg-copper/10",
               }}
             >
               {item.label}
