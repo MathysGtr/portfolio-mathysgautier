@@ -155,7 +155,7 @@ function SiteFooter() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-serif text-2xl leading-none">Mathys Gautier</p>
+          <p className="font-serif text-2xl font-bold leading-none">Mathys Gautier</p>
           <p className="mt-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
             INVESTIGATION · DATA · VISUALISATION
           </p>
