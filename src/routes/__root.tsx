@@ -7,7 +7,16 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Home,
+  Newspaper,
+  FolderOpen,
+  BarChart3,
+  GraduationCap,
+  Mail,
+  type LucideIcon,
+} from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -117,36 +126,94 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-const navItems = [
-  { to: "/", label: "Accueil" },
-  { to: "/portfolio", label: "Portfolio" },
-  { to: "/projets", label: "Projets" },
-  { to: "/dataviz", label: "Dataviz" },
-  { to: "/parcours", label: "Parcours" },
-  { to: "/contact", label: "Contact" },
-] as const;
+const navItems: ReadonlyArray<{
+  to: string;
+  label: string;
+  icon: LucideIcon;
+}> = [
+  { to: "/", label: "Accueil", icon: Home },
+  { to: "/portfolio", label: "Portfolio", icon: Newspaper },
+  { to: "/projets", label: "Projets", icon: FolderOpen },
+  { to: "/dataviz", label: "Dataviz", icon: BarChart3 },
+  { to: "/parcours", label: "Parcours", icon: GraduationCap },
+  { to: "/contact", label: "Contact", icon: Mail },
+];
 
 function SiteHeader() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-4 z-40 px-4">
-      <div className="mx-auto flex max-w-6xl justify-end">
-        <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
-              activeOptions={{ exact: item.to === "/" }}
-              activeProps={{
-                className: "text-copper bg-copper/10",
-              }}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </header>
+    <>
+      {/* Horizontal top nav — visible at the top of the page */}
+      <header
+        className={`sticky top-4 z-40 px-4 transition-all duration-500 ease-out ${
+          scrolled
+            ? "pointer-events-none -translate-y-4 opacity-0"
+            : "translate-y-0 opacity-100"
+        }`}
+        aria-hidden={scrolled}
+      >
+        <div className="mx-auto flex max-w-6xl justify-end">
+          <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
+                activeOptions={{ exact: item.to === "/" }}
+                activeProps={{
+                  className: "text-copper bg-copper/10",
+                }}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      {/* Vertical rail — appears once the user scrolls */}
+      <nav
+        aria-label="Navigation principale"
+        className={`fixed right-4 top-1/2 z-40 -translate-y-1/2 transition-all duration-500 ease-out ${
+          scrolled
+            ? "translate-x-0 opacity-100"
+            : "pointer-events-none translate-x-6 opacity-0"
+        }`}
+      >
+        <ul className="glass flex flex-col items-center gap-1 rounded-full p-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  aria-label={item.label}
+                  title={item.label}
+                  className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
+                  activeOptions={{ exact: item.to === "/" }}
+                  activeProps={{
+                    className: "text-copper bg-copper/10",
+                  }}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full glass px-3 py-1 text-xs opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0">
+                    {item.label}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
 
