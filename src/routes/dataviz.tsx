@@ -83,13 +83,13 @@ function Dataviz() {
           L'algorithme de <em className="text-copper">Parcoursup</em> et
           l'appariement des bacheliers.
         </h2>
-        <p className="mt-6 max-w-3xl text-muted-foreground">
+        <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">
           L'algorithme de Parcoursup, dont les paramètres sont constamment
           modifiés par des textes de loi, a des effets cruciaux sur
-          l'appariement final des bacheliers dans l'enseignement supérieur. Ces
-          visualisations montrent qu'en agissant sur le paramètre des quotas de
-          filières, on peut modifier clairement l'accès à certaines formations
-          — ici, l'accès des bacheliers technologiques aux BUT.
+          l'appariement final des bacheliers dans l'enseignement supérieur.
+          {"\n"}Ces visualisations montrent qu'en agissant sur le paramètre des
+          quotas de filières, on peut modifier clairement l'accès à certaines
+          formations : ici, l'accès des bacheliers technologiques aux BUT.
         </p>
 
         <div className="mt-8">
