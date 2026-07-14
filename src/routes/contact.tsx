@@ -54,8 +54,9 @@ function Contact() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
-      <div className="grid gap-16 lg:grid-cols-[1fr_1fr]">
+    <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-16">
+
         <div>
           <p className="eyebrow">Contact</p>
           <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
@@ -84,8 +85,12 @@ function Contact() {
             <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </a>
 
-          <h2 className="mt-12 font-serif text-3xl">Formulaire de contact</h2>
         </div>
+
+        {/* Séparateur : trait horizontal en mobile, vertical en desktop */}
+        <div className="h-px w-full bg-border lg:h-full lg:w-px" aria-hidden />
+
+
 
         <form
           id="contact-form"
