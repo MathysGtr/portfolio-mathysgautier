@@ -151,9 +151,9 @@ function SiteHeader() {
 
   return (
     <>
-      {/* Horizontal top nav — visible at the top of the page */}
+      {/* Desktop: horizontal top nav — visible at the top of the page */}
       <header
-        className={`sticky top-4 z-40 px-4 transition-all duration-500 ease-out ${
+        className={`sticky top-4 z-40 hidden px-4 transition-all duration-500 ease-out md:block ${
           scrolled
             ? "pointer-events-none -translate-y-4 opacity-0"
             : "translate-y-0 opacity-100"
@@ -179,10 +179,10 @@ function SiteHeader() {
         </div>
       </header>
 
-      {/* Vertical rail — appears once the user scrolls */}
+      {/* Desktop: vertical rail — appears once the user scrolls */}
       <nav
         aria-label="Navigation principale"
-        className={`fixed right-4 top-1/2 z-40 -translate-y-1/2 transition-all duration-500 ease-out ${
+        className={`fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 transition-all duration-500 ease-out md:block ${
           scrolled
             ? "translate-x-0 opacity-100"
             : "pointer-events-none translate-x-6 opacity-0"
@@ -207,6 +207,34 @@ function SiteHeader() {
                   <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full glass px-3 py-1 text-xs opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0">
                     {item.label}
                   </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Mobile: floating dock at the bottom */}
+      <nav
+        aria-label="Navigation principale"
+        className="fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="glass mx-4 mb-4 flex items-center justify-around rounded-full p-1.5 shadow-lg">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to} className="flex-1">
+                <Link
+                  to={item.to}
+                  aria-label={item.label}
+                  className="flex flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5"
+                  activeOptions={{ exact: item.to === "/" }}
+                  activeProps={{
+                    className: "text-copper bg-copper/10",
+                  }}
+                >
+                  <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.75} />
+                  <span className="text-[10px] font-medium leading-none">{item.label}</span>
                 </Link>
               </li>
             );
