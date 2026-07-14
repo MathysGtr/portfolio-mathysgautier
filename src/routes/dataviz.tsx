@@ -55,24 +55,21 @@ function ToolGroup({
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
       <div className="flex items-center gap-3">
         {tools.map((tool) => (
-        <div
-          key={tool.name}
-          className="group relative"
-          title={tool.name}
-        >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper p-2.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
-            <img
-              src={tool.logo}
-              alt={tool.name}
-              className="max-h-full max-w-full object-contain"
-              loading="lazy"
-            />
+          <div key={tool.name} className="group relative" title={tool.name}>
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper p-2.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                className="max-h-full max-w-full object-contain"
+                loading="lazy"
+              />
+            </div>
+            <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+              {tool.name}
+            </span>
           </div>
-          <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-            {tool.name}
-          </span>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
