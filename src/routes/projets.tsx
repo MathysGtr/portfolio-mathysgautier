@@ -26,7 +26,7 @@ function Projets() {
       <header className="max-w-3xl">
         <p className="eyebrow text-copper">L’envers du décor</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Projets, <em className="text-copper">brouillons</em> &amp; ratures.
+          Projets, <em className="text-copper">brouillons</em> &amp; ratures
         </h1>
         <p className="mt-6 text-base leading-relaxed text-muted-foreground">
           Cette page rassemble mes travaux réalisés en dehors des rédactions&nbsp;:
