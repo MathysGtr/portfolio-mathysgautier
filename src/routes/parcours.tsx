@@ -136,14 +136,6 @@ const formations: Entry[] = [
     bullets: [],
   },
   {
-    period: "2024 — 2025",
-    duration: "1 an",
-    role: "Échange universitaire — Politics, Media and Communication",
-    place: "University of Helsinki",
-    city: "Helsinki, Finlande",
-    bullets: [],
-  },
-  {
     period: "2022 — 2026",
     duration: "4 ans",
     role: "BASc « Algorithmes et décisions »",
@@ -153,6 +145,14 @@ const formations: Entry[] = [
       "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
       "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
     ],
+  },
+  {
+    period: "2024 — 2025",
+    duration: "1 an",
+    role: "Échange universitaire — Politics, Media and Communication",
+    place: "University of Helsinki",
+    city: "Helsinki, Finlande",
+    bullets: [],
   },
 ];
 
@@ -203,7 +203,7 @@ function Section({
                   href={e.href}
                   className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
                 >
-                  <span className="border-b border-transparent group-hover:border-copper">
+                  <span className="border-b border-copper/30 transition group-hover:border-copper">
                     {e.role}
                   </span>
                 </a>
