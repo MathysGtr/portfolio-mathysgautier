@@ -13,7 +13,7 @@ import {
   Newspaper,
   FolderOpen,
   BarChart3,
-  Route,
+  Route as RouteIcon,
   Mail,
   type LucideIcon,
 } from "lucide-react";
