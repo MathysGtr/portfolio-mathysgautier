@@ -564,7 +564,7 @@ function Portfolio() {
                     aria-label={`Aller à la section ${l.alt}`}
                     className="group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
-                    <span className="border-b border-transparent group-hover:border-copper">
+                    <span className="border-b border-copper/30 transition group-hover:border-copper">
                       {l.alt}
                     </span>
                   </a>
