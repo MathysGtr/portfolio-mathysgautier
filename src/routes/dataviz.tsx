@@ -51,9 +51,10 @@ function ToolGroup({
   tools: { name: string; logo: string }[];
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
-      <span className="basis-full text-sm font-medium text-muted-foreground sm:basis-auto">{label}</span>
-      {tools.map((tool) => (
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-3">
+        {tools.map((tool) => (
         <div
           key={tool.name}
           className="group relative"
