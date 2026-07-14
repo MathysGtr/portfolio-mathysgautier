@@ -376,7 +376,7 @@ const abroad: Episode[] = [
 function SectionHeader({
   eyebrow, title, place, period, intro,
 }: {
-  eyebrow: string; title: string; place: string; period: string; intro: string;
+  eyebrow: string; title: string; place: string; period: string; intro?: string;
 }) {
   return (
     <header className="border-t border-border pt-12">
@@ -386,7 +386,9 @@ function SectionHeader({
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">{period}</p>
       </div>
       <p className="mt-2 text-sm italic text-muted-foreground">{place}</p>
-      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>
+      {intro && (
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>
+      )}
     </header>
   );
 }
@@ -559,6 +561,7 @@ function Portfolio() {
                 { alt: "France Télévisions", href: "/parcours" },
               ].map((l, i, arr) => (
                 <li key={l.alt} className="flex items-center gap-x-4">
+                  <span aria-hidden className="inline text-copper/80 sm:hidden">•</span>
                   <a
                     href={l.href}
                     aria-label={`Aller à la section ${l.alt}`}
