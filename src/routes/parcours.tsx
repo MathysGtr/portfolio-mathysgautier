@@ -161,10 +161,25 @@ function Section({
               {e.period}
             </p>
             <div>
-              <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
+              {e.href ? (
+                <a
+                  href={e.href}
+                  className="group inline-flex items-baseline gap-2 font-serif text-xl leading-snug transition hover:text-copper"
+                >
+                  <span className="border-b border-transparent group-hover:border-copper">
+                    {e.role}
+                  </span>
+                  <span aria-hidden className="text-copper transition-transform group-hover:translate-x-0.5">
+                    →
+                  </span>
+                </a>
+              ) : (
+                <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
+              )}
               {e.place && (
                 <p className="mt-1 text-sm italic text-muted-foreground">{e.place}</p>
               )}
+
               {e.bullets.length > 0 && (
                 <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                   {e.bullets.map((b, i) => (
