@@ -509,7 +509,7 @@ function Portfolio() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
-      <div className="relative overflow-hidden border border-border bg-background">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-8 px-8 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
