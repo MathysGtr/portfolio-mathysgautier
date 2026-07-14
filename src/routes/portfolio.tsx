@@ -604,7 +604,7 @@ function Portfolio() {
         <SectionHeader
           eyebrow="01 — Stage datajournalisme"
           title="Le Parisien"
-          place="Service data et innovation — Paris, 75015"
+          place="Service data et innovation"
           period="Mai 2026 — En cours"
         />
 
