@@ -636,7 +636,6 @@ function Portfolio() {
           title="Sciences Po TV"
           place="Chronique 2027"
           period="SEPT. 2025 — MAI 2026"
-          intro="Capsules vidéo publiées sur Instagram autour des élections municipales de 2026."
         />
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           {chronique2027.map((v) => (
