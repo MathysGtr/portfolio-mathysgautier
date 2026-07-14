@@ -248,20 +248,27 @@ function SiteHeader() {
 function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-serif text-3xl leading-none tracking-tight">
-            <span className="font-light text-foreground/70">Mathys</span>{" "}
-            <em className="font-semibold not-italic text-copper">Gautier</em>
-          </p>
-          <p className="mt-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            INVESTIGATION · DATA · VISUALISATION
+      <div className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-serif text-3xl leading-none tracking-tight">
+              <span className="font-light text-foreground/70">Mathys</span>{" "}
+              <em className="font-semibold not-italic text-copper">Gautier</em>
+            </p>
+            <p className="mt-2 text-xs uppercase tracking-[0.22em] text-muted-foreground">
+              INVESTIGATION · DATA · VISUALISATION
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} — Tous droits réservés
           </p>
         </div>
-        <div className="text-xs text-muted-foreground">
-          <p>{"\n"}</p>
-          <p className="mt-1">© {new Date().getFullYear()} — Tous droits réservés</p>
-        </div>
+        <p className="mt-6 max-w-3xl border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
+          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la
+          différence de R, Python ou encore les logiciels de tableur — ce site a
+          été créé à partir de l’intelligence artificielle (Lovable) et d’une
+          suite de prompts.
+        </p>
       </div>
     </footer>
   );

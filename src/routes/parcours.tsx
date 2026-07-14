@@ -271,7 +271,7 @@ function Parcours() {
         <p className="eyebrow text-copper">Curriculum vitæ</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
           <span className="text-foreground">Mon </span>
-          <em className="text-copper not-italic">Parcours</em>
+          <em className="text-copper">Parcours</em>
         </h1>
       </header>
 
