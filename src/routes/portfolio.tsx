@@ -772,6 +772,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      )}
     </section>
   );
 }
