@@ -285,8 +285,11 @@ function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-6xl px-6 pt-10 pb-6">
-        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-          INVESTIGATION · DATA · VISUALISATION
+        <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la
+          différence de R, Python ou encore les logiciels de tableur — ce site a
+          été créé à partir de l’intelligence artificielle (Lovable) et d’une
+          série de prompts.
         </p>
 
         <div className="my-6 border-t border-border" />
@@ -298,15 +301,12 @@ function SiteFooter() {
               <em className="font-semibold not-italic text-copper">Gautier</em>
             </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} — Tous droits réservés
+          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
+            INVESTIGATION · DATA · VISUALISATION
           </p>
         </div>
-        <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
-          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la
-          différence de R, Python ou encore les logiciels de tableur — ce site a
-          été créé à partir de l’intelligence artificielle (Lovable) et d’une
-          série de prompts.
+        <p className="mt-6 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} — Tous droits réservés
         </p>
       </div>
     </footer>
