@@ -606,17 +606,20 @@ function Portfolio() {
           title="Le Parisien"
           place="Service data et innovation — Paris, 75015"
           period="Mai 2026 — En cours"
-          intro="Datajournaliste stagiaire au Parisien : enquêtes, cartographies et visualisations pour la rédaction data."
         />
-        {parisienList.length === 0 ? (
-          <p className="mt-10 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
-        ) : (
-          <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-            {parisienList.map((a) => (
-              <li key={a.href}><ArticleCard a={a} /></li>
-            ))}
-          </ul>
-        )}
+
+        <div className="mt-10">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
+          {parisienList.length === 0 ? (
+            <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
+          ) : (
+            <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+              {parisienList.map((a) => (
+                <li key={a.href}><ArticleCard a={a} /></li>
+              ))}
+            </ul>
+          )}
+        </div>
         <p className="mt-6 text-xs text-muted-foreground">
           Retrouver toutes les publications sur{" "}
           <a href="https://www.leparisien.fr/auteur/mathys-gautier/" target="_blank" rel="noopener noreferrer" className="border-b border-foreground hover:opacity-70">
