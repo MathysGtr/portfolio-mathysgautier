@@ -305,7 +305,7 @@ function SiteFooter() {
             INVESTIGATION · DATA · VISUALISATION
           </p>
         </div>
-        <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
           <p>© {new Date().getFullYear()} — Tous droits réservés</p>
         </div>
       </div>
