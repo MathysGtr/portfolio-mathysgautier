@@ -132,10 +132,11 @@ function Dataviz() {
           </figure>
         </div>
 
-        <p className="mt-10 text-center text-sm italic text-muted-foreground">
-          D’autres visualisations arriveront prochainement…
-        </p>
       </div>
+
+      <p className="mt-10 text-center text-sm italic text-muted-foreground">
+        D’autres visualisations arriveront prochainement…
+      </p>
     </section>
   );
 }
