@@ -189,33 +189,31 @@ function Section({
             <div className="flex flex-col gap-3">
               <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {e.period}
-                {e.duration && (
-                  <span className="normal-case tracking-normal text-foreground/60"> ({e.duration})</span>
-                )}
               </p>
+              {e.type && (
+                <span className="self-start rounded-full bg-copper/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
+                  {e.type}
+                </span>
+              )}
             </div>
 
             <div>
               {e.href ? (
                 <a
                   href={e.href}
-                  className="group inline-flex items-baseline gap-2 font-serif text-xl leading-snug transition hover:text-copper"
+                  className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
                 >
                   <span className="border-b border-transparent group-hover:border-copper">
                     {e.role}
-                  </span>
-                  <span aria-hidden className="text-copper transition-transform group-hover:translate-x-0.5">
-                    →
                   </span>
                 </a>
               ) : (
                 <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
               )}
               {e.place && (
-                <p className="mt-1 text-sm italic text-muted-foreground">
+                <p className="mt-2 text-sm italic text-muted-foreground">
                   {e.place}
-                  {e.type && <span> — {e.type}</span>}
-                  {e.city && <span className="not-italic"> ({e.city})</span>}
+                  {e.city && <span className="not-italic"> — {e.city}</span>}
                 </p>
               )}
 

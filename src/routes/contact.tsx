@@ -82,7 +82,6 @@ function Contact() {
               <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .78 0 1.73v20.53C0 23.22.79 24 1.77 24h20.44c.98 0 1.78-.78 1.78-1.74V1.73C24 .78 23.2 0 22.22 0z" />
             </svg>
             <span>Me suivre sur LinkedIn</span>
-            <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </a>
 
         </div>
@@ -205,10 +204,9 @@ function Contact() {
             </div>
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center gap-3 rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-foreground hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(196,122,61,0.55)]"
+              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-foreground hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(196,122,61,0.55)]"
             >
               Envoyer
-              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </button>
 
           </div>
