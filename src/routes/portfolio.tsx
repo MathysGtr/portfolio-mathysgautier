@@ -648,6 +648,13 @@ function Portfolio() {
             </article>
           ))}
         </div>
+
+        <p className="mt-6 text-xs text-muted-foreground">
+          Retrouver toutes les vidéos sur{" "}
+          <a href="https://www.instagram.com/sciencespotv/" target="_blank" rel="noopener noreferrer" className="border-b border-foreground hover:opacity-70">
+            instagram.com/sciencespotv
+          </a>
+        </p>
       </div>
 
 
