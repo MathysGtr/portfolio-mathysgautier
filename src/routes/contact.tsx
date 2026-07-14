@@ -5,18 +5,20 @@ import { useState } from "react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Mathys Gautier" },
+      { title: "Contact — Mathys Gautier, journaliste" },
       {
         name: "description",
         content:
-          "Écrire à Mathys Gautier : propositions de reportage, collaborations, interviews.",
+          "Écrire à Mathys Gautier, journaliste : propositions de reportage, collaborations, interviews et questions.",
       },
-      { property: "og:title", content: "Contact — Mathys Gautier" },
+      { property: "og:title", content: "Contact — Mathys Gautier, journaliste" },
       {
         property: "og:description",
         content: "Prendre contact pour un reportage ou une collaboration.",
       },
+      { property: "og:url", content: "/contact" },
     ],
+    links: [{ rel: "canonical", href: "/contact" }],
   }),
   component: Contact,
 });
@@ -163,6 +165,7 @@ function Contact() {
                 id="subject"
                 name="subject"
                 required
+                aria-label="Objet du message"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"

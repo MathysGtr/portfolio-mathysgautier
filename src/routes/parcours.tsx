@@ -16,7 +16,9 @@ export const Route = createFileRoute("/parcours")({
         content:
           "CV : École de Journalisme de Sciences Po, Le Parisien, Citoyens.com, France Télévisions, Sciences Po TV, Radio Germaine.",
       },
+      { property: "og:url", content: "/parcours" },
     ],
+    links: [{ rel: "canonical", href: "/parcours" }],
   }),
   component: Parcours,
 });

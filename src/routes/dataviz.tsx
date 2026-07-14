@@ -4,19 +4,21 @@ import { useEffect } from "react";
 export const Route = createFileRoute("/dataviz")({
   head: () => ({
     meta: [
-      { title: "Dataviz — Mathys Gautier" },
+      { title: "Visualisations de données et infographies journalistiques — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Visualisations de données autour de l'algorithme de Parcoursup et de ses effets sur l'appariement des bacheliers.",
+          "Datavisualisations et infographies journalistiques : l'algorithme de Parcoursup et ses effets sur l'appariement des bacheliers dans le supérieur.",
       },
-      { property: "og:title", content: "Dataviz — Mathys Gautier" },
+      { property: "og:title", content: "Visualisations de données et infographies journalistiques — Mathys Gautier" },
       {
         property: "og:description",
         content:
           "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
       },
+      { property: "og:url", content: "/dataviz" },
     ],
+    links: [{ rel: "canonical", href: "/dataviz" }],
   }),
   component: Dataviz,
 });
@@ -67,7 +69,7 @@ function Dataviz() {
       <header className="max-w-3xl">
         <p className="eyebrow text-copper">Dataviz</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Visualisations de <em className="text-copper">données</em>
+          Visualisations de <em className="text-copper">données</em> et infographies journalistiques
         </h1>
         <p className="mt-6 text-muted-foreground">
           Une petite sélection des datavisualisations réalisées ! On peut tout

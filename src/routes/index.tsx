@@ -2,6 +2,51 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import identiteAsset from "@/assets/portrait.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
+      {
+        name: "description",
+        content:
+          "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris. Datajournalisme, investigation, OSINT et visualisations de données.",
+      },
+      { property: "og:title", content: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
+      {
+        property: "og:description",
+        content:
+          "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
+      },
+      { property: "og:url", content: "/" },
+    ],
+    links: [{ rel: "canonical", href: "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Mathys Gautier",
+          jobTitle: "Journaliste",
+          url: "/",
+          description:
+            "Journaliste en formation à Sciences Po Paris, spécialisé en datajournalisme, OSINT et investigation.",
+          alumniOf: [
+            { "@type": "CollegeOrUniversity", name: "Sciences Po Paris" },
+            { "@type": "CollegeOrUniversity", name: "Université Paris Cité" },
+          ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Mathys Gautier",
+          url: "/",
+        }),
+      },
+    ],
+  }),
   component: Home,
 });
 

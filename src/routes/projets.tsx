@@ -15,7 +15,9 @@ export const Route = createFileRoute("/projets")({
         content:
           "L’envers du décor : brouillons, exercices de cours et projets personnels jamais publiés.",
       },
+      { property: "og:url", content: "/projets" },
     ],
+    links: [{ rel: "canonical", href: "/projets" }],
   }),
   component: Projets,
 });

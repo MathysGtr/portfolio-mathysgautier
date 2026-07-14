@@ -80,19 +80,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
-      {
-        name: "description",
-        content:
-          "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po. Investigation, data et international.",
-      },
       { name: "author", content: "Mathys Gautier" },
-      { property: "og:title", content: "Mathys Gautier — Journaliste" },
-      {
-        property: "og:description",
-        content: "Investigation, datajournalisme et OSINT.",
-      },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Mathys Gautier" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
