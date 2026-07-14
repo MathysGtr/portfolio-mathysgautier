@@ -545,9 +545,8 @@ function Portfolio() {
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Du datajournalisme au Parisien aux voix du podcast Abroad — une
-              sélection organisée expérience par expérience, avec les médias qui
-              m’ont accueilli.
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive
+              de mes&nbsp; différentes productions parues !
             </p>
           </div>
 
