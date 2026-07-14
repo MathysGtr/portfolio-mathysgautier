@@ -193,16 +193,8 @@ function Section({
                   <span className="normal-case tracking-normal text-foreground/60"> ({e.duration})</span>
                 )}
               </p>
-              {e.logo && (
-                <div className="flex h-10 w-24 items-center justify-start">
-                  <img
-                    src={e.logo.url}
-                    alt={`Logo ${e.logo.alt}`}
-                    loading="lazy"
-                    className="max-h-10 max-w-[96px] object-contain opacity-90"
-                  />
-                </div>
-              )}
+            </div>
+
             </div>
             <div>
               {e.href ? (
