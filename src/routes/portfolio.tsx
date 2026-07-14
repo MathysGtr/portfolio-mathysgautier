@@ -542,7 +542,7 @@ function Portfolio() {
               Portfolio
             </p>
             <h1 className="mt-6 font-serif text-5xl leading-[1.02] sm:text-6xl">
-              Mes <em className="text-copper">réalisations</em>.
+              Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Du datajournalisme au Parisien aux voix du podcast Abroad — une

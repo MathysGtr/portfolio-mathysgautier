@@ -67,7 +67,7 @@ function Dataviz() {
       <header className="max-w-3xl">
         <p className="eyebrow text-copper">Dataviz</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Visualisations de <em className="text-copper">données</em>.
+          Visualisations de <em className="text-copper">données</em>
         </h1>
         <p className="mt-6 text-muted-foreground">
           Deux visualisations issues d'un projet académique sur l'algorithme de
