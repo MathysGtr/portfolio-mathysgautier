@@ -333,6 +333,16 @@ const citoyens: Article[] = [
   },
 ];
 
+// ---------- CHRONIQUE 2027 ----------
+const chronique2027 = [
+  {
+    title: "Municipales 2026 : la réforme de la loi PLM",
+    excerpt:
+      "Capsule vidéo décryptant la réforme de la loi PLM en vue des élections municipales de 2026 à Paris, Lyon et Marseille.",
+    reelUrl: "https://www.instagram.com/reel/DRaRPNzDvZY/",
+  },
+];
+
 
 // ---------- ABROAD ----------
 interface Episode {
