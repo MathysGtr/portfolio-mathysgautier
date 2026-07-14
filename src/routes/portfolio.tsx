@@ -663,7 +663,7 @@ function Portfolio() {
         <SectionHeader
           eyebrow="03 — Stage PQR"
           title="Citoyens.com"
-          period="JUIN 2026 — JUILLET 2025"
+          period="JUIN 2025 — JUILLET 2025"
         />
 
         <div className="mt-10">
