@@ -78,7 +78,7 @@ function Dataviz() {
       </header>
 
       <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
-        <p className="eyebrow text-copper">Projet académique</p>
+        <p className="eyebrow text-copper">PROJET ACADÉMIQUE&nbsp;— MAI 2026</p>
         <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
           L'algorithme de <em className="text-copper">Parcoursup</em> et
           l'appariement des bacheliers.
