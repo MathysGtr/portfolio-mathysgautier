@@ -32,14 +32,14 @@ const processingTools = [
   },
   {
     name: "Excel",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/3/34/Microsoft_Office_Excel_%282019%E2%80%93present%29.svg",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Microsoft_Office_Excel_%282019%E2%80%932025%29.svg",
   },
 ];
 
 const vizTools = [
   {
     name: "Datawrapper",
-    logo: "https://www.datawrapper.de/static/img/datawrapper-logo-square.png",
+    logo: "https://app.datawrapper.de/favicon.ico",
   },
 ];
 
