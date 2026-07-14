@@ -148,6 +148,15 @@ function Dataviz() {
             </figcaption>
           </figure>
         </div>
+
+        <div className="mt-12 border-t border-border pt-8">
+          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à
+            la différence de R, Python ou encore les logiciels de tableur — ce
+            site a été créé à partir de l’intelligence artificielle (Lovable)
+            et d’une suite de prompts.
+          </p>
+        </div>
       </div>
     </section>
   );
