@@ -160,7 +160,15 @@ function SiteHeader() {
         }`}
         aria-hidden={scrolled}
       >
-        <div className="mx-auto flex max-w-6xl justify-end">
+        <div className="mx-auto flex max-w-6xl items-center justify-between">
+          <Link
+            to="/"
+            className="font-serif text-2xl leading-none tracking-tight"
+            aria-label="Accueil"
+          >
+            <span className="text-foreground/50">M</span>
+            <span className="font-bold text-copper">G</span>
+          </Link>
           <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
             {navItems.map((item) => (
               <Link
@@ -305,9 +313,13 @@ function SiteFooter() {
             INVESTIGATION · DATA · VISUALISATION
           </p>
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} — Tous droits réservés
-        </p>
+        <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} — Tous droits réservés</p>
+          <p>
+            Crédits :{" "}
+            <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+          </p>
+        </div>
       </div>
     </footer>
   );
