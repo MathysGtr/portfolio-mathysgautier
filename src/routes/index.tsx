@@ -25,12 +25,19 @@ function Home() {
             l’analyse de données.
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
+          <div className="mt-10 flex flex-wrap items-center gap-4 text-sm">
             <Link
               to="/portfolio"
               className="group inline-flex items-center gap-3 rounded-full bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-foreground hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5"
             >
-              Voir les articles
+              Voir les articles parus
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </Link>
+            <Link
+              to="/parcours"
+              className="group inline-flex items-center gap-3 rounded-full border border-foreground bg-transparent px-6 py-3 text-foreground transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-foreground hover:text-paper hover:shadow-[0_6px_24px_-12px_rgba(28,42,63,0.35)]"
+            >
+              Mon parcours
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </Link>
             <Link
@@ -41,6 +48,7 @@ function Home() {
               <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-100 bg-copper transition-transform duration-300 group-hover:scale-x-75" />
             </Link>
           </div>
+
 
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
