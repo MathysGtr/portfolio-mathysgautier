@@ -630,6 +630,7 @@ function Portfolio() {
       </div>
 
       {/* ------- CHRONIQUE 2027 ------- */}
+      {filter !== "fav" && filter !== "abonnes" && (
       <div id="section-chronique" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="02 — CRÉATEUR DE CONTENU"
@@ -654,6 +655,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      )}
 
 
       {/* ------- CITOYENS.COM ------- */}
@@ -699,6 +701,7 @@ function Portfolio() {
       </div>
 
       {/* ------- ABROAD ------- */}
+      {filter !== "fav" && filter !== "abonnes" && (
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="04 — Producteur podcast"
@@ -769,6 +772,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      )}
     </section>
   );
 }
