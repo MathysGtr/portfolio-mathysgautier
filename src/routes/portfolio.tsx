@@ -634,8 +634,8 @@ function Portfolio() {
       <div id="section-chronique" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="02 — Contributeur vidéo"
-          title="Chronique 2027"
-          place="Sciences Po TV"
+          title="Sciences Po TV"
+          place="Chronique 2027"
           period="Sept. 2025 — Aujourd’hui"
           intro="Capsules vidéo publiées sur Instagram autour des élections municipales de 2026."
         />
