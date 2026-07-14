@@ -13,7 +13,7 @@ import {
   Newspaper,
   FolderOpen,
   BarChart3,
-  GraduationCap,
+  Route as RouteIcon,
   Mail,
   type LucideIcon,
 } from "lucide-react";
@@ -135,7 +135,7 @@ const navItems: ReadonlyArray<{
   { to: "/portfolio", label: "Portfolio", icon: Newspaper },
   { to: "/projets", label: "Projets", icon: FolderOpen },
   { to: "/dataviz", label: "Dataviz", icon: BarChart3 },
-  { to: "/parcours", label: "Parcours", icon: GraduationCap },
+  { to: "/parcours", label: "Parcours", icon: RouteIcon },
   { to: "/contact", label: "Contact", icon: Mail },
 ];
 
