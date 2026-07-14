@@ -402,7 +402,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       href={a.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex h-full flex-col justify-between bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
+      className="group flex h-full flex-col justify-between border border-border bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
@@ -614,7 +614,7 @@ function Portfolio() {
           {parisienList.length === 0 ? (
             <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
           ) : (
-            <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
               {parisienList.map((a) => (
                 <li key={a.href}><ArticleCard a={a} /></li>
               ))}
@@ -671,7 +671,7 @@ function Portfolio() {
           {citoyensArticles.length === 0 ? (
             <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
           ) : (
-            <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
               {citoyensArticles.map((a) => (
                 <li key={a.href}><ArticleCard a={a} /></li>
               ))}
@@ -684,7 +684,7 @@ function Portfolio() {
           {citoyensDossiers.length === 0 ? (
             <p className="mt-4 text-sm italic text-muted-foreground">Aucun dossier ne correspond à ce filtre.</p>
           ) : (
-            <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2">
+            <ul className="mt-4 grid gap-px sm:grid-cols-2">
               {citoyensDossiers.map((a) => (
                 <li key={a.href}><ArticleCard a={a} /></li>
               ))}
