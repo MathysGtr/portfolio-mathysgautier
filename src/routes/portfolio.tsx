@@ -524,11 +524,10 @@ function Portfolio() {
         <div className="grid gap-8 px-8 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
           <div>
             <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">
-              Portfolio · Sélection
+              Portfolio
             </p>
             <h1 className="mt-6 font-serif text-5xl leading-[1.02] sm:text-6xl">
-              Mes réalisations,{" "}
-              <em className="text-copper">par ordre chronologique</em>.
+              Mes <em className="text-copper">réalisations</em>.
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Du datajournalisme au Parisien aux voix du podcast Abroad — une
