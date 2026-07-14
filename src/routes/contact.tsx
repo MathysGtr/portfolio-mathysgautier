@@ -165,6 +165,7 @@ function Contact() {
                 id="subject"
                 name="subject"
                 required
+                aria-label="Objet du message"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
