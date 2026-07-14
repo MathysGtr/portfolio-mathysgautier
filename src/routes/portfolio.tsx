@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 
 
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/portfolio")({
       {
         name: "description",
         content:
-          "Réalisations journalistiques de Mathys Gautier : Le Parisien, Chronique 2027, Citoyens.com, Radio Germaine.",
+          "Réalisations journalistiques de Mathys Gautier : Le Parisien, Citoyens.com, Radio Germaine.",
       },
       { property: "og:title", content: "Portfolio — Mathys Gautier" },
       {
@@ -333,15 +333,6 @@ const citoyens: Article[] = [
   },
 ];
 
-// ---------- CHRONIQUE 2027 ----------
-const chronique2027 = [
-  {
-    title: "Municipales 2026 : la réforme de la loi PLM",
-    excerpt:
-      "Capsule vidéo décryptant la réforme de la loi PLM en vue des élections municipales de 2026 à Paris, Lyon et Marseille.",
-    reelUrl: "https://www.instagram.com/reel/DRaRPNzDvZY/",
-  },
-];
 
 // ---------- ABROAD ----------
 interface Episode {
@@ -443,51 +434,6 @@ function sortDesc(list: Article[]) {
 
 type Filter = "all" | "fav" | "gratuit" | "abonnes";
 
-function InstagramEmbed({ url, title }: { url: string; title: string }) {
-  useEffect(() => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://www.instagram.com/embed.js"]',
-    );
-    if (!existing) {
-      const s = document.createElement("script");
-      s.src = "https://www.instagram.com/embed.js";
-      s.async = true;
-      document.body.appendChild(s);
-    } else {
-      // @ts-expect-error – Instagram provides this global once embed.js is loaded
-      window.instgrm?.Embeds?.process?.();
-    }
-  }, [url]);
-
-  const permalink = `${url}?utm_source=ig_embed&utm_campaign=loading`;
-
-  return (
-    <blockquote
-      className="instagram-media"
-      data-instgrm-captioned
-      data-instgrm-permalink={permalink}
-      data-instgrm-version="14"
-      style={{
-        background: "#FFF",
-        border: 0,
-        borderRadius: 3,
-        boxShadow:
-          "0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15)",
-        margin: "1px auto",
-        maxWidth: 540,
-        minWidth: 280,
-        padding: 0,
-        width: "calc(100% - 2px)",
-      }}
-    >
-      <div style={{ padding: 16 }}>
-        <a href={permalink} target="_blank" rel="noopener noreferrer">
-          {title} — voir cette publication sur Instagram
-        </a>
-      </div>
-    </blockquote>
-  );
-}
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -555,7 +501,6 @@ function Portfolio() {
             <ul className="mt-5 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
-                { alt: "Sciences Po TV", href: "#section-chronique" },
                 { alt: "Citoyens.com", href: "#section-citoyens" },
                 { alt: "Radio Germaine", href: "#section-abroad" },
                 { alt: "France Télévisions", href: "/parcours" },
@@ -624,42 +569,11 @@ function Portfolio() {
         </p>
       </div>
 
-      {/* ------- CHRONIQUE 2027 ------- */}
-      <div id="section-chronique" className="mt-24 scroll-mt-24">
-        <SectionHeader
-          eyebrow="02 — Contributeur vidéo"
-          title="Chronique 2027"
-          place="Sciences Po TV"
-          period="Sept. 2025 — Aujourd’hui"
-          intro="Capsules vidéo publiées sur Instagram autour des élections municipales de 2026."
-        />
-        <div className="mt-10 grid gap-10 lg:grid-cols-2">
-          {chronique2027.map((v) => (
-            <article key={v.reelUrl} className="flex flex-col gap-4">
-              <div className="flex justify-center">
-                <InstagramEmbed url={v.reelUrl} title={v.title} />
-              </div>
-              <div>
-                <h3 className="font-serif text-2xl leading-snug">{v.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.excerpt}</p>
-                <a
-                  href={v.reelUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block border-b border-transparent pb-0.5 text-xs uppercase tracking-[0.2em] decoration-copper underline-offset-4 hover:text-copper hover:underline"
-                >
-                  Voir sur Instagram
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
 
       {/* ------- CITOYENS.COM ------- */}
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="03 — Stage PQR"
+          eyebrow="02 — Stage PQR"
           title="Citoyens.com"
           place="Nogent-sur-Marne"
           period="Juin — Juillet 2025"
@@ -702,7 +616,7 @@ function Portfolio() {
       {/* ------- ABROAD ------- */}
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="04 — Producteur podcast"
+          eyebrow="03 — Producteur podcast"
           title="Abroad — Saison 3"
           place="Radio Germaine"
           period="Sept. 2024 — Mai 2025"
