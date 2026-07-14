@@ -1,13 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
-import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
-import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
-import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
-import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
-import parisCiteLogo from "@/assets/logos/parisCite.png.asset.json";
-import eenfanceLogo from "@/assets/logos/eenfance.png.asset.json";
-import sciencesPoLogo from "@/assets/logos/sciencespo.png.asset.json";
-import helsinkiLogo from "@/assets/logos/helsinki.png.asset.json";
+
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
