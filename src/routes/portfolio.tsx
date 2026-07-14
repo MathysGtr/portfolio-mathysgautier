@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 
 
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/portfolio")({
       {
         name: "description",
         content:
-          "Réalisations journalistiques de Mathys Gautier : Le Parisien, Citoyens.com, Radio Germaine.",
+          "Réalisations journalistiques de Mathys Gautier : Le Parisien, Chronique 2027, Citoyens.com, Radio Germaine.",
       },
       { property: "og:title", content: "Portfolio — Mathys Gautier" },
       {
