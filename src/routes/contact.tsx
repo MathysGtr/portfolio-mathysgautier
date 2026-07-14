@@ -60,12 +60,11 @@ function Contact() {
         <div>
           <p className="eyebrow text-copper">Contact</p>
           <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-            Une piste, <em className="text-muted-foreground">une idée,</em> un projet&nbsp;?
+            Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
           <p className="mt-6 max-w-md text-muted-foreground">
-            J’accueille avec attention les propositions de collaboration, de
-            reportage ou d’interview. La discrétion est garantie pour toute prise
-            de contact liée à une enquête.
+            J’accueille avec beaucoup de plaisir les propositions de collaboration, de
+            reportage ou même les questions ! Je réponds en général sous 1 à 3 jours.
           </p>
 
           <a
@@ -77,7 +76,7 @@ function Contact() {
             <svg
               aria-hidden
               viewBox="0 0 24 24"
-              className="h-4 w-4 fill-current"
+              className="h-4 w-4 fill-current text-[#0A66C2] group-hover:text-[#0A66C2]"
             >
               <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .78 0 1.73v20.53C0 23.22.79 24 1.77 24h20.44c.98 0 1.78-.78 1.78-1.74V1.73C24 .78 23.2 0 22.22 0z" />
             </svg>
@@ -250,7 +249,7 @@ function Contact() {
 }
 
 function RequiredMark() {
-  return <span className="ml-0.5 text-muted-foreground">*</span>;
+  return <span className="ml-0.5 text-copper">*</span>;
 }
 
 function Field({
