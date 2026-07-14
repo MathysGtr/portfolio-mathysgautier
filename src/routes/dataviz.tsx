@@ -70,8 +70,10 @@ function Dataviz() {
           Visualisations de <em className="text-copper">données</em>
         </h1>
         <p className="mt-6 text-muted-foreground">
-          Deux visualisations issues d'un projet académique sur l'algorithme de
-          Parcoursup et ses effets sur l'appariement des bacheliers.
+          Une petite sélection des datavisualisations réalisées ! On peut tout
+          représenter avec de belles infographies pour mieux contextualiser et
+          expliquer des phénomènes ... à condition que les données soient
+          publiques et accessibles ! #ViveLOpenData{" "}
         </p>
       </header>
 
