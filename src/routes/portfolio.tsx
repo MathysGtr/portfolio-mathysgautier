@@ -342,7 +342,7 @@ const chronique2027 = [
     title: "Municipales 2026 : la réforme de la loi PLM",
     excerpt:
       "Capsule vidéo décryptant la réforme de la loi PLM en vue des élections municipales de 2026 à Paris, Lyon et Marseille.",
-    reelUrl: "https://www.instagram.com/reel/DRaRPNzDvZY/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
+    reelUrl: "https://www.instagram.com/reel/DRaRPNzDvZY/",
   },
 ];
 
@@ -453,23 +453,32 @@ function InstagramEmbed({ url, title }: { url: string; title: string }) {
     }
   }, [url]);
 
+  const permalink = `${url}?utm_source=ig_embed&utm_campaign=loading`;
+
   return (
     <blockquote
       className="instagram-media"
-      data-instgrm-permalink={`${url}?utm_source=ig_embed&utm_campaign=loading`}
+      data-instgrm-captioned
+      data-instgrm-permalink={permalink}
       data-instgrm-version="14"
       style={{
-        background: "#000",
+        background: "#FFF",
         border: 0,
-        margin: 0,
-        maxWidth: "540px",
-        minWidth: "280px",
-        width: "100%",
+        borderRadius: 3,
+        boxShadow:
+          "0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15)",
+        margin: "1px auto",
+        maxWidth: 540,
+        minWidth: 280,
+        padding: 0,
+        width: "calc(100% - 2px)",
       }}
     >
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        {title} — voir sur Instagram
-      </a>
+      <div style={{ padding: 16 }}>
+        <a href={permalink} target="_blank" rel="noopener noreferrer">
+          {title} — voir cette publication sur Instagram
+        </a>
+      </div>
     </blockquote>
   );
 }
