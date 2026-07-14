@@ -85,6 +85,10 @@ function Home() {
             <span></span>
             <span>Paris — 2025</span>
           </figcaption>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Crédits :{" "}
+            <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+          </p>
         </figure>
       </div>
     </section>
