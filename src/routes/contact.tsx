@@ -64,7 +64,8 @@ function Contact() {
           </h1>
           <p className="mt-6 max-w-md text-muted-foreground">
             J’accueille avec beaucoup de plaisir les propositions de collaboration, de
-            reportage ou même les questions ! Je réponds en général sous 1 à 3 jours.
+            reportage ou même les questions !<br />
+            Je réponds en général sous 1 à 3 jours.
           </p>
 
           <a
