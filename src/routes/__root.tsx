@@ -214,10 +214,14 @@ function SiteHeader() {
         </ul>
       </nav>
 
-      {/* Mobile: floating dock at the bottom */}
+      {/* Mobile: floating dock at the bottom — visible at the top of the page */}
       <nav
         aria-label="Navigation principale"
-        className="fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] md:hidden"
+        className={`fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] transition-all duration-500 ease-out md:hidden ${
+          scrolled
+            ? "pointer-events-none translate-y-full opacity-0"
+            : "translate-y-0 opacity-100"
+        }`}
       >
         <ul className="glass mx-4 mb-4 flex items-center justify-around rounded-full p-1.5 shadow-lg">
           {navItems.map((item) => {
@@ -235,6 +239,38 @@ function SiteHeader() {
                 >
                   <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.75} />
                   <span className="text-[10px] font-medium leading-none">{item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Mobile: vertical rail on the right — appears once the user scrolls */}
+      <nav
+        aria-label="Navigation principale"
+        className={`fixed right-4 top-1/2 z-40 -translate-y-1/2 transition-all duration-500 ease-out md:hidden ${
+          scrolled
+            ? "translate-x-0 opacity-100"
+            : "pointer-events-none translate-x-6 opacity-0"
+        }`}
+      >
+        <ul className="glass flex flex-col items-center gap-1 rounded-full p-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  aria-label={item.label}
+                  title={item.label}
+                  className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
+                  activeOptions={{ exact: item.to === "/" }}
+                  activeProps={{
+                    className: "text-copper bg-copper/10",
+                  }}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                 </Link>
               </li>
             );
