@@ -701,6 +701,7 @@ function Portfolio() {
       </div>
 
       {/* ------- ABROAD ------- */}
+      {filter !== "fav" && filter !== "abonnes" && (
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="04 — Producteur podcast"
