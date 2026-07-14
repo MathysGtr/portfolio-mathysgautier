@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-16 pb-24 sm:pt-24">
+    <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
         <div className="flex flex-col justify-center">
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
