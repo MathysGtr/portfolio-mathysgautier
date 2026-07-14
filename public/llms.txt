@@ -1,0 +1,12 @@
+# Mathys Gautier
+
+> Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris, spécialisé en datajournalisme, OSINT et investigation.
+
+## Pages
+
+- [Accueil](/): Présentation et parcours de Mathys Gautier, datajournaliste en devenir.
+- [Portfolio](/portfolio): Réalisations journalistiques — Le Parisien, Citoyens.com, Sciences Po TV, Radio Germaine.
+- [Projets](/projets): Travaux personnels, exercices et projets d'école jamais publiés.
+- [Dataviz](/dataviz): Visualisations de données et infographies journalistiques.
+- [Parcours](/parcours): Formations, expériences et compétences.
+- [Contact](/contact): Prendre contact pour un reportage ou une collaboration.
