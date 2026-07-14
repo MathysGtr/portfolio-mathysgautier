@@ -556,8 +556,9 @@ function Portfolio() {
             <ul className="mt-5 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
+                { alt: "Sciences Po TV", href: "#section-chronique" },
                 { alt: "Citoyens.com", href: "#section-citoyens" },
-                { alt: "Radio Germaine", href: "#section-abroad" },
+                { alt: "Radio Germin", href: "#section-abroad" },
                 { alt: "France Télévisions", href: "/parcours" },
               ].map((l, i, arr) => (
                 <li key={l.alt} className="flex items-center gap-x-4">
