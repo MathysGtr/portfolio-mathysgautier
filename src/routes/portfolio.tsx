@@ -625,6 +625,26 @@ function Portfolio() {
         </p>
       </div>
 
+      {/* ------- CHRONIQUE 2027 ------- */}
+      <div id="section-chronique" className="mt-24 scroll-mt-24">
+        <SectionHeader
+          eyebrow="02 — Contributeur vidéo"
+          title="Chronique 2027"
+          place="Sciences Po TV"
+          period="Sept. 2025 — Aujourd’hui"
+          intro="Capsules vidéo publiées sur Instagram autour des élections municipales de 2026."
+        />
+        <div className="mt-10 grid gap-10 lg:grid-cols-2">
+          {chronique2027.map((v) => (
+            <article key={v.reelUrl} className="flex flex-col gap-4">
+              <div className="flex justify-center">
+                <InstagramEmbed url={v.reelUrl} title={v.title} />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
 
       {/* ------- CITOYENS.COM ------- */}
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
