@@ -607,7 +607,7 @@ function Portfolio() {
           eyebrow="01 — Stage datajournalisme"
           title="Le Parisien"
           place="Service data et innovation"
-          period="Mai 2026 — En cours"
+          period="MAI 2026 — JUILLET 2026"
         />
 
         <div className="mt-10">
