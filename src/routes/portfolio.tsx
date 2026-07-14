@@ -377,7 +377,7 @@ const abroad: Episode[] = [
 function SectionHeader({
   eyebrow, title, place, period, intro,
 }: {
-  eyebrow: string; title: string; place: string; period: string; intro?: string;
+  eyebrow: string; title: string; place?: string; period: string; intro?: string;
 }) {
   return (
     <header className="border-t border-border pt-12">
@@ -386,7 +386,9 @@ function SectionHeader({
         <h2 className="font-serif text-4xl leading-tight sm:text-5xl">{title}</h2>
         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">{period}</p>
       </div>
-      <p className="mt-2 text-sm italic text-muted-foreground">{place}</p>
+      {place && (
+        <p className="mt-2 text-sm italic text-muted-foreground">{place}</p>
+      )}
       {intro && (
         <p className="mt-6 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>
       )}
@@ -654,7 +656,6 @@ function Portfolio() {
         <SectionHeader
           eyebrow="03 — Stage PQR"
           title="Citoyens.com"
-          place="Nogent-sur-Marne"
           period="Juin — Juillet 2025"
         />
 
