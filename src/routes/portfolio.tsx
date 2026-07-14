@@ -614,7 +614,7 @@ function Portfolio() {
           {parisienList.length === 0 ? (
             <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
           ) : (
-            <ul className="mt-4 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
               {parisienList.map((a) => (
                 <li key={a.href}><ArticleCard a={a} /></li>
               ))}
