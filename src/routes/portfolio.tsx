@@ -6,17 +6,32 @@ import { useEffect, useMemo, useState } from "react";
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
     meta: [
-      { title: "Portfolio — Mathys Gautier" },
+      { title: "Portfolio de datajournalisme et enquêtes — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Réalisations journalistiques de Mathys Gautier : Le Parisien, Chronique 2027, Citoyens.com, Radio Germaine.",
+          "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
       },
-      { property: "og:title", content: "Portfolio — Mathys Gautier" },
+      { property: "og:title", content: "Portfolio de datajournalisme et enquêtes — Mathys Gautier" },
       {
         property: "og:description",
         content:
           "Datajournalisme, PQR, vidéo et podcast — une sélection classée par expérience.",
+      },
+      { property: "og:url", content: "/portfolio" },
+    ],
+    links: [{ rel: "canonical", href: "/portfolio" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Portfolio de Mathys Gautier",
+          url: "/portfolio",
+          author: { "@type": "Person", name: "Mathys Gautier" },
+          about: "Datajournalisme, PQR, vidéo et podcast",
+        }),
       },
     ],
   }),
