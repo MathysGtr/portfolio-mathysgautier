@@ -589,7 +589,7 @@ function Portfolio() {
       </div>
 
       {/* ------- FILTRES ------- */}
-      <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-4">
+      <div className="sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
         {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
         {filterBtn(
