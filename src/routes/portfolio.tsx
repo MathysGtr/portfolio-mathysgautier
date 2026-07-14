@@ -424,8 +424,8 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <p className="mt-3 text-xs italic text-muted-foreground">Co-écrit avec {a.coauthor}</p>
         )}
       </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground transition-colors group-hover:text-copper">
-        Lire l’article <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-copper underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
+        Lire l’article
       </p>
     </a>
   );
@@ -562,12 +562,11 @@ function Portfolio() {
                   <a
                     href={l.href}
                     aria-label={`Aller à la section ${l.alt}`}
-                    className="group inline-flex items-baseline gap-2 font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
+                    className="group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
                     <span className="border-b border-transparent group-hover:border-copper">
                       {l.alt}
                     </span>
-                    <span aria-hidden className="text-copper transition-transform group-hover:translate-x-0.5">→</span>
                   </a>
                   {i < arr.length - 1 && (
                     <span aria-hidden className="text-muted-foreground/60">—</span>
@@ -644,9 +643,9 @@ function Portfolio() {
                   href={v.reelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-block border-b border-foreground pb-0.5 text-xs uppercase tracking-[0.2em] hover:opacity-70"
+                  className="mt-3 inline-block border-b border-transparent pb-0.5 text-xs uppercase tracking-[0.2em] decoration-copper underline-offset-4 hover:text-copper hover:underline"
                 >
-                  Voir sur Instagram →
+                  Voir sur Instagram
                 </a>
               </div>
             </article>
