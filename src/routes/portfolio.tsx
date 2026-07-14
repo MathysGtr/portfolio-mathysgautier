@@ -692,7 +692,7 @@ function Portfolio() {
       {/* ------- ABROAD ------- */}
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="03 — Producteur podcast"
+          eyebrow="04 — Producteur podcast"
           title="Abroad — Saison 3"
           place="Radio Germaine"
           period="Sept. 2024 — Mai 2025"
