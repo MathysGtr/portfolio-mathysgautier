@@ -543,11 +543,11 @@ function Portfolio() {
             </p>
             <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false, size: "w-28 sm:w-32 lg:w-36" },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false, size: "w-20 sm:w-24 lg:w-28" },
-                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false, size: "w-28 sm:w-32 lg:w-36" },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true, size: "w-28 sm:w-32 lg:w-36" },
-                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false, size: "w-24 sm:w-28 lg:w-32" },
+                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false, size: "w-[82px] sm:w-[92px] lg:w-[104px]" },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false, size: "w-[54px] sm:w-[60px] lg:w-[66px]" },
+                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false, size: "w-[88px] sm:w-[98px] lg:w-[110px]" },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true, size: "w-[92px] sm:w-[102px] lg:w-[112px]" },
+                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false, size: "w-[84px] sm:w-[94px] lg:w-[104px]" },
               ].map((l) => {
                 const isRoute = l.href.startsWith("/");
                 return (
@@ -561,7 +561,7 @@ function Portfolio() {
                       <img
                         src={l.src}
                         alt={`Logo ${l.alt}`}
-                          className={`max-h-20 object-contain sm:max-h-24 lg:max-h-28 ${l.size} ${l.invert ? "invert" : ""}`}
+                          className={`max-h-12 object-contain sm:max-h-14 lg:max-h-16 ${l.size} ${l.invert ? "invert" : ""}`}
                         loading="lazy"
                       />
                     </a>
