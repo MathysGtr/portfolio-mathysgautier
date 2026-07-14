@@ -40,13 +40,15 @@ function Home() {
               Mon parcours
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </Link>
-            <Link
-              to="/contact"
-              className="group relative pb-1 transition-colors hover:text-copper"
-            >
-              Prendre contact
-              <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-100 bg-copper transition-transform duration-300 group-hover:scale-x-75" />
-            </Link>
+            <div className="w-full sm:w-auto">
+              <Link
+                to="/contact"
+                className="group relative pb-1 transition-colors hover:text-copper"
+              >
+                Prendre contact
+                <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-100 bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+              </Link>
+            </div>
           </div>
 
 
