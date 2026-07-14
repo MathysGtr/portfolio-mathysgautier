@@ -5,18 +5,20 @@ import { useState } from "react";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Mathys Gautier" },
+      { title: "Contact — Mathys Gautier, journaliste" },
       {
         name: "description",
         content:
-          "Écrire à Mathys Gautier : propositions de reportage, collaborations, interviews.",
+          "Écrire à Mathys Gautier, journaliste : propositions de reportage, collaborations, interviews et questions.",
       },
-      { property: "og:title", content: "Contact — Mathys Gautier" },
+      { property: "og:title", content: "Contact — Mathys Gautier, journaliste" },
       {
         property: "og:description",
         content: "Prendre contact pour un reportage ou une collaboration.",
       },
+      { property: "og:url", content: "/contact" },
     ],
+    links: [{ rel: "canonical", href: "/contact" }],
   }),
   component: Contact,
 });
