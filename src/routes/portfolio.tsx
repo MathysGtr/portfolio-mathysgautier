@@ -663,7 +663,6 @@ function Portfolio() {
           title="Citoyens.com"
           place="Nogent-sur-Marne"
           period="Juin — Juillet 2025"
-          intro="Une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis : santé, initiatives, culture, mobilités."
         />
 
         <div className="mt-10">
