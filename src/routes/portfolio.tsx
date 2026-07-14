@@ -394,7 +394,7 @@ function SectionHeader({
   );
 }
 
-function ArticleCard({ a }: { a: Article }) {
+function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
   return (
     <a
       href={a.href}
@@ -404,7 +404,14 @@ function ArticleCard({ a }: { a: Article }) {
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-          <span>{a.dateLabel}</span>
+          <span className="flex items-center gap-2">
+            {a.dateLabel}
+            {isNew && (
+              <span className="rounded-full bg-copper px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.2em] text-paper">
+                Nouveau
+              </span>
+            )}
+          </span>
           <span className="flex items-center gap-2">
             {a.favorite && (
               <span title="Coup de cœur" aria-label="Coup de cœur" className="text-base leading-none text-red-600 transition-transform duration-300 group-hover:scale-110">
@@ -485,6 +492,12 @@ function InstagramEmbed({ url, title }: { url: string; title: string }) {
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
+
+  const newestHrefs = useMemo(() => {
+    const all = [...parisien, ...citoyens];
+    const sorted = [...all].sort((a, b) => (a.date < b.date ? 1 : -1));
+    return new Set(sorted.slice(0, 3).map((a) => a.href));
+  }, []);
 
   const applyFilter = (list: Article[]) => {
     if (filter === "fav") return list.filter((a) => a.favorite);
@@ -576,7 +589,7 @@ function Portfolio() {
       </div>
 
       {/* ------- FILTRES ------- */}
-      <div className="mt-10 flex flex-wrap items-center gap-3 border-y border-border py-4">
+      <div className="sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
         {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
         {filterBtn(

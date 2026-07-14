@@ -21,42 +21,29 @@ export const Route = createFileRoute("/dataviz")({
   component: Dataviz,
 });
 
-const processingTools = [
-  {
-    name: "R",
-    logo: "https://www.r-project.org/logo/Rlogo.png",
-  },
-  {
-    name: "Python",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/c/c3/Python-logo-notext.svg",
-  },
-  {
-    name: "Excel",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Microsoft_Office_Excel_%282019%E2%80%932025%29.svg",
-  },
-];
+type Tool = { name: string; logo: string };
 
-const vizTools = [
-  {
+const TOOLS: Record<string, Tool> = {
+  rstudio: {
+    name: "RStudio",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/d/d0/RStudio_logo_flat.svg",
+  },
+  datawrapper: {
     name: "Datawrapper",
     logo: "https://app.datawrapper.de/favicon.ico",
   },
-];
+};
 
-function ToolGroup({
-  label,
-  tools,
-}: {
-  label: string;
-  tools: { name: string; logo: string }[];
-}) {
+function ToolsRow({ tools }: { tools: Tool[] }) {
   return (
-    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+        Outils utilisés
+      </span>
       <div className="flex items-center gap-3">
         {tools.map((tool) => (
           <div key={tool.name} className="group relative" title={tool.name}>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper p-2.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-paper p-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
               <img
                 src={tool.logo}
                 alt={tool.name}
@@ -105,11 +92,6 @@ function Dataviz() {
           Deux visualisations issues d'un projet académique sur l'algorithme de
           Parcoursup et ses effets sur l'appariement des bacheliers.
         </p>
-
-        <div className="mt-8 flex flex-col flex-wrap gap-4">
-          <ToolGroup label="Traitement des données avec" tools={processingTools} />
-          <ToolGroup label="Visualisation avec" tools={vizTools} />
-        </div>
       </header>
 
       <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
@@ -126,6 +108,10 @@ function Dataviz() {
           filières, on peut modifier clairement l'accès à certaines formations
           — ici, l'accès des bacheliers technologiques aux BUT.
         </p>
+
+        <div className="mt-8">
+          <ToolsRow tools={[TOOLS.rstudio, TOOLS.datawrapper]} />
+        </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <figure className="rounded-2xl border border-border bg-background p-3">
