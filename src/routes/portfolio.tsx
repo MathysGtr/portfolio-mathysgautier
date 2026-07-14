@@ -501,7 +501,6 @@ function Portfolio() {
             <ul className="mt-5 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
-                
                 { alt: "Citoyens.com", href: "#section-citoyens" },
                 { alt: "Radio Germaine", href: "#section-abroad" },
                 { alt: "France Télévisions", href: "/parcours" },
@@ -574,7 +573,7 @@ function Portfolio() {
       {/* ------- CITOYENS.COM ------- */}
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="03 — Stage PQR"
+          eyebrow="02 — Stage PQR"
           title="Citoyens.com"
           place="Nogent-sur-Marne"
           period="Juin — Juillet 2025"
@@ -617,7 +616,7 @@ function Portfolio() {
       {/* ------- ABROAD ------- */}
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="04 — Producteur podcast"
+          eyebrow="03 — Producteur podcast"
           title="Abroad — Saison 3"
           place="Radio Germaine"
           period="Sept. 2024 — Mai 2025"
