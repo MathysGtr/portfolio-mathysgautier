@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import identiteAsset from "@/assets/identite-5.jpg.asset.json";
+import identiteAsset from "@/assets/portrait.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -28,7 +28,7 @@ function Home() {
           <div className="mt-10 flex flex-wrap items-center gap-6 text-sm">
             <Link
               to="/portfolio"
-              className="group inline-flex items-center gap-3 bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-foreground hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-3 rounded-full bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-foreground hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5"
             >
               Voir les articles
               <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
@@ -71,7 +71,7 @@ function Home() {
             alt="Portrait de Mathys Gautier"
             width={1024}
             height={1280}
-            className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_30%] grayscale"
+            className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <span></span>

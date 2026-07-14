@@ -509,7 +509,7 @@ function Portfolio() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
-      <div className="relative overflow-hidden border border-border bg-background">
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-8 px-8 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
@@ -532,7 +532,7 @@ function Portfolio() {
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-3">
+            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {[
                 { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false },
                 { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false },
@@ -547,7 +547,7 @@ function Portfolio() {
                       href={l.href}
                       aria-label={`Aller à la section ${l.alt}`}
                       {...(isRoute ? {} : {})}
-                      className="flex aspect-[5/3] items-center justify-center rounded-sm border border-border bg-paper px-4 py-3 transition-transform hover:-translate-y-0.5 hover:border-copper"
+                      className="flex aspect-[5/3] items-center justify-center rounded-2xl border border-border bg-paper px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-copper hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)] sm:aspect-[4/3]"
                     >
                       <img
                         src={l.src}
