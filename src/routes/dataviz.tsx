@@ -129,8 +129,8 @@ function Dataviz() {
           — ici, l'accès des bacheliers technologiques aux BUT.
         </p>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <figure className="rounded-2xl border border-border bg-background p-4">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
               title="Répartition des admis en DUT/BUT « Service », par filière"
               aria-label="Line chart"
@@ -139,7 +139,7 @@ function Dataviz() {
               scrolling="no"
               frameBorder="0"
               style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={570}
+              height={420}
               data-external="1"
             />
             <figcaption className="mt-3 text-xs text-muted-foreground">
@@ -147,7 +147,7 @@ function Dataviz() {
             </figcaption>
           </figure>
 
-          <figure className="rounded-2xl border border-border bg-background p-4">
+          <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
               title="Répartition des admis en DUT/BUT « Production », par filière"
               aria-label="Lignes"
@@ -156,7 +156,7 @@ function Dataviz() {
               scrolling="no"
               frameBorder="0"
               style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={566}
+              height={420}
               data-external="1"
             />
             <figcaption className="mt-3 text-xs text-muted-foreground">
