@@ -1,13 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
-import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
-import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
-import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
-import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
-import parisCiteLogo from "@/assets/logos/parisCite.png.asset.json";
-import eenfanceLogo from "@/assets/logos/eenfance.png.asset.json";
-import sciencesPoLogo from "@/assets/logos/sciencespo.png.asset.json";
-import helsinkiLogo from "@/assets/logos/helsinki.png.asset.json";
+
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
@@ -49,7 +41,6 @@ const journalisme: Entry[] = [
     place: "Le Parisien",
     type: "stage",
     city: "Paris, 75015",
-    logo: { url: leParisienLogo.url, alt: "Le Parisien" },
     href: "/portfolio#section-parisien",
     bullets: [
       "Veille, recherche de sujets et de jeux de données traités ensuite sur R.",
@@ -63,7 +54,6 @@ const journalisme: Entry[] = [
     place: "Citoyens.com",
     type: "stage",
     city: "Nogent-sur-Marne, 94130",
-    logo: { url: citoyensLogo.url, alt: "Citoyens.com" },
     href: "/portfolio#section-citoyens",
     bullets: [
       "Réalisation d’une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis (santé, initiatives, culture, sécurité).",
@@ -77,7 +67,6 @@ const journalisme: Entry[] = [
     place: "France Télévisions",
     type: "stage",
     city: "Paris, 75015",
-    logo: { url: franceTvLogo.url, alt: "France Télévisions" },
     bullets: [
       "Suivi de deux journalistes : Justine Weyl (reportage sur le prélèvement à la source) et Linh-Lan Dao (reportage sous forme de dessins).",
     ],
@@ -92,7 +81,6 @@ const autres: Entry[] = [
     place: "Université Paris Cité",
     type: "job étudiant",
     city: "Paris, 75013",
-    logo: { url: parisCiteLogo.url, alt: "Université Paris Cité" },
     bullets: [
       "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
       "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
@@ -105,7 +93,6 @@ const autres: Entry[] = [
     place: "e-Enfance / 3018",
     type: "stage",
     city: "Paris, 75002",
-    logo: { url: eenfanceLogo.url, alt: "e-Enfance / 3018" },
     bullets: [
       "Collaboration à la construction du plaidoyer de l’association.",
       "Support aux actions de communication et prise en charge de projets concernant les risques des usages numériques.",
@@ -120,7 +107,6 @@ const engagements: Entry[] = [
     role: "Pôle « Chronique 2027 »",
     place: "Sciences Po TV",
     city: "Paris, 75007",
-    logo: { url: sciencesPoTvLogo.url, alt: "Sciences Po TV" },
     href: "/portfolio#section-chronique",
     bullets: [
       "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
@@ -132,7 +118,6 @@ const engagements: Entry[] = [
     role: "Producteur du podcast « Abroad »",
     place: "Radio Germaine",
     city: "Paris, 75007",
-    logo: { url: radioGermaineLogo.url, alt: "Radio Germaine" },
     href: "/portfolio#section-abroad",
     bullets: [
       "Préparation et animation de 18 émissions en autonomie.",
@@ -148,7 +133,6 @@ const formations: Entry[] = [
     role: "Master de journalisme",
     place: "École de Journalisme de Sciences Po Paris",
     city: "Paris, 75007",
-    logo: { url: sciencesPoLogo.url, alt: "Sciences Po" },
     bullets: [],
   },
   {
@@ -157,7 +141,6 @@ const formations: Entry[] = [
     role: "Échange universitaire — Politics, Media and Communication",
     place: "University of Helsinki",
     city: "Helsinki, Finlande",
-    logo: { url: helsinkiLogo.url, alt: "University of Helsinki" },
     bullets: [],
   },
   {
@@ -166,7 +149,6 @@ const formations: Entry[] = [
     role: "BASc « Algorithmes et décisions »",
     place: "Sciences Po Paris & Université Paris Cité",
     city: "Paris, 75007 & 75013",
-    logo: { url: sciencesPoLogo.url, alt: "Sciences Po" },
     bullets: [
       "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
       "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
@@ -211,17 +193,8 @@ function Section({
                   <span className="normal-case tracking-normal text-foreground/60"> ({e.duration})</span>
                 )}
               </p>
-              {e.logo && (
-                <div className="flex h-10 w-24 items-center justify-start">
-                  <img
-                    src={e.logo.url}
-                    alt={`Logo ${e.logo.alt}`}
-                    loading="lazy"
-                    className="max-h-10 max-w-[96px] object-contain opacity-90"
-                  />
-                </div>
-              )}
             </div>
+
             <div>
               {e.href ? (
                 <a
