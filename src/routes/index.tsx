@@ -82,13 +82,12 @@ function Home() {
             className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span></span>
+            <span>
+              Crédits :{" "}
+              <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+            </span>
             <span>Paris — 2025</span>
           </figcaption>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Crédits :{" "}
-            <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
-          </p>
         </figure>
       </div>
     </section>
