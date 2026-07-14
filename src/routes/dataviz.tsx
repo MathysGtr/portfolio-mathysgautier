@@ -91,7 +91,7 @@ function Dataviz() {
         </p>
 
         <div className="mt-8">
-          <ToolsRow tools={[TOOLS.rstudio, TOOLS.datawrapper]} />
+          <ToolsRow tools={["RStudio", "Datawrapper"]} />
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
