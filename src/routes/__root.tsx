@@ -160,15 +160,7 @@ function SiteHeader() {
         }`}
         aria-hidden={scrolled}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link
-            to="/"
-            className="font-serif text-2xl leading-none tracking-tight"
-            aria-label="Accueil"
-          >
-            <span className="text-foreground/50">M</span>
-            <span className="font-bold text-copper">G</span>
-          </Link>
+        <div className="mx-auto flex max-w-6xl items-center justify-end">
           <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
             {navItems.map((item) => (
               <Link
