@@ -21,10 +21,10 @@ export const Route = createFileRoute("/dataviz")({
   component: Dataviz,
 });
 
-const tools = [
+const processingTools = [
   {
-    name: "RStudio",
-    logo: "https://www.rstudio.com/wp-content/uploads/2018/10/RStudio-Logo-Flat.png",
+    name: "R",
+    logo: "https://www.r-project.org/logo/Rlogo.png",
   },
   {
     name: "Python",
@@ -32,13 +32,47 @@ const tools = [
   },
   {
     name: "Excel",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/3/34/Microsoft_Office_Excel_%282019%E2%80%93present%29.svg",
-  },
-  {
-    name: "Datawrapper",
-    logo: "https://www.datawrapper.de/static/logo-square.png",
+    logo: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Microsoft_Office_Excel_%282019%E2%80%932025%29.svg",
   },
 ];
+
+const vizTools = [
+  {
+    name: "Datawrapper",
+    logo: "https://app.datawrapper.de/favicon.ico",
+  },
+];
+
+function ToolGroup({
+  label,
+  tools,
+}: {
+  label: string;
+  tools: { name: string; logo: string }[];
+}) {
+  return (
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-3">
+        {tools.map((tool) => (
+          <div key={tool.name} className="group relative" title={tool.name}>
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-paper p-2.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
+              <img
+                src={tool.logo}
+                alt={tool.name}
+                className="max-h-full max-w-full object-contain"
+                loading="lazy"
+              />
+            </div>
+            <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+              {tool.name}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Dataviz() {
   useEffect(() => {
@@ -68,30 +102,14 @@ function Dataviz() {
           Visualisations de <em className="text-copper">données</em>.
         </h1>
         <p className="mt-6 text-muted-foreground">
-          Traitement des données avec RStudio, Python et Excel — réalisation
-          finale sur Datawrapper.
+          Deux visualisations issues d'un projet académique sur l'algorithme de
+          Parcoursup et ses effets sur l'appariement des bacheliers.
         </p>
 
-        <ul className="mt-8 flex flex-wrap items-center gap-4">
-          {tools.map((tool) => (
-            <li key={tool.name} className="group relative">
-              <div
-                className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border bg-paper p-3 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]"
-                title={tool.name}
-              >
-                <img
-                  src={tool.logo}
-                  alt={tool.name}
-                  className="max-h-full max-w-full object-contain"
-                  loading="lazy"
-                />
-              </div>
-              <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-                {tool.name}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-8 flex flex-col flex-wrap gap-4">
+          <ToolGroup label="Traitement des données avec" tools={processingTools} />
+          <ToolGroup label="Visualisation avec" tools={vizTools} />
+        </div>
       </header>
 
       <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
@@ -109,8 +127,8 @@ function Dataviz() {
           — ici, l'accès des bacheliers technologiques aux BUT.
         </p>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <figure className="rounded-2xl border border-border bg-background p-4">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
               title="Répartition des admis en DUT/BUT « Service », par filière"
               aria-label="Line chart"
@@ -119,7 +137,7 @@ function Dataviz() {
               scrolling="no"
               frameBorder="0"
               style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={570}
+              height={420}
               data-external="1"
             />
             <figcaption className="mt-3 text-xs text-muted-foreground">
@@ -127,7 +145,7 @@ function Dataviz() {
             </figcaption>
           </figure>
 
-          <figure className="rounded-2xl border border-border bg-background p-4">
+          <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
               title="Répartition des admis en DUT/BUT « Production », par filière"
               aria-label="Lignes"
@@ -136,7 +154,7 @@ function Dataviz() {
               scrolling="no"
               frameBorder="0"
               style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={566}
+              height={420}
               data-external="1"
             />
             <figcaption className="mt-3 text-xs text-muted-foreground">
