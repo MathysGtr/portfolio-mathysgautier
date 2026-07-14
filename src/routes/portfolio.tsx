@@ -394,7 +394,7 @@ function SectionHeader({
   );
 }
 
-function ArticleCard({ a }: { a: Article }) {
+function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
   return (
     <a
       href={a.href}
@@ -404,7 +404,14 @@ function ArticleCard({ a }: { a: Article }) {
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-          <span>{a.dateLabel}</span>
+          <span className="flex items-center gap-2">
+            {a.dateLabel}
+            {isNew && (
+              <span className="rounded-full bg-copper px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.2em] text-paper">
+                Nouveau
+              </span>
+            )}
+          </span>
           <span className="flex items-center gap-2">
             {a.favorite && (
               <span title="Coup de cœur" aria-label="Coup de cœur" className="text-base leading-none text-red-600 transition-transform duration-300 group-hover:scale-110">
