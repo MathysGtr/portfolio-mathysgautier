@@ -7,12 +7,13 @@ export const Route = createFileRoute("/parcours")({
       {
         name: "description",
         content:
-          "Curriculum vitæ de Mathys Gautier : expériences journalistiques, formations, compétences et langues.",
+          "Curriculum vitæ de Mathys Gautier : expériences journalistiques, engagements dans les médias, formations, compétences et langues.",
       },
       { property: "og:title", content: "Parcours — Mathys Gautier" },
       {
         property: "og:description",
-        content: "CV : Sciences Po, Université Paris Cité, Helsinki, France Télévisions.",
+        content:
+          "CV : École de Journalisme de Sciences Po, Le Parisien, Citoyens.com, France Télévisions, Sciences Po TV, Radio Germaine.",
       },
     ],
   }),
@@ -28,100 +29,152 @@ interface Entry {
 
 const journalisme: Entry[] = [
   {
-    period: "Sept. 2025 — Aujourd’hui",
-    role: "Créateur de contenus d’actualité — “Chronique 2027”",
-    place: "Sciences Po TV",
+    period: "Mai 2026 — Juillet 2026",
+    role: "Datajournaliste, stage",
+    place: "Le Parisien — Paris, 75015",
     bullets: [
-      "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
+      "Veille, recherche de sujets et de jeux de données traités ensuite sur R.",
+      "Rédaction d’articles (décryptages, récit-molette, module interactif) parus en ligne.",
     ],
   },
   {
     period: "Juin 2025 — Juillet 2025",
     role: "Journaliste PQR, stage",
-    place: "Citoyens.com — Nogent-sur-Marne",
+    place: "Citoyens.com — Nogent-sur-Marne, 94130",
     bullets: [
       "Réalisation d’une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis (santé, initiatives, culture, sécurité).",
-    ],
-  },
-  {
-    period: "Sept. 2024 — Mai 2025",
-    role: "Producteur du podcast “Abroad”",
-    place: "Radio Germaine",
-    bullets: [
-      "Préparation et animation de 18 émissions.",
-      "Modernisation de la ligne éditoriale du podcast, davantage orientée vers l’actualité.",
+      "Recherche et vérification d’informations, interviews, reportages, photographies, enquêtes, rédaction, participation aux conférences de rédaction.",
     ],
   },
   {
     period: "Janvier 2019",
     role: "Observation en milieu professionnel, stage",
-    place: "France Télévisions — Paris",
+    place: "France Télévisions — Paris, 75015",
     bullets: [
-      "Suivi de deux journalistes : Justine Weyl (prélèvement à la source) et Linh-Lan Dao (reportage dessiné).",
+      "Suivi de deux journalistes : Justine Weyl (reportage sur le prélèvement à la source) et Linh-Lan Dao (reportage sous forme de dessins).",
     ],
   },
 ];
 
 const autres: Entry[] = [
   {
-    period: "Sept. 2025 — Aujourd’hui",
+    period: "Sept. 2025 — Mai 2026",
     role: "Étudiant relais et ambassadeur",
-    place: "Université Paris Cité",
+    place: "Université Paris Cité — Paris, 75013",
     bullets: [
-      "Accompagnement des étudiant·e·s sur les questions de bourses et de logement.",
-      "Contribution à l’organisation d’événements d’intégration.",
+      "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
+      "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
     ],
+  },
+  {
+    period: "En cours",
+    role: "Job étudiant",
+    place: "",
+    bullets: [],
   },
   {
     period: "Mai 2023 — Avril 2024",
     role: "Parcours civique, stage",
-    place: "e-Enfance / 3018 — Paris",
+    place: "e-Enfance / 3018 — Paris, 75002",
     bullets: [
       "Collaboration à la construction du plaidoyer de l’association.",
-      "Support aux actions de communication et prise en charge de projets sur les risques du numérique.",
+      "Support aux actions de communication et prise en charge de projets concernant les risques des usages numériques.",
+    ],
+  },
+];
+
+const engagements: Entry[] = [
+  {
+    period: "Sept. 2025 — Mai 2026",
+    role: "Pôle « Chronique 2027 »",
+    place: "Sciences Po TV",
+    bullets: [
+      "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
+    ],
+  },
+  {
+    period: "Sept. 2024 — Mai 2025",
+    role: "Producteur du podcast « Abroad »",
+    place: "Radio Germaine",
+    bullets: [
+      "Préparation et animation de 18 émissions en autonomie.",
+      "Modernisation de la ligne éditoriale du podcast, davantage tournée vers l’actualité.",
     ],
   },
 ];
 
 const formations: Entry[] = [
   {
-    period: "2022 — 2026",
-    role: "BASc “Algorithmes et décisions”",
-    place: "Sciences Po Paris & Université Paris Cité",
-    bullets: [
-      "Bachelor of Arts and Sciences — GPA 4.0/4.0, mention Cum Laude (Top 10 %) en 2e année.",
-      "Licence de Mathématiques, parcours Données — mention Très bien en L1 et L2.",
-    ],
+    period: "2026 — 2028",
+    role: "Master de journalisme",
+    place: "École de Journalisme de Sciences Po Paris — Paris, 75007",
+    bullets: [],
   },
   {
     period: "2024 — 2025",
-    role: "Échange — Politics, Media and Communication",
-    place: "University of Helsinki, Finlande",
-    bullets: ["Semestre d’échange consacré aux médias, à la politique et à la communication."],
+    role: "Échange universitaire — Politics, Media and Communication",
+    place: "University of Helsinki — Helsinki, Finlande",
+    bullets: [],
+  },
+  {
+    period: "2022 — 2026",
+    role: "BASc « Algorithmes et décisions »",
+    place: "Sciences Po Paris & Université Paris Cité — Paris, 75007 & 75013",
+    bullets: [
+      "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
+      "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
+    ],
   },
 ];
 
-function Section({ title, entries }: { title: string; entries: Entry[] }) {
+const sections = [
+  { id: "journalisme", label: "Expériences journalistiques" },
+  { id: "autres", label: "Autres expériences" },
+  { id: "engagements", label: "Engagements dans les médias" },
+  { id: "formations", label: "Formations" },
+  { id: "competences", label: "Compétences" },
+  { id: "langues", label: "Langues" },
+];
+
+function Section({
+  id,
+  title,
+  entries,
+}: {
+  id: string;
+  title: string;
+  entries: Entry[];
+}) {
   return (
-    <div className="grid gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
+    <div
+      id={id}
+      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+    >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <ol className="space-y-10">
         {entries.map((e) => (
-          <li key={e.role} className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8">
+          <li
+            key={`${e.role}-${e.period}`}
+            className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
+          >
             <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
               {e.period}
             </p>
             <div>
               <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
-              <p className="mt-1 text-sm italic text-muted-foreground">{e.place}</p>
-              <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
-                {e.bullets.map((b, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="mt-2 h-px w-4 shrink-0 bg-foreground/40" aria-hidden />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
+              {e.place && (
+                <p className="mt-1 text-sm italic text-muted-foreground">{e.place}</p>
+              )}
+              {e.bullets.length > 0 && (
+                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
+                  {e.bullets.map((b, i) => (
+                    <li key={i} className="flex gap-3">
+                      <span className="mt-2 h-px w-4 shrink-0 bg-foreground/40" aria-hidden />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         ))}
@@ -133,31 +186,66 @@ function Section({ title, entries }: { title: string; entries: Entry[] }) {
 function Parcours() {
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
-      <header className="mb-16 max-w-3xl">
+      <header className="mb-10 max-w-3xl">
         <p className="eyebrow text-copper">Curriculum vitæ</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
           <em className="text-copper not-italic">Parcours</em>
         </h1>
-        <p className="mt-6 max-w-2xl text-muted-foreground">
-          Actuellement en double-diplôme à Sciences Po Paris (économie et sociologie)
-          et à l’Université Paris Cité (mathématiques). Rejoint l’École de Journalisme
-          de Sciences Po en août avec l’objectif de s’épanouir dans le
-          datajournalisme et l’OSINT.
-        </p>
       </header>
 
-      <Section title="Expériences journalistiques" entries={journalisme} />
-      <Section title="Autres expériences" entries={autres} />
-      <Section title="Formations" entries={formations} />
+      {/* ------- SOMMAIRE ------- */}
+      <nav
+        aria-label="Sommaire du parcours"
+        className="flex flex-wrap items-center gap-3 border-y border-border py-4"
+      >
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Sommaire
+        </span>
+        {sections.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            className="flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs uppercase tracking-[0.18em] text-foreground/70 transition hover:border-foreground hover:text-foreground"
+          >
+            {s.label}
+          </a>
+        ))}
+      </nav>
 
-      <div className="grid gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
-        <h2 className="font-serif text-3xl leading-tight">Compétences & langues</h2>
+      <Section id="journalisme" title="Expériences journalistiques" entries={journalisme} />
+      <Section id="autres" title="Autres expériences" entries={autres} />
+      <Section id="engagements" title="Engagements dans les médias" entries={engagements} />
+      <Section id="formations" title="Formations" entries={formations} />
+
+      <div
+        id="competences"
+        className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+      >
+        <h2 className="font-serif text-3xl leading-tight">Compétences</h2>
         <dl className="grid gap-8 sm:grid-cols-2">
           {[
-            { k: "Programmation", v: "Python · SQL · R" },
-            { k: "Montage", v: "Adobe Premiere Pro · Photoshop · Audacity" },
-            { k: "Bureautique", v: "Suite Office (Excel, PowerPoint, Word)" },
+            { k: "Programmation", v: "R · Python · SQL" },
+            { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
             { k: "Autre", v: "Permis B (en cours d’obtention)" },
+          ].map((c) => (
+            <div key={c.k}>
+              <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                {c.k}
+              </dt>
+              <dd className="mt-2 font-serif text-lg">{c.v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div
+        id="langues"
+        className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+      >
+        <h2 className="font-serif text-3xl leading-tight">Langues</h2>
+        <dl className="grid gap-8 sm:grid-cols-2">
+          {[
+            { k: "Français", v: "Langue maternelle" },
             { k: "Anglais", v: "Avancé — B2+ / C1" },
             { k: "Italien", v: "Intermédiaire — B1+" },
           ].map((c) => (
