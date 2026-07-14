@@ -537,17 +537,17 @@ function Portfolio() {
             </p>
           </div>
 
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center lg:col-span-2">
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false },
-                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true },
-                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false },
+                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false, size: "w-28 sm:w-32 lg:w-36" },
+                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false, size: "w-20 sm:w-24 lg:w-28" },
+                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false, size: "w-28 sm:w-32 lg:w-36" },
+                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true, size: "w-28 sm:w-32 lg:w-36" },
+                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false, size: "w-24 sm:w-28 lg:w-32" },
               ].map((l) => {
                 const isRoute = l.href.startsWith("/");
                 return (
@@ -556,12 +556,12 @@ function Portfolio() {
                       href={l.href}
                       aria-label={`Aller à la section ${l.alt}`}
                       {...(isRoute ? {} : {})}
-                      className="flex aspect-[5/3] items-center justify-center rounded-2xl border border-border bg-paper px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-copper hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)] sm:aspect-[4/3]"
+                        className="flex min-h-28 items-center justify-center rounded-2xl border border-border bg-paper px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-copper hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)] sm:min-h-32 lg:min-h-36"
                     >
                       <img
                         src={l.src}
                         alt={`Logo ${l.alt}`}
-                        className={`max-h-full max-w-full object-contain ${l.invert ? "invert" : ""}`}
+                          className={`max-h-20 object-contain sm:max-h-24 lg:max-h-28 ${l.size} ${l.invert ? "invert" : ""}`}
                         loading="lazy"
                       />
                     </a>
