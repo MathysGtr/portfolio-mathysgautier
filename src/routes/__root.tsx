@@ -303,7 +303,7 @@ function SiteFooter() {
           N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la
           différence de R, Python ou encore les logiciels de tableur — ce site a
           été créé à partir de l’intelligence artificielle (Lovable) et d’une
-          suite de prompts.
+          série de prompts.
         </p>
       </div>
     </footer>
