@@ -195,7 +195,6 @@ function Section({
               </p>
             </div>
 
-            </div>
             <div>
               {e.href ? (
                 <a
