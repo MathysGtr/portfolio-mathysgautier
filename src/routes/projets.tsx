@@ -42,9 +42,8 @@ function Projets() {
           La sélection est en cours de préparation.
         </h2>
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-          Reviens prochainement — cette page accueillera petit à petit les
-          projets universitaires, les tentatives inabouties et les paris plus
-          personnels.
+          Revenez prochainement : cette page accueillera petit à petit mes
+          projets universitaires et mes tentatives encore inabouties.
         </p>
       </div>
     </section>
