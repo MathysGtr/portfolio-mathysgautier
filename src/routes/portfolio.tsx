@@ -633,7 +633,7 @@ function Portfolio() {
       {/* ------- CHRONIQUE 2027 ------- */}
       <div id="section-chronique" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="02 — Contributeur vidéo"
+          eyebrow="02 — CRÉATEUR DE CONTENU"
           title="Sciences Po TV"
           place="Chronique 2027"
           period="SEPT. 2025 — MAI 2026"
