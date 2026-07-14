@@ -25,6 +25,7 @@ interface Entry {
   role: string;
   place: string;
   bullets: string[];
+  href?: string;
 }
 
 const journalisme: Entry[] = [
@@ -32,6 +33,7 @@ const journalisme: Entry[] = [
     period: "Mai 2026 — Juillet 2026",
     role: "Datajournaliste, stage",
     place: "Le Parisien — Paris, 75015",
+    href: "/portfolio#section-parisien",
     bullets: [
       "Veille, recherche de sujets et de jeux de données traités ensuite sur R.",
       "Rédaction d’articles (décryptages, récit-molette, module interactif) parus en ligne.",
@@ -41,6 +43,7 @@ const journalisme: Entry[] = [
     period: "Juin 2025 — Juillet 2025",
     role: "Journaliste PQR, stage",
     place: "Citoyens.com — Nogent-sur-Marne, 94130",
+    href: "/portfolio#section-citoyens",
     bullets: [
       "Réalisation d’une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis (santé, initiatives, culture, sécurité).",
       "Recherche et vérification d’informations, interviews, reportages, photographies, enquêtes, rédaction, participation aux conférences de rédaction.",
@@ -59,18 +62,12 @@ const journalisme: Entry[] = [
 const autres: Entry[] = [
   {
     period: "Sept. 2025 — Mai 2026",
-    role: "Étudiant relais et ambassadeur",
+    role: "Étudiant relais et ambassadeur — job étudiant",
     place: "Université Paris Cité — Paris, 75013",
     bullets: [
       "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
       "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
     ],
-  },
-  {
-    period: "En cours",
-    role: "Job étudiant",
-    place: "",
-    bullets: [],
   },
   {
     period: "Mai 2023 — Avril 2024",
@@ -88,6 +85,7 @@ const engagements: Entry[] = [
     period: "Sept. 2025 — Mai 2026",
     role: "Pôle « Chronique 2027 »",
     place: "Sciences Po TV",
+    href: "/portfolio#section-chronique",
     bullets: [
       "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
     ],
@@ -96,12 +94,14 @@ const engagements: Entry[] = [
     period: "Sept. 2024 — Mai 2025",
     role: "Producteur du podcast « Abroad »",
     place: "Radio Germaine",
+    href: "/portfolio#section-abroad",
     bullets: [
       "Préparation et animation de 18 émissions en autonomie.",
       "Modernisation de la ligne éditoriale du podcast, davantage tournée vers l’actualité.",
     ],
   },
 ];
+
 
 const formations: Entry[] = [
   {
