@@ -697,9 +697,9 @@ function Portfolio() {
       <div id="section-abroad" className="mt-24 scroll-mt-24">
         <SectionHeader
           eyebrow="04 — Producteur podcast"
-          title="Abroad — Saison 3"
-          place="Radio Germaine"
-          period="Sept. 2024 — Mai 2025"
+          title="Radio Germaine"
+          place="Abroad — Saison 3"
+          period="SEPT. 2024 — MAI 2025"
         />
         <div className="mt-10 overflow-hidden border border-border">
           <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
