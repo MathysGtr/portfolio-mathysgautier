@@ -1,15 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
+import leParisienLogo from "@/assets/logos/leparisien.svg.asset.json";
+import citoyensLogo from "@/assets/logos/citoyens.svg.asset.json";
+import franceTvLogo from "@/assets/logos/francetv.svg.asset.json";
+import sciencesPoTvLogo from "@/assets/logos/sciencespotv.png.asset.json";
+import radioGermaineLogo from "@/assets/logos/radiogermaine.png.asset.json";
+import parisCiteLogo from "@/assets/logos/parisCite.png.asset.json";
+import eenfanceLogo from "@/assets/logos/eenfance.png.asset.json";
+import sciencesPoLogo from "@/assets/logos/sciencespo.png.asset.json";
+import helsinkiLogo from "@/assets/logos/helsinki.png.asset.json";
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
     meta: [
-      { title: "Parcours — Mathys Gautier" },
+      { title: "Mon Parcours — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Curriculum vitæ de Mathys Gautier : expériences journalistiques, engagements dans les médias, formations, compétences et langues.",
+          "Curriculum vitæ de Mathys Gautier : expériences journalistiques, engagements bénévoles dans les médias, formations, compétences et langues.",
       },
-      { property: "og:title", content: "Parcours — Mathys Gautier" },
+      { property: "og:title", content: "Mon Parcours — Mathys Gautier" },
       {
         property: "og:description",
         content:
@@ -22,8 +31,12 @@ export const Route = createFileRoute("/parcours")({
 
 interface Entry {
   period: string;
+  duration?: string;
   role: string;
   place: string;
+  type?: string;
+  city?: string;
+  logo?: { url: string; alt: string };
   bullets: string[];
   href?: string;
 }
@@ -31,8 +44,12 @@ interface Entry {
 const journalisme: Entry[] = [
   {
     period: "Mai 2026 — Juillet 2026",
-    role: "Datajournaliste, stage",
-    place: "Le Parisien — Paris, 75015",
+    duration: "3 mois",
+    role: "Datajournaliste",
+    place: "Le Parisien",
+    type: "stage",
+    city: "Paris, 75015",
+    logo: { url: leParisienLogo.url, alt: "Le Parisien" },
     href: "/portfolio#section-parisien",
     bullets: [
       "Veille, recherche de sujets et de jeux de données traités ensuite sur R.",
@@ -41,8 +58,12 @@ const journalisme: Entry[] = [
   },
   {
     period: "Juin 2025 — Juillet 2025",
-    role: "Journaliste PQR, stage",
-    place: "Citoyens.com — Nogent-sur-Marne, 94130",
+    duration: "2 mois",
+    role: "Journaliste PQR",
+    place: "Citoyens.com",
+    type: "stage",
+    city: "Nogent-sur-Marne, 94130",
+    logo: { url: citoyensLogo.url, alt: "Citoyens.com" },
     href: "/portfolio#section-citoyens",
     bullets: [
       "Réalisation d’une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis (santé, initiatives, culture, sécurité).",
@@ -51,8 +72,12 @@ const journalisme: Entry[] = [
   },
   {
     period: "Janvier 2019",
-    role: "Observation en milieu professionnel, stage",
-    place: "France Télévisions — Paris, 75015",
+    duration: "1 semaine",
+    role: "Observation en milieu professionnel",
+    place: "France Télévisions",
+    type: "stage",
+    city: "Paris, 75015",
+    logo: { url: franceTvLogo.url, alt: "France Télévisions" },
     bullets: [
       "Suivi de deux journalistes : Justine Weyl (reportage sur le prélèvement à la source) et Linh-Lan Dao (reportage sous forme de dessins).",
     ],
@@ -62,8 +87,12 @@ const journalisme: Entry[] = [
 const autres: Entry[] = [
   {
     period: "Sept. 2025 — Mai 2026",
-    role: "Étudiant relais et ambassadeur — job étudiant",
-    place: "Université Paris Cité — Paris, 75013",
+    duration: "9 mois",
+    role: "Étudiant relais et ambassadeur",
+    place: "Université Paris Cité",
+    type: "job étudiant",
+    city: "Paris, 75013",
+    logo: { url: parisCiteLogo.url, alt: "Université Paris Cité" },
     bullets: [
       "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
       "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
@@ -71,8 +100,12 @@ const autres: Entry[] = [
   },
   {
     period: "Mai 2023 — Avril 2024",
-    role: "Parcours civique, stage",
-    place: "e-Enfance / 3018 — Paris, 75002",
+    duration: "12 mois",
+    role: "Parcours civique",
+    place: "e-Enfance / 3018",
+    type: "stage",
+    city: "Paris, 75002",
+    logo: { url: eenfanceLogo.url, alt: "e-Enfance / 3018" },
     bullets: [
       "Collaboration à la construction du plaidoyer de l’association.",
       "Support aux actions de communication et prise en charge de projets concernant les risques des usages numériques.",
@@ -83,8 +116,11 @@ const autres: Entry[] = [
 const engagements: Entry[] = [
   {
     period: "Sept. 2025 — Mai 2026",
+    duration: "9 mois",
     role: "Pôle « Chronique 2027 »",
     place: "Sciences Po TV",
+    city: "Paris, 75007",
+    logo: { url: sciencesPoTvLogo.url, alt: "Sciences Po TV" },
     href: "/portfolio#section-chronique",
     bullets: [
       "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
@@ -92,8 +128,11 @@ const engagements: Entry[] = [
   },
   {
     period: "Sept. 2024 — Mai 2025",
+    duration: "9 mois",
     role: "Producteur du podcast « Abroad »",
     place: "Radio Germaine",
+    city: "Paris, 75007",
+    logo: { url: radioGermaineLogo.url, alt: "Radio Germaine" },
     href: "/portfolio#section-abroad",
     bullets: [
       "Préparation et animation de 18 émissions en autonomie.",
@@ -102,24 +141,32 @@ const engagements: Entry[] = [
   },
 ];
 
-
 const formations: Entry[] = [
   {
     period: "2026 — 2028",
+    duration: "2 ans",
     role: "Master de journalisme",
-    place: "École de Journalisme de Sciences Po Paris — Paris, 75007",
+    place: "École de Journalisme de Sciences Po Paris",
+    city: "Paris, 75007",
+    logo: { url: sciencesPoLogo.url, alt: "Sciences Po" },
     bullets: [],
   },
   {
     period: "2024 — 2025",
+    duration: "1 an",
     role: "Échange universitaire — Politics, Media and Communication",
-    place: "University of Helsinki — Helsinki, Finlande",
+    place: "University of Helsinki",
+    city: "Helsinki, Finlande",
+    logo: { url: helsinkiLogo.url, alt: "University of Helsinki" },
     bullets: [],
   },
   {
     period: "2022 — 2026",
+    duration: "4 ans",
     role: "BASc « Algorithmes et décisions »",
-    place: "Sciences Po Paris & Université Paris Cité — Paris, 75007 & 75013",
+    place: "Sciences Po Paris & Université Paris Cité",
+    city: "Paris, 75007 & 75013",
+    logo: { url: sciencesPoLogo.url, alt: "Sciences Po" },
     bullets: [
       "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
       "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
@@ -130,7 +177,7 @@ const formations: Entry[] = [
 const sections = [
   { id: "journalisme", label: "Expériences journalistiques" },
   { id: "autres", label: "Autres expériences" },
-  { id: "engagements", label: "Engagements dans les médias" },
+  { id: "engagements", label: "Engagements bénévoles dans les médias" },
   { id: "formations", label: "Formations" },
   { id: "competences", label: "Compétences" },
   { id: "langues", label: "Langues" },
@@ -157,9 +204,24 @@ function Section({
             key={`${e.role}-${e.period}`}
             className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
           >
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-              {e.period}
-            </p>
+            <div className="flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                {e.period}
+                {e.duration && (
+                  <span className="normal-case tracking-normal text-foreground/60"> ({e.duration})</span>
+                )}
+              </p>
+              {e.logo && (
+                <div className="flex h-10 w-24 items-center justify-start">
+                  <img
+                    src={e.logo.url}
+                    alt={`Logo ${e.logo.alt}`}
+                    loading="lazy"
+                    className="max-h-10 max-w-[96px] object-contain opacity-90"
+                  />
+                </div>
+              )}
+            </div>
             <div>
               {e.href ? (
                 <a
@@ -177,7 +239,11 @@ function Section({
                 <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
               )}
               {e.place && (
-                <p className="mt-1 text-sm italic text-muted-foreground">{e.place}</p>
+                <p className="mt-1 text-sm italic text-muted-foreground">
+                  {e.place}
+                  {e.type && <span> — {e.type}</span>}
+                  {e.city && <span className="not-italic"> ({e.city})</span>}
+                </p>
               )}
 
               {e.bullets.length > 0 && (
@@ -204,6 +270,7 @@ function Parcours() {
       <header className="mb-10 max-w-3xl">
         <p className="eyebrow text-copper">Curriculum vitæ</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+          <span className="text-foreground">Mon </span>
           <em className="text-copper not-italic">Parcours</em>
         </h1>
       </header>
@@ -229,7 +296,7 @@ function Parcours() {
 
       <Section id="journalisme" title="Expériences journalistiques" entries={journalisme} />
       <Section id="autres" title="Autres expériences" entries={autres} />
-      <Section id="engagements" title="Engagements dans les médias" entries={engagements} />
+      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={engagements} />
       <Section id="formations" title="Formations" entries={formations} />
 
       <div
