@@ -550,7 +550,7 @@ function Portfolio() {
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <ul className="mt-5 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
                 { alt: "Sciences Po TV", href: "#section-chronique" },
@@ -569,7 +569,7 @@ function Portfolio() {
                     </span>
                   </a>
                   {i < arr.length - 1 && (
-                    <span aria-hidden className="text-muted-foreground/60">—</span>
+                    <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">—</span>
                   )}
                 </li>
               ))}
