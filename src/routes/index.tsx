@@ -42,10 +42,13 @@ function Home() {
             </Link>
             <Link
               to="/contact"
-              className="group relative self-start pb-1 transition-colors hover:text-copper sm:self-auto"
+              className="group inline-flex w-full items-center justify-center gap-3 px-6 py-3 text-foreground transition-colors hover:text-copper sm:w-auto"
             >
-              Prendre contact
-              <span className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-100 bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+              <span className="relative">
+                Prendre contact
+                <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+              </span>
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </Link>
           </div>
 
