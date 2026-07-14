@@ -29,10 +29,10 @@ function Projets() {
           Projets, <em className="text-copper">brouillons</em> &amp; ratures
         </h1>
         <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-          Cette page rassemble mes travaux réalisés en dehors des rédactions&nbsp;:
-          exercices de cours, expérimentations et projets plus personnels — jamais
-          publiés dans un média, mais parfois plus révélateurs de mon ambition
-          et de mon approche que ce qui l’a été.
+          Sont rassemblées ici mes productions réalisées en dehors des
+          rédactions&nbsp;: exercices de cours, expérimentations et projets plus
+          personnels — jamais publiés dans un média — mais assez révélatrices de
+          mon ambition et de mon approche !
         </p>
       </header>
 
