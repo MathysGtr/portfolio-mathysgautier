@@ -700,7 +700,6 @@ function Portfolio() {
           title="Abroad — Saison 3"
           place="Radio Germaine"
           period="Sept. 2024 — Mai 2025"
-          intro="18 épisodes préparés et animés autour des trajectoires internationales de la jeunesse étudiante."
         />
         <div className="mt-10 overflow-hidden border border-border">
           <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
