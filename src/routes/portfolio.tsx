@@ -649,7 +649,7 @@ function Portfolio() {
       {/* ------- CITOYENS.COM ------- */}
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader
-          eyebrow="02 — Stage PQR"
+          eyebrow="03 — Stage PQR"
           title="Citoyens.com"
           place="Nogent-sur-Marne"
           period="Juin — Juillet 2025"
