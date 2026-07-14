@@ -21,45 +21,26 @@ export const Route = createFileRoute("/dataviz")({
   component: Dataviz,
 });
 
-type Tool = { name: string; logo: string };
-
-const TOOLS: Record<string, Tool> = {
-  rstudio: {
-    name: "RStudio",
-    logo: "https://upload.wikimedia.org/wikipedia/commons/d/d0/RStudio_logo_flat.svg",
-  },
-  datawrapper: {
-    name: "Datawrapper",
-    logo: "https://app.datawrapper.de/favicon.ico",
-  },
-};
-
-function ToolsRow({ tools }: { tools: Tool[] }) {
+function ToolsRow({ tools }: { tools: string[] }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
         Outils utilisés
       </span>
-      <div className="flex items-center gap-3">
-        {tools.map((tool) => (
-          <div key={tool.name} className="group relative" title={tool.name}>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-paper p-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)]">
-              <img
-                src={tool.logo}
-                alt={tool.name}
-                className="max-h-full max-w-full object-contain"
-                loading="lazy"
-              />
-            </div>
-            <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-paper opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
-              {tool.name}
-            </span>
-          </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {tools.map((name) => (
+          <span
+            key={name}
+            className="inline-flex items-center rounded-full border border-border bg-paper px-3 py-1 text-xs font-medium text-foreground/80 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-copper hover:text-copper"
+          >
+            {name}
+          </span>
         ))}
       </div>
     </div>
   );
 }
+
 
 function Dataviz() {
   useEffect(() => {
