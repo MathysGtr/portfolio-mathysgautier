@@ -493,6 +493,12 @@ function InstagramEmbed({ url, title }: { url: string; title: string }) {
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
 
+  const newestHrefs = useMemo(() => {
+    const all = [...parisien, ...citoyens];
+    const sorted = [...all].sort((a, b) => (a.date < b.date ? 1 : -1));
+    return new Set(sorted.slice(0, 3).map((a) => a.href));
+  }, []);
+
   const applyFilter = (list: Article[]) => {
     if (filter === "fav") return list.filter((a) => a.favorite);
     if (filter === "gratuit") return list.filter((a) => a.access === "Gratuit");
