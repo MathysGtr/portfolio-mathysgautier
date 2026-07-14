@@ -636,7 +636,7 @@ function Portfolio() {
           eyebrow="02 — Contributeur vidéo"
           title="Sciences Po TV"
           place="Chronique 2027"
-          period="Sept. 2025 — Aujourd’hui"
+          period="SEPT. 2025 — MAI 2026"
           intro="Capsules vidéo publiées sur Instagram autour des élections municipales de 2026."
         />
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
