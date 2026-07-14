@@ -550,38 +550,33 @@ function Portfolio() {
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
               Ils m’ont accueilli
             </p>
-            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
+            <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
               {[
-                { src: leParisienLogo.url, alt: "Le Parisien", href: "#section-parisien", invert: false, size: "w-[82px] sm:w-[92px] lg:w-[104px]" },
-                { src: sciencesPoTvLogo.url, alt: "Sciences Po TV", href: "#section-chronique", invert: false, size: "w-[54px] sm:w-[60px] lg:w-[66px]" },
-                { src: citoyensLogo.url, alt: "Citoyens.com", href: "#section-citoyens", invert: false, size: "w-[88px] sm:w-[98px] lg:w-[110px]" },
-                { src: radioGermaineLogo.url, alt: "Radio Germaine", href: "#section-abroad", invert: true, size: "w-[92px] sm:w-[102px] lg:w-[112px]" },
-                { src: franceTvLogo.url, alt: "France.tv", href: "/parcours", invert: false, size: "w-[84px] sm:w-[94px] lg:w-[104px]" },
-              ].map((l) => {
-                const isRoute = l.href.startsWith("/");
-                return (
-                  <li key={l.alt}>
-                    <a
-                      href={l.href}
-                      aria-label={`Aller à la section ${l.alt}`}
-                      {...(isRoute ? {} : {})}
-                        className="flex min-h-28 items-center justify-center rounded-2xl border border-border bg-paper px-6 py-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-copper hover:shadow-[0_8px_24px_-16px_rgba(28,42,63,0.35)] sm:min-h-32 lg:min-h-36"
-                    >
-                      <img
-                        src={l.src}
-                        alt={`Logo ${l.alt}`}
-                          className={`max-h-12 object-contain sm:max-h-14 lg:max-h-16 ${l.size} ${l.invert ? "invert" : ""}`}
-                        loading="lazy"
-                      />
-                    </a>
-                  </li>
-                );
-              })}
+                { alt: "Le Parisien", href: "#section-parisien" },
+                { alt: "Sciences Po TV", href: "#section-chronique" },
+                { alt: "Citoyens.com", href: "#section-citoyens" },
+                { alt: "Radio Germaine", href: "#section-abroad" },
+                { alt: "France Télévisions", href: "/parcours" },
+              ].map((l, i, arr) => (
+                <li key={l.alt} className="flex items-center gap-x-4">
+                  <a
+                    href={l.href}
+                    aria-label={`Aller à la section ${l.alt}`}
+                    className="group inline-flex items-baseline gap-2 font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
+                  >
+                    <span className="border-b border-transparent group-hover:border-copper">
+                      {l.alt}
+                    </span>
+                    <span aria-hidden className="text-copper transition-transform group-hover:translate-x-0.5">→</span>
+                  </a>
+                  {i < arr.length - 1 && (
+                    <span aria-hidden className="text-muted-foreground/60">—</span>
+                  )}
+                </li>
+              ))}
             </ul>
-            <p className="mt-4 text-[0.6rem] uppercase tracking-[0.22em] text-muted-foreground">
-              Logos © D.R.
-            </p>
           </div>
+
         </div>
       </div>
 
