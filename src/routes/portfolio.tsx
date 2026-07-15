@@ -253,7 +253,8 @@ const citoyens: Article[] = [
   },
   {
     title: "L’école de voile itinérante jette l’ancre à la base nautique de Choisy-le-Roi",
-    excerpt: "Immersion à bord de l’école de voile qui initie les jeunes Val-de-Marnais à la navigation sur la Seine.",
+    excerpt:
+      "Immersion à bord de l’école de voile qui initie les jeunes Val-de-Marnais à la navigation sur des plans d'eau.",
     href: "https://94.citoyens.com/2025/lecole-de-voile-itinerante-jette-lancre-a-la-base-nautique-de-choisy-le-roi,17-06-2025.html",
     date: "2025-06-17",
     dateLabel: "17 juin 2025",
@@ -320,7 +321,7 @@ const citoyens: Article[] = [
   },
   {
     title: "Prolongement de la 18, nouvelle ligne 19… le métro prépare sa boucle de grande couronne en Île-de-France",
-    excerpt: "Dossier sur les grands chantiers du Grand Paris Express et la future desserte de la grande couronne.",
+    excerpt: "Dossier sur les chantiers colossaux du Grand Paris Express et la future desserte de la grande couronne.",
     href: "https://94.citoyens.com/2025/prolongement-de-la-18-vers-nanterre-et-boissy-saint-leger-nouvelle-ligne-19-le-metro-prepare-sa-boucle-de-grande-couronne-en-ile-de-france,22-06-2025.html",
     date: "2025-06-22",
     dateLabel: "22 juin 2025",
