@@ -572,7 +572,7 @@ function Portfolio() {
               Portfolio
             </p>
             <h1 className="mt-6 font-serif text-5xl leading-[1.02] sm:text-6xl">
-              Portfolio de <em className="text-copper">datajournalisme</em> et enquêtes
+              mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Du datajournalisme aux podcasts : une liste (presque) exhaustive
