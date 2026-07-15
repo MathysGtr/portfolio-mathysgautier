@@ -6,13 +6,13 @@ import { useEffect, useMemo, useState } from "react";
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
     meta: [
-      { title: "Portfolio de datajournalisme et enquêtes — Mathys Gautier" },
+      { title: "Mes réalisations — Mathys Gautier" },
       {
         name: "description",
         content:
           "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
       },
-      { property: "og:title", content: "Portfolio de datajournalisme et enquêtes — Mathys Gautier" },
+      { property: "og:title", content: "Mes réalisations — Mathys Gautier" },
       {
         property: "og:description",
         content:
