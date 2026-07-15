@@ -103,9 +103,6 @@ function Dataviz() {
               height={420}
               data-external="1"
             />
-            <figcaption className="mt-3 text-xs text-muted-foreground">
-              Admis en DUT/BUT « Service », par filière de baccalauréat.
-            </figcaption>
           </figure>
 
           <figure className="rounded-2xl border border-border bg-background p-3">
@@ -120,9 +117,6 @@ function Dataviz() {
               height={420}
               data-external="1"
             />
-            <figcaption className="mt-3 text-xs text-muted-foreground">
-              Admis en DUT/BUT « Production », par filière de baccalauréat.
-            </figcaption>
           </figure>
         </div>
       </div>
