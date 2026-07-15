@@ -262,7 +262,7 @@ const citoyens: Article[] = [
   },
   {
     title: "“C’est la première fois que je vois une poule” : les gallinacées débarquent à Charenton-le-Pont",
-    excerpt: "Reportage dans un parc de Charenton où des poules pédagogiques éveillent les enfants à la nature.",
+    excerpt: "Reportage dans un parc de Charenton où des poules éveillent les enfants à la nature.",
     href: "https://94.citoyens.com/2025/cest-la-premiere-fois-que-je-vois-une-poule-les-gallinacees-debarquent-a-charenton-le-pont,19-06-2025.html",
     date: "2025-06-19",
     dateLabel: "19 juin 2025",
