@@ -733,7 +733,7 @@ function Portfolio() {
                 {abroad.length} épisodes · Saison 3
               </p>
             </div>
-            <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">~ 30 min / épisode</span>
+            <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Saison complète</span>
           </div>
           <ol>
             {abroad.map((ep, i) => (
