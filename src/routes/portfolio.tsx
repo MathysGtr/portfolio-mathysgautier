@@ -281,7 +281,7 @@ const citoyens: Article[] = [
   {
     title: "Le Bus du Cœur des Femmes à Bobigny : pause santé pour toutes et dépistages gratuits",
     excerpt:
-      "Reportage à Bobigny, où un bus itinérant propose dépistages cardiovasculaires et gynécologiques aux femmes précaires.",
+      "Reportage à Bobigny, où un bus itinérant propose dépistages cardiovasculaires et gynécologiques gratuits aux femmes.",
     href: "https://94.citoyens.com/2025/le-bus-du-coeur-des-femmes-a-bobigny-pause-sante-pour-toutes-et-depistages-gratuits,02-07-2025.html",
     date: "2025-07-02",
     dateLabel: "2 juillet 2025",
