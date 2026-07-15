@@ -767,7 +767,7 @@ function Portfolio() {
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
                 </div>
                 <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
-                  <span>~ 30 min</span>
+                  <span>{ep.duration}</span>
                   <a
                     href={ep.spotify}
                     target="_blank"
