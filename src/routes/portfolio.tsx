@@ -64,7 +64,7 @@ const parisien: Article[] = [
   {
     title: "« On a un mois d’avance » : des niveaux de sécheresse jamais vus pour un mois de juillet en France",
     excerpt:
-      "Cartographie inédite de l’état des sols français, en proie à une sécheresse précoce et record pour la saison.",
+      "Cartographie de l’humidité des sols en France et lien avec le déficit de pluie depuis le mois d'avril - le tout accompagné de témoignages d'hydrologues.",
     href: "https://www.leparisien.fr/environnement/on-a-un-mois-davance-des-niveaux-de-secheresse-jamais-vus-pour-un-mois-de-juillet-en-france-09-07-2026-KFY4G6AUYZHHPFXUJNRXSX7XQQ.php",
     date: "2026-07-09",
     dateLabel: "9 juillet 2026",
