@@ -84,7 +84,8 @@ const parisien: Article[] = [
   },
   {
     title: "Réchauffement des mers françaises : un phénomène silencieux aux conséquences abyssales",
-    excerpt: "Enquête data sur le réchauffement des eaux françaises et ses répercussions sur la biodiversité marine.",
+    excerpt:
+      "/Récit-molette/ Long format data sur le réchauffement des eaux françaises et ses répercussions sur la biodiversité marine.",
     href: "https://www.leparisien.fr/environnement/rechauffement-des-mers-francaises-un-phenomene-silencieux-aux-consequences-abyssales-04-07-2026-PUKRJM4YG5DZXCTOR4LDTMOWS4.php",
     date: "2026-07-04",
     dateLabel: "4 juillet 2026",
