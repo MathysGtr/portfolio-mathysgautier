@@ -231,7 +231,8 @@ const citoyens: Article[] = [
   {
     title:
       "Brique par brique, l’hôpital universitaire Mondor de Créteil conforte sa place dans le Grand Paris de la santé",
-    excerpt: "Reportage au cœur du chantier de l’hôpital Mondor, qui prépare l’avenir hospitalier du Val-de-Marne.",
+    excerpt:
+      "Reportage au cœur de l’hôpital universitaire Mondor (UPEC), qui prépare l’avenir hospitalier du Val-de-Marne.",
     href: "https://94.citoyens.com/2025/brique-par-brique-lhopital-universitaire-mondor-de-creteil-conforte-sa-place-dans-le-grand-paris-de-la-sante,12-06-2025.html",
     date: "2025-06-12",
     dateLabel: "12 juin 2025",
@@ -261,7 +262,7 @@ const citoyens: Article[] = [
   },
   {
     title: "“C’est la première fois que je vois une poule” : les gallinacées débarquent à Charenton-le-Pont",
-    excerpt: "Reportage dans une école de Charenton où des poules pédagogiques éveillent les enfants à la nature.",
+    excerpt: "Reportage dans un parc de Charenton où des poules pédagogiques éveillent les enfants à la nature.",
     href: "https://94.citoyens.com/2025/cest-la-premiere-fois-que-je-vois-une-poule-les-gallinacees-debarquent-a-charenton-le-pont,19-06-2025.html",
     date: "2025-06-19",
     dateLabel: "19 juin 2025",
@@ -300,7 +301,7 @@ const citoyens: Article[] = [
   },
   {
     title: "“L’eau est vraiment excellente” : la baignade en Marne a ouvert à Saint-Maur-des-Fossés",
-    excerpt: "Reportage à l’ouverture officielle de la baignade en Marne, une première depuis près d’un siècle.",
+    excerpt: "Couverture du lancement de la baignade en Marne, une première depuis près d’un siècle.",
     href: "https://94.citoyens.com/2025/leau-est-vraiment-excellente-la-baignade-en-marne-a-ouvert-a-saint-maur-des-fosses,16-07-2025.html",
     date: "2025-07-16",
     dateLabel: "16 juillet 2025",
