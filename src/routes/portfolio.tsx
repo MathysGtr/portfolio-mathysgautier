@@ -442,7 +442,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         <h3 className="mt-5 font-serif text-xl leading-snug decoration-copper underline-offset-4 group-hover:underline">{a.title}</h3>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
         {a.coauthor && (
-          <p className="mt-3 text-xs italic text-muted-foreground">Co-écrit avec {a.coauthor}</p>
+          <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>
         )}
       </div>
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-copper underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
