@@ -13,8 +13,7 @@ export const Route = createFileRoute("/dataviz")({
       { property: "og:title", content: "Visualisations de données — Mathys Gautier" },
       {
         property: "og:description",
-        content:
-          "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
+        content: "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
       },
       { property: "og:url", content: "/dataviz" },
     ],
@@ -26,9 +25,7 @@ export const Route = createFileRoute("/dataviz")({
 function ToolsRow({ tools }: { tools: string[] }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-        Outils utilisés
-      </span>
+      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Outils utilisés</span>
       <div className="flex flex-wrap items-center gap-2">
         {tools.map((name) => (
           <span
@@ -42,7 +39,6 @@ function ToolsRow({ tools }: { tools: string[] }) {
     </div>
   );
 }
-
 
 function Dataviz() {
   useEffect(() => {
@@ -69,29 +65,25 @@ function Dataviz() {
       <header className="max-w-3xl">
         <p className="eyebrow text-copper">Dataviz</p>
         <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          visualisations de <em className="text-copper">données</em>
+          Visualisations de <em className="text-copper">données</em>
         </h1>
         <p className="mt-6 text-muted-foreground">
-          Une petite sélection des datavisualisations réalisées ! On peut tout
-          représenter avec de belles infographies pour mieux contextualiser et
-          expliquer des phénomènes ... à condition que les données soient
-          publiques et accessibles ! #ViveLOpenData{" "}
+          Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies
+          pour mieux contextualiser et expliquer des phénomènes ... à condition que les données soient publiques et
+          accessibles ! #ViveLOpenData{" "}
         </p>
       </header>
 
       <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
         <p className="eyebrow text-copper">PROJET ACADÉMIQUE&nbsp;— MAI 2026</p>
         <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
-          L'algorithme de <em className="text-copper">Parcoursup</em> et
-          l'appariement des bacheliers.
+          L'algorithme de <em className="text-copper">Parcoursup</em> et l'appariement des bacheliers.
         </h2>
         <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">
-          L'algorithme de Parcoursup, dont les paramètres sont constamment
-          modifiés par des textes de loi, a des effets cruciaux sur
-          l'appariement final des bacheliers dans l'enseignement supérieur.
-          {"\n"}Ces visualisations montrent qu'en agissant sur le paramètre des
-          quotas de filières, on peut modifier clairement l'accès à certaines
-          formations : ici, l'accès des bacheliers technologiques aux BUT.
+          L'algorithme de Parcoursup, dont les paramètres sont constamment modifiés par des textes de loi, a des effets
+          cruciaux sur l'appariement final des bacheliers dans l'enseignement supérieur.
+          {"\n"}Ces visualisations montrent qu'en agissant sur le paramètre des quotas de filières, on peut modifier
+          clairement l'accès à certaines formations : ici, l'accès des bacheliers technologiques aux BUT.
         </p>
 
         <div className="mt-8">
@@ -133,7 +125,6 @@ function Dataviz() {
             </figcaption>
           </figure>
         </div>
-
       </div>
 
       <p className="mt-10 text-center text-sm italic text-muted-foreground">
