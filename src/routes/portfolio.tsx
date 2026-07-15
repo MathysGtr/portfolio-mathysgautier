@@ -74,6 +74,7 @@ const parisien: Article[] = [
     dateLabel: "9 juillet 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -84,6 +85,7 @@ const parisien: Article[] = [
     date: "2026-07-08",
     dateLabel: "8 juillet 2026",
     access: "Abonnés",
+    coauthor: "Stanislas de Livonnière et Thomas Lecomte",
   },
   {
     title:
@@ -95,6 +97,7 @@ const parisien: Article[] = [
     dateLabel: "4 juillet 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre et Stanislas de Livonnière",
   },
   {
     title:
@@ -105,6 +108,7 @@ const parisien: Article[] = [
     date: "2026-06-27",
     dateLabel: "27 juin 2026",
     access: "Abonnés",
+    coauthor: "Victor Alexandre",
   },
   {
     title: "Canicule : habitez-vous dans un îlot de chaleur ?",
@@ -114,6 +118,7 @@ const parisien: Article[] = [
     date: "2026-06-26",
     dateLabel: "26 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio et Victor Alexandre",
   },
   {
     title:
@@ -125,6 +130,7 @@ const parisien: Article[] = [
     dateLabel: "24 juin 2026",
     access: "Gratuit",
     favorite: true,
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -136,6 +142,7 @@ const parisien: Article[] = [
     dateLabel: "17 juin 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Thomas Lecomte et Victor Alexandre",
   },
   {
     title:
@@ -146,6 +153,7 @@ const parisien: Article[] = [
     date: "2026-06-12",
     dateLabel: "12 juin 2026",
     access: "Abonnés",
+    coauthor: "Victor Alexandre et Fabien Casaleggio",
   },
   {
     title:
@@ -156,6 +164,7 @@ const parisien: Article[] = [
     date: "2026-06-10",
     dateLabel: "10 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio",
   },
   {
     title:
@@ -176,6 +185,7 @@ const parisien: Article[] = [
     date: "2026-06-02",
     dateLabel: "2 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio",
   },
   {
     title:
@@ -186,6 +196,7 @@ const parisien: Article[] = [
     date: "2026-05-30",
     dateLabel: "30 mai 2026",
     access: "Gratuit",
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -197,6 +208,7 @@ const parisien: Article[] = [
     dateLabel: "28 mai 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre et Fabien Casaleggio",
   },
   {
     title: "Tennis : connaissez-vous bien toutes les règles du jeu ?",
@@ -216,6 +228,7 @@ const parisien: Article[] = [
     date: "2026-05-21",
     dateLabel: "21 mai 2026",
     access: "Gratuit",
+    coauthor: "Victor Alexandre",
   },
   {
     title: "Ebola : où en est-on par rapport aux précédentes épidémies ?",
@@ -225,6 +238,7 @@ const parisien: Article[] = [
     date: "2026-05-19",
     dateLabel: "19 mai 2026",
     access: "Gratuit",
+    coauthor: "Thomas Lecomte",
   },
 ];
 
@@ -366,27 +380,28 @@ interface Episode {
   excerpt: string;
   apple: string;
   spotify: string;
+  duration: string;
 }
 
 const abroad: Episode[] = [
-  { n: "S3 · E1", title: "Multiplier les expériences professionnelles en 3A × États-Unis", excerpt: "Avec Sarah Laurent, retour sur une année américaine entre stages et découvertes.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000669524035", spotify: "https://open.spotify.com/episode/79R9xtWRAh0BJ2LUhDgLK7" },
-  { n: "S3 · E2", title: "Dépasser la barrière linguistique (pt. 1) × Espagne", excerpt: "Avec Louna Ottavy, comment apprivoiser une nouvelle langue au quotidien.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000671077126", spotify: "https://open.spotify.com/episode/2UQSJJDoXxjtL8rAInag0p" },
-  { n: "S3 · E3", title: "Dépasser la barrière linguistique (pt. 2) × Angleterre", excerpt: "Charlotte Martin raconte son immersion outre-Manche entre études et vie locale.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000672801888", spotify: "https://open.spotify.com/episode/4fZ8Z30GrSMaLEqWmVHMmN" },
-  { n: "S3 · E4", title: "Voyager en 3A × Suède", excerpt: "Azra Ersevik partage ses road-trips et découvertes scandinaves durant son échange.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000674539133", spotify: "https://open.spotify.com/episode/2v4kPYuff1WjIXRueQwbha" },
-  { n: "S3 · E5", title: "Partir au Moyen-Orient × Égypte", excerpt: "Amira Zargouni et Nathan Gombert reviennent sur leur année au Caire.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000676304025", spotify: "https://open.spotify.com/episode/1DxmxFWENG7BL3TjLe90uE" },
-  { n: "S3 · E6", title: "Réaliser une année mixte × Pacifique Sud", excerpt: "Simon Delaveau raconte son année entre stages et exploration océanienne.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000677999643", spotify: "https://open.spotify.com/episode/2aMlUJ4XTLQaJGkF39wXei" },
-  { n: "S3 · E7", title: "Partir en Asie centrale × Kirghizistan", excerpt: "Jacob Cabot évoque son échange dans un pays méconnu d’Asie centrale.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000678711236", spotify: "https://open.spotify.com/episode/3sj4ZQGoLSh2JYrU3aKvdF" },
-  { n: "S3 · E8", title: "Les élections américaines vues par nos 3As", excerpt: "Lili Cordese, Cléophée Papon, Paloma Lilois et Liam Piorowicz décryptent la présidentielle US depuis le terrain.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000680356038", spotify: "https://open.spotify.com/episode/3EV4bybYt6nrHBL1DOcYHk" },
-  { n: "S3 · E9", title: "Expliquer le succès des pays asiatiques (pt. 1) × Japon", excerpt: "Alix Pasqualini et Selin Acar racontent leur échange à Tokyo et Kyoto.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000681938973", spotify: "https://open.spotify.com/episode/470helGhIxo4BDaDiC92XS" },
-  { n: "S3 · E10", title: "Partir en Océanie × Nouvelle-Zélande", excerpt: "Émilie Savy dévoile son année aux antipodes, entre paysages et culture maorie.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000683576298", spotify: "https://open.spotify.com/episode/6rqE3FU7QpX19g9xgxgQ5V" },
-  { n: "S3 · E11", title: "Partir au Proche-Orient × Turquie", excerpt: "Sophie Brun et Sybille Douvillez partagent leur immersion à Istanbul.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000685415836", spotify: "https://open.spotify.com/episode/50CxR3IJaoFzVEa8HrXHjT" },
-  { n: "S3 · E12", title: "Partir en Afrique de l’Ouest × Ghana et Sénégal", excerpt: "Zélie Barreteau et Salomé Chabert racontent deux échanges africains contrastés.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000690266404", spotify: "https://open.spotify.com/episode/3yZ9IdP3u6qKgf7h8tje5S" },
-  { n: "S3 · E13", title: "L’œil des 3As — Catastrophes naturelles aux Philippines", excerpt: "Arthur Cailleau et Orane Longue témoignent des typhons vécus sur place.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000695017799", spotify: "https://open.spotify.com/episode/0aXmoARKbuoSvebEJukOhG" },
-  { n: "S3 · E14", title: "Expliquer le succès des pays asiatiques (pt. 2) × Chine", excerpt: "Anna Mazzei, Apolline Mutin, Aurélie Retory et Elsa Bourdonneau racontent leur année en Chine.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000698368670", spotify: "https://open.spotify.com/episode/4qOS6GjfpEdkdXpAiWtOtb" },
-  { n: "S3 · E15", title: "Partir en Europe du Sud × Italie", excerpt: "Noé Viland, Léonard Im Bora, Mathéo Salot et Daphné Ozcelik célèbrent la dolce vita académique.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000700373491", spotify: "https://open.spotify.com/episode/4KevgbAVFdK9zu5w0IB33g" },
-  { n: "S3 · E16", title: "Partir en Amérique latine × Road-trip en 3A", excerpt: "Zoé Gallou et Judith Guillemot racontent leur traversée du continent sud-américain.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000702306145", spotify: "https://open.spotify.com/episode/4CSrCRkjrVIjEBhIUm0d5c" },
-  { n: "S3 · E17", title: "Partir en Amérique du Nord × Canada", excerpt: "Nathan Parlebas, Lydie Sommereisen, Maya Pinsolle et Pamina Piovesan racontent leurs mois canadiens.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000704103029", spotify: "https://open.spotify.com/episode/2VlT6K8cFJA60ufOKnURDc" },
-  { n: "S3 · E18", title: "Partir en Afrique × Afrique du Sud", excerpt: "Angèle Sélémani, Rousslane Bahadori et Lidy Tuttle Pioche clôturent la saison depuis Le Cap.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000705950763", spotify: "https://open.spotify.com/episode/5YZmzJkLHTxVREM1zGpjG1" },
+  { n: "S3 · E1", title: "Multiplier les expériences professionnelles en 3A × États-Unis", excerpt: "Avec Sarah Laurent, retour sur une année américaine entre stages et découvertes.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000669524035", spotify: "https://open.spotify.com/episode/79R9xtWRAh0BJ2LUhDgLK7", duration: "27:02" },
+  { n: "S3 · E2", title: "Dépasser la barrière linguistique (pt. 1) × Espagne", excerpt: "Avec Louna Ottavy, comment apprivoiser une nouvelle langue au quotidien.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000671077126", spotify: "https://open.spotify.com/episode/2UQSJJDoXxjtL8rAInag0p", duration: "34:15" },
+  { n: "S3 · E3", title: "Dépasser la barrière linguistique (pt. 2) × Angleterre", excerpt: "Charlotte Martin raconte son immersion outre-Manche entre études et vie locale.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000672801888", spotify: "https://open.spotify.com/episode/4fZ8Z30GrSMaLEqWmVHMmN", duration: "24:56" },
+  { n: "S3 · E4", title: "Voyager en 3A × Suède", excerpt: "Azra Ersevik partage ses road-trips et découvertes scandinaves durant son échange.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000674539133", spotify: "https://open.spotify.com/episode/2v4kPYuff1WjIXRueQwbha", duration: "23:29" },
+  { n: "S3 · E5", title: "Partir au Moyen-Orient × Égypte", excerpt: "Amira Zargouni et Nathan Gombert reviennent sur leur année au Caire.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000676304025", spotify: "https://open.spotify.com/episode/1DxmxFWENG7BL3TjLe90uE", duration: "59:52" },
+  { n: "S3 · E6", title: "Réaliser une année mixte × Pacifique Sud", excerpt: "Simon Delaveau raconte son année entre stages et exploration océanienne.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000677999643", spotify: "https://open.spotify.com/episode/2aMlUJ4XTLQaJGkF39wXei", duration: "24:04" },
+  { n: "S3 · E7", title: "Partir en Asie centrale × Kirghizistan", excerpt: "Jacob Cabot évoque son échange dans un pays méconnu d’Asie centrale.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000678711236", spotify: "https://open.spotify.com/episode/3sj4ZQGoLSh2JYrU3aKvdF", duration: "30:35" },
+  { n: "S3 · E8", title: "Les élections américaines vues par nos 3As", excerpt: "Lili Cordese, Cléophée Papon, Paloma Lilois et Liam Piorowicz décryptent la présidentielle US depuis le terrain.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000680356038", spotify: "https://open.spotify.com/episode/3EV4bybYt6nrHBL1DOcYHk", duration: "1:00:09" },
+  { n: "S3 · E9", title: "Expliquer le succès des pays asiatiques (pt. 1) × Japon", excerpt: "Alix Pasqualini et Selin Acar racontent leur échange à Tokyo et Kyoto.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000681938973", spotify: "https://open.spotify.com/episode/470helGhIxo4BDaDiC92XS", duration: "43:56" },
+  { n: "S3 · E10", title: "Partir en Océanie × Nouvelle-Zélande", excerpt: "Émilie Savy dévoile son année aux antipodes, entre paysages et culture maorie.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000683576298", spotify: "https://open.spotify.com/episode/6rqE3FU7QpX19g9xgxgQ5V", duration: "32:00" },
+  { n: "S3 · E11", title: "Partir au Proche-Orient × Turquie", excerpt: "Sophie Brun et Sybille Douvillez partagent leur immersion à Istanbul.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000685415836", spotify: "https://open.spotify.com/episode/50CxR3IJaoFzVEa8HrXHjT", duration: "45:46" },
+  { n: "S3 · E12", title: "Partir en Afrique de l’Ouest × Ghana et Sénégal", excerpt: "Zélie Barreteau et Salomé Chabert racontent deux échanges africains contrastés.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000690266404", spotify: "https://open.spotify.com/episode/3yZ9IdP3u6qKgf7h8tje5S", duration: "34:56" },
+  { n: "S3 · E13", title: "L’œil des 3As — Catastrophes naturelles aux Philippines", excerpt: "Arthur Cailleau et Orane Longue témoignent des typhons vécus sur place.", apple: "https://podcasts.apple.com/fr/podcast/radio-germaine/id1439013432?i=1000695017799", spotify: "https://open.spotify.com/episode/0aXmoARKbuoSvebEJukOhG", duration: "23:56" },
+  { n: "S3 · E14", title: "Expliquer le succès des pays asiatiques (pt. 2) × Chine", excerpt: "Anna Mazzei, Apolline Mutin, Aurélie Retory et Elsa Bourdonneau racontent leur année en Chine.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000698368670", spotify: "https://open.spotify.com/episode/4qOS6GjfpEdkdXpAiWtOtb", duration: "1:17:15" },
+  { n: "S3 · E15", title: "Partir en Europe du Sud × Italie", excerpt: "Noé Viland, Léonard Im Bora, Mathéo Salot et Daphné Ozcelik célèbrent la dolce vita académique.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000700373491", spotify: "https://open.spotify.com/episode/4KevgbAVFdK9zu5w0IB33g", duration: "59:06" },
+  { n: "S3 · E16", title: "Partir en Amérique latine × Road-trip en 3A", excerpt: "Zoé Gallou et Judith Guillemot racontent leur traversée du continent sud-américain.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000702306145", spotify: "https://open.spotify.com/episode/4CSrCRkjrVIjEBhIUm0d5c", duration: "39:55" },
+  { n: "S3 · E17", title: "Partir en Amérique du Nord × Canada", excerpt: "Nathan Parlebas, Lydie Sommereisen, Maya Pinsolle et Pamina Piovesan racontent leurs mois canadiens.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000704103029", spotify: "https://open.spotify.com/episode/2VlT6K8cFJA60ufOKnURDc", duration: "1:03:20" },
+  { n: "S3 · E18", title: "Partir en Afrique × Afrique du Sud", excerpt: "Angèle Sélémani, Rousslane Bahadori et Lidy Tuttle Pioche clôturent la saison depuis Le Cap.", apple: "https://podcasts.apple.com/fi/podcast/radio-germaine/id1439013432?i=1000705950763", spotify: "https://open.spotify.com/episode/5YZmzJkLHTxVREM1zGpjG1", duration: "49:42" },
 ];
 
 function SectionHeader({
@@ -441,7 +456,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         <h3 className="mt-5 font-serif text-xl leading-snug decoration-copper underline-offset-4 group-hover:underline">{a.title}</h3>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
         {a.coauthor && (
-          <p className="mt-3 text-xs italic text-muted-foreground">Co-écrit avec {a.coauthor}</p>
+          <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>
         )}
       </div>
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-copper underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
@@ -732,7 +747,7 @@ function Portfolio() {
                 {abroad.length} épisodes · Saison 3
               </p>
             </div>
-            <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">~ 30 min / épisode</span>
+            <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Saison complète</span>
           </div>
           <ol>
             {abroad.map((ep, i) => (
@@ -766,7 +781,7 @@ function Portfolio() {
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
                 </div>
                 <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
-                  <span>~ 30 min</span>
+                  <span>{ep.duration}</span>
                   <a
                     href={ep.spotify}
                     target="_blank"
