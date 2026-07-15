@@ -96,7 +96,7 @@ const parisien: Article[] = [
   {
     title: "Canicule : pourquoi les lignes régionales sont les principales victimes des suppressions de trains",
     excerpt:
-      "Analyse des suppressions de trains liées à la canicule et de leur impact disproportionné sur les lignes régionales.",
+      "Analyse des suppressions de trains liées à la canicule et de la sur-représensation des lignes régionales.",
     href: "https://www.leparisien.fr/info-paris-ile-de-france-oise/transports/canicule-pourquoi-les-lignes-regionales-sont-les-principales-victimes-des-suppressions-de-trains-27-06-2026-Y2PQJZ4IRVE2DLAP2KAJEPHHOI.php",
     date: "2026-06-27",
     dateLabel: "27 juin 2026",
@@ -106,7 +106,7 @@ const parisien: Article[] = [
   {
     title: "Canicule : habitez-vous dans un îlot de chaleur ?",
     excerpt:
-      "Outil interactif permettant de savoir si son quartier fait partie des îlots de chaleur urbains en France.",
+      "Outil interactif permettant de savoir si sa résidence fait partie des îlots de chaleur urbains en Île-de-France.",
     href: "https://www.leparisien.fr/environnement/climat/canicule-habitez-vous-dans-un-ilot-de-chaleur-26-06-2026-ILEJAZXYB5EYTNFSZZ4RWH7ARU.php",
     date: "2026-06-26",
     dateLabel: "26 juin 2026",
