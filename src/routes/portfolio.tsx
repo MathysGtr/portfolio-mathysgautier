@@ -75,7 +75,7 @@ const parisien: Article[] = [
   {
     title: "Assistants parlementaires du RN : chronologie d’une affaire en 15 dates clés",
     excerpt:
-      "Frise chronologique retraçant les 15 dates clés de l’affaire des assistants parlementaires du Rassemblement national.",
+      "Frise chronologique retraçant en 15 dates clés l’affaire des assistants parlementaires du Rassemblement national.",
     href: "https://www.leparisien.fr/politique/assistants-parlementaires-du-rn-chronologie-dune-affaire-en-15-dates-cles-08-07-2026-45JD7XIVMFCQVOUDLFLDXUT4B4.php",
     date: "2026-07-08",
     dateLabel: "8 juillet 2026",
