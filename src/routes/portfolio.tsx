@@ -242,7 +242,7 @@ const citoyens: Article[] = [
   {
     title: "Au cimetière parisien de Thiais, un hommage aux personnes qui ont donné leur corps à la science",
     excerpt:
-      "Reportage lors de la cérémonie annuelle organisée en mémoire des donateurs anonymes de la faculté de médecine.",
+      "Reportage lors d'une cérémonie organisée en mémoire des personnes ayant donné leur corps à la faculté de médecine.",
     href: "https://94.citoyens.com/2025/au-cimetiere-parisien-de-thiais-un-hommage-aux-personnes-qui-ont-donne-leur-corps-a-la-science,15-06-2025.html",
     date: "2025-06-15",
     dateLabel: "15 juin 2025",
