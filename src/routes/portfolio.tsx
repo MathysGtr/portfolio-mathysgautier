@@ -74,6 +74,7 @@ const parisien: Article[] = [
     dateLabel: "9 juillet 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -84,6 +85,7 @@ const parisien: Article[] = [
     date: "2026-07-08",
     dateLabel: "8 juillet 2026",
     access: "Abonnés",
+    coauthor: "Stanislas de Livonnière et Thomas Lecomte",
   },
   {
     title:
@@ -95,6 +97,7 @@ const parisien: Article[] = [
     dateLabel: "4 juillet 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre et Stanislas de Livonnière",
   },
   {
     title:
@@ -105,6 +108,7 @@ const parisien: Article[] = [
     date: "2026-06-27",
     dateLabel: "27 juin 2026",
     access: "Abonnés",
+    coauthor: "Victor Alexandre",
   },
   {
     title: "Canicule : habitez-vous dans un îlot de chaleur ?",
@@ -114,6 +118,7 @@ const parisien: Article[] = [
     date: "2026-06-26",
     dateLabel: "26 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio et Victor Alexandre",
   },
   {
     title:
@@ -125,6 +130,7 @@ const parisien: Article[] = [
     dateLabel: "24 juin 2026",
     access: "Gratuit",
     favorite: true,
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -136,6 +142,7 @@ const parisien: Article[] = [
     dateLabel: "17 juin 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Thomas Lecomte et Victor Alexandre",
   },
   {
     title:
@@ -146,6 +153,7 @@ const parisien: Article[] = [
     date: "2026-06-12",
     dateLabel: "12 juin 2026",
     access: "Abonnés",
+    coauthor: "Victor Alexandre et Fabien Casaleggio",
   },
   {
     title:
@@ -156,6 +164,7 @@ const parisien: Article[] = [
     date: "2026-06-10",
     dateLabel: "10 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio",
   },
   {
     title:
@@ -176,6 +185,7 @@ const parisien: Article[] = [
     date: "2026-06-02",
     dateLabel: "2 juin 2026",
     access: "Gratuit",
+    coauthor: "Fabien Casaleggio",
   },
   {
     title:
@@ -186,6 +196,7 @@ const parisien: Article[] = [
     date: "2026-05-30",
     dateLabel: "30 mai 2026",
     access: "Gratuit",
+    coauthor: "Victor Alexandre",
   },
   {
     title:
@@ -197,6 +208,7 @@ const parisien: Article[] = [
     dateLabel: "28 mai 2026",
     access: "Abonnés",
     favorite: true,
+    coauthor: "Victor Alexandre et Fabien Casaleggio",
   },
   {
     title: "Tennis : connaissez-vous bien toutes les règles du jeu ?",
@@ -216,6 +228,7 @@ const parisien: Article[] = [
     date: "2026-05-21",
     dateLabel: "21 mai 2026",
     access: "Gratuit",
+    coauthor: "Victor Alexandre",
   },
   {
     title: "Ebola : où en est-on par rapport aux précédentes épidémies ?",
@@ -225,6 +238,7 @@ const parisien: Article[] = [
     date: "2026-05-19",
     dateLabel: "19 mai 2026",
     access: "Gratuit",
+    coauthor: "Thomas Lecomte",
   },
 ];
 
