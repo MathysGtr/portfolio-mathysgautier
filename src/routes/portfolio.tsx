@@ -117,7 +117,7 @@ const parisien: Article[] = [
     title:
       "Canicule : Moyen-Orient, Afrique subsaharienne… où fait-il plus chaud qu’en France ailleurs dans le monde ?",
     excerpt:
-      "Décryptage cartographique des régions du globe où le mercure surpasse la canicule française record de juin 2026.",
+      "Décryptage cartographique des régions du globe où le mercure surpasse la canicule française de juin 2026.",
     href: "https://www.leparisien.fr/meteo/canicule-moyen-orient-afrique-subsaharienne-de-quelles-regions-les-temperatures-de-cette-vague-de-chaleur-en-france-se-rapprochent-elles-24-06-2026-P6WUKQ6BV5DA5B27BMXE75BJAE.php",
     date: "2026-06-24",
     dateLabel: "24 juin 2026",
@@ -141,7 +141,7 @@ const parisien: Article[] = [
     title:
       "Coupe du monde 2026 : climat, distance, jour de repos, quelles sont les équipes avantagées au premier tour ?",
     excerpt:
-      "Décryptage data des conditions climatiques et logistiques du premier tour du Mondial pour chaque sélection.",
+      "Décryptage data des conditions climatiques et logistiques du premier tour du Mondial pour chaque sélection, accompagné d'un module.",
     href: "https://www.leparisien.fr/sports/football/coupe-du-monde/coupe-du-monde-2026-climat-distance-jour-de-repos-quelles-sont-les-equipes-avantagees-au-premier-tour-12-06-2026-XG4L72N25VDDVAUUIDSZ3BU2MA.php",
     date: "2026-06-12",
     dateLabel: "12 juin 2026",
@@ -151,7 +151,7 @@ const parisien: Article[] = [
   {
     title: "Coupe du monde 2026 : le Mondialdoku, le jeu quotidien du Parisien qui va vous rendre accro",
     excerpt:
-      "Lancement du Mondialdoku, jeu quotidien mêlant équipes, joueurs et Coupe du monde pour toute la durée du tournoi.",
+      "Mondialdoku - jeu quotidien, inspiré du Métrodoku, où il faut trouver le nom de joueurs à l'intersection de deux caractéristiques.",
     href: "https://www.leparisien.fr/sports/football/coupe-du-monde/coupe-du-monde-2026-le-mondialdoku-le-jeu-quotidien-du-parisien-qui-va-vous-rendre-accro-10-06-2026-PRN6B4ET5BEJ5O2JJ6AQ4X3KP4.php",
     date: "2026-06-10",
     dateLabel: "10 juin 2026",
@@ -170,7 +170,7 @@ const parisien: Article[] = [
     title:
       "Choose France 2026 : des emplois vont-ils être créés près de chez vous ? Découvrez-le grâce à notre moteur de recherche",
     excerpt:
-      "Moteur de recherche interactif recensant les emplois annoncés par les investisseurs étrangers du sommet de Versailles.",
+      "Moteur de recherche interactif recensant les emplois annoncés par les investisseurs étrangers au sommet de Versailles en juin 2026.",
     href: "https://www.leparisien.fr/economie/choose-france-2026-des-emplois-vont-ils-etre-crees-pres-de-chez-vous-decouvrez-le-grace-a-notre-moteur-de-recherche-02-06-2026-6BF7ITD525FENP5T5S3DMNDTL4.php",
     date: "2026-06-02",
     dateLabel: "2 juin 2026",
@@ -189,7 +189,7 @@ const parisien: Article[] = [
   },
   {
     title: "Vague de chaleur : votre ville a-t-elle suffisamment végétalisé son territoire ces dernières années ?",
-    excerpt: "Outil interactif pour mesurer les efforts de végétalisation de sa commune face aux vagues de chaleur.",
+    excerpt: "Outil interactif pour mesurer les efforts de végétalisation de sa commune.",
     href: "https://www.leparisien.fr/environnement/vague-de-chaleur-votre-ville-a-t-elle-suffisamment-vegetalise-son-territoire-ces-dernieres-annees-28-05-2026-Y7WEMIRQUZGO5CCUKCD6N642MY.php",
     date: "2026-05-28",
     dateLabel: "28 mai 2026",
@@ -199,7 +199,7 @@ const parisien: Article[] = [
   },
   {
     title: "Tennis : connaissez-vous bien toutes les règles du jeu ?",
-    excerpt: "Quiz visuel publié à l’ouverture de Roland-Garros pour tester ses connaissances du règlement du tennis.",
+    excerpt: "Quiz publié à l’ouverture de Roland-Garros pour tester ses connaissances autour du règlement du tennis.",
     href: "https://www.leparisien.fr/sports/tennis/tennis-connaissez-vous-bien-toutes-les-regles-du-jeu-24-05-2026-UMF5ZAMEDZH6LJYAAGXBRXNBNY.php",
     date: "2026-05-24",
     dateLabel: "24 mai 2026",
@@ -207,7 +207,8 @@ const parisien: Article[] = [
   },
   {
     title: "Prix des carburants : pourquoi paie-t-on son essence et son gazole moins cher à l’Ouest qu’à l’Est ?",
-    excerpt: "Analyse cartographique de la fracture Est-Ouest des prix à la pompe en France, en pleine flambée record.",
+    excerpt:
+      "Analyse cartographique de la fracture Est-Ouest des tarifs à la pompe en France, en pleine flambée des prix.",
     href: "https://www.leparisien.fr/economie/consommation/prix-des-carburants-pourquoi-paie-t-on-son-essence-et-son-gazole-moins-cher-a-louest-qua-lest-21-05-2026-WPWIWYMGEZBBBFGBYGU4KRYSSI.php",
     date: "2026-05-21",
     dateLabel: "21 mai 2026",
@@ -216,7 +217,7 @@ const parisien: Article[] = [
   },
   {
     title: "Ebola : où en est-on par rapport aux précédentes épidémies ?",
-    excerpt: "Décryptage graphique de la nouvelle alerte OMS sur Ebola comparée aux flambées épidémiques précédentes.",
+    excerpt: "Décryptage graphique de l'épidémie Ebola comparée aux flambées épidémiques précédentes.",
     href: "https://www.leparisien.fr/societe/sante/ebola-ou-en-est-on-par-rapport-aux-precedentes-epidemies-19-05-2026-PDKA6YGJZBFARKVKQRCHHJJV3A.php",
     date: "2026-05-19",
     dateLabel: "19 mai 2026",
