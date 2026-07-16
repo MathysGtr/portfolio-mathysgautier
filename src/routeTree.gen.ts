@@ -17,6 +17,7 @@ import { Route as DatavizRouteImport } from './routes/dataviz'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RedactionIndexRouteImport } from './routes/redaction/index'
+import { Route as RedactionDashboardRouteImport } from './routes/redaction/dashboard'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -58,6 +59,11 @@ const RedactionIndexRoute = RedactionIndexRouteImport.update({
   path: '/redaction/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedactionDashboardRoute = RedactionDashboardRouteImport.update({
+  id: '/redaction/dashboard',
+  path: '/redaction/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
 }
 export interface FileRoutesByTo {
@@ -77,6 +84,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction': typeof RedactionIndexRoute
 }
 export interface FileRoutesById {
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
 }
 export interface FileRouteTypes {
@@ -100,6 +109,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
     | '/redaction/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
     | '/redaction'
   id:
     | '__root__'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
     | '/redaction/'
   fileRoutesById: FileRoutesById
 }
@@ -131,6 +143,7 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   ProjetsRoute: typeof ProjetsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  RedactionDashboardRoute: typeof RedactionDashboardRoute
   RedactionIndexRoute: typeof RedactionIndexRoute
 }
 
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedactionIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/redaction/dashboard': {
+      id: '/redaction/dashboard'
+      path: '/redaction/dashboard'
+      fullPath: '/redaction/dashboard'
+      preLoaderRoute: typeof RedactionDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -203,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   ProjetsRoute: ProjetsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  RedactionDashboardRoute: RedactionDashboardRoute,
   RedactionIndexRoute: RedactionIndexRoute,
 }
 export const routeTree = rootRouteImport
