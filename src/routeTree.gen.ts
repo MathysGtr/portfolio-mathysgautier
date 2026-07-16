@@ -16,6 +16,8 @@ import { Route as ParcoursRouteImport } from './routes/parcours'
 import { Route as DatavizRouteImport } from './routes/dataviz'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RedactionIndexRouteImport } from './routes/redaction/index'
+import { Route as RedactionDashboardRouteImport } from './routes/redaction/dashboard'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -52,6 +54,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedactionIndexRoute = RedactionIndexRouteImport.update({
+  id: '/redaction/',
+  path: '/redaction/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedactionDashboardRoute = RedactionDashboardRouteImport.update({
+  id: '/redaction/dashboard',
+  path: '/redaction/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +73,8 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
+  '/redaction/': typeof RedactionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +84,8 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
+  '/redaction': typeof RedactionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +96,8 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/redaction/dashboard': typeof RedactionDashboardRoute
+  '/redaction/': typeof RedactionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +109,8 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
+    | '/redaction/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +120,8 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
+    | '/redaction'
   id:
     | '__root__'
     | '/'
@@ -109,6 +131,8 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/projets'
     | '/sitemap.xml'
+    | '/redaction/dashboard'
+    | '/redaction/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +143,8 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   ProjetsRoute: typeof ProjetsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  RedactionDashboardRoute: typeof RedactionDashboardRoute
+  RedactionIndexRoute: typeof RedactionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +198,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/redaction/': {
+      id: '/redaction/'
+      path: '/redaction'
+      fullPath: '/redaction/'
+      preLoaderRoute: typeof RedactionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redaction/dashboard': {
+      id: '/redaction/dashboard'
+      path: '/redaction/dashboard'
+      fullPath: '/redaction/dashboard'
+      preLoaderRoute: typeof RedactionDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +223,8 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   ProjetsRoute: ProjetsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  RedactionDashboardRoute: RedactionDashboardRoute,
+  RedactionIndexRoute: RedactionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
