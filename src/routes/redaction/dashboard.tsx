@@ -1,5 +1,46 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,
@@ -19,6 +60,35 @@ export const Route = createFileRoute("/redaction/dashboard")({
   component: Dashboard,
 });
 
+type Article = {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  href: string | null;
+  date: string | null;
+  outlet: string;
+  section: string | null;
+  access: string;
+  favorite: boolean;
+  coauthor: string | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+type Dataviz = {
+  id: string;
+  title: string;
+  date_label: string | null;
+  description: string | null;
+  tools: string[];
+  charts: unknown;
+  display_order: number | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 function Dashboard() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
@@ -29,18 +99,662 @@ function Dashboard() {
   }
 
   return (
-    <section className="mx-auto max-w-4xl px-6 py-16">
-      <p className="eyebrow text-copper">Espace privé</p>
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <h1 className="font-serif text-4xl">Tableau de bord</h1>
-        <button
-          onClick={handleSignOut}
-          className="rounded-md border border-border px-3 py-1.5 text-xs uppercase tracking-widest hover:bg-paper"
-        >
+    <section className="mx-auto max-w-6xl px-6 py-10">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Tableau de bord</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Connecté en tant que {user.email}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={handleSignOut}>
           Se déconnecter
-        </button>
+        </Button>
       </div>
-      <p className="mt-4 text-sm text-muted-foreground">Connecté en tant que {user.email}.</p>
+
+      <Tabs defaultValue="articles" className="mt-8">
+        <TabsList>
+          <TabsTrigger value="articles">Articles</TabsTrigger>
+          <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
+        </TabsList>
+        <TabsContent value="articles" className="mt-6">
+          <ArticlesSection />
+        </TabsContent>
+        <TabsContent value="dataviz" className="mt-6">
+          <DatavizSection />
+        </TabsContent>
+      </Tabs>
     </section>
+  );
+}
+
+/* ---------------- Articles ---------------- */
+
+const emptyArticle = {
+  title: "",
+  excerpt: "",
+  href: "",
+  date: "",
+  outlet: "parisien",
+  section: "",
+  access: "Gratuit",
+  favorite: false,
+  coauthor: "",
+  is_published: false,
+};
+
+function ArticlesSection() {
+  const [rows, setRows] = useState<Article[] | null>(null);
+  const [editing, setEditing] = useState<Article | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*")
+      .order("date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Erreur de chargement : " + error.message);
+      return;
+    }
+    setRows(data as Article[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function handleDelete() {
+    if (!deleteId) return;
+    const { error } = await supabase.from("articles").delete().eq("id", deleteId);
+    if (error) {
+      toast.error("Suppression échouée : " + error.message);
+    } else {
+      toast.success("Article supprimé");
+      setRows((prev) => prev?.filter((r) => r.id !== deleteId) ?? null);
+    }
+    setDeleteId(null);
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-medium">
+          Articles {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+        </h2>
+        <Button size="sm" onClick={() => setCreating(true)}>
+          Ajouter un article
+        </Button>
+      </div>
+
+      <div className="mt-4 rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Titre</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows === null ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Chargement…
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Aucun article pour le moment.
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell>
+                    {r.is_published ? (
+                      <Badge>Publié</Badge>
+                    ) : (
+                      <Badge variant="secondary">Brouillon</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+                      Modifier
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setDeleteId(r.id)}
+                    >
+                      Supprimer
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {(creating || editing) && (
+        <ArticleForm
+          initial={editing ?? null}
+          onClose={() => {
+            setCreating(false);
+            setEditing(null);
+          }}
+          onSaved={() => {
+            setCreating(false);
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+
+      <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cet article ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est définitive.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Supprimer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function ArticleForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: Article | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [form, setForm] = useState(() =>
+    initial
+      ? {
+          title: initial.title,
+          excerpt: initial.excerpt ?? "",
+          href: initial.href ?? "",
+          date: initial.date ?? "",
+          outlet: initial.outlet,
+          section: initial.section ?? "",
+          access: initial.access,
+          favorite: initial.favorite,
+          coauthor: initial.coauthor ?? "",
+          is_published: initial.is_published,
+        }
+      : { ...emptyArticle },
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const payload = {
+      title: form.title.trim(),
+      excerpt: form.excerpt.trim() || null,
+      href: form.href.trim() || null,
+      date: form.date || null,
+      outlet: form.outlet,
+      section: form.outlet === "citoyens" ? form.section || null : null,
+      access: form.access,
+      favorite: form.favorite,
+      coauthor: form.coauthor.trim() || null,
+      is_published: form.is_published,
+    };
+    const req = initial
+      ? supabase.from("articles").update(payload).eq("id", initial.id)
+      : supabase.from("articles").insert(payload);
+    const { error } = await req;
+    setSaving(false);
+    if (error) {
+      toast.error("Enregistrement échoué : " + error.message);
+      return;
+    }
+    toast.success(initial ? "Article modifié" : "Article créé");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Modifier l'article" : "Nouvel article"}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="a-title">Titre *</Label>
+            <Input
+              id="a-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="a-excerpt">Extrait</Label>
+            <Textarea
+              id="a-excerpt"
+              rows={3}
+              value={form.excerpt}
+              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="a-href">Lien</Label>
+              <Input
+                id="a-href"
+                type="url"
+                value={form.href}
+                onChange={(e) => setForm({ ...form, href: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="a-date">Date</Label>
+              <Input
+                id="a-date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select
+                value={form.outlet}
+                onValueChange={(v) => setForm({ ...form, outlet: v })}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="parisien">Le Parisien</SelectItem>
+                  <SelectItem value="citoyens">Citoyens</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Accès</Label>
+              <Select
+                value={form.access}
+                onValueChange={(v) => setForm({ ...form, access: v })}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Gratuit">Gratuit</SelectItem>
+                  <SelectItem value="Abonnés">Abonnés</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {form.outlet === "citoyens" && (
+            <div className="space-y-2">
+              <Label>Section</Label>
+              <Select
+                value={form.section || "none"}
+                onValueChange={(v) => setForm({ ...form, section: v === "none" ? "" : v })}
+              >
+                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">—</SelectItem>
+                  <SelectItem value="Articles">Articles</SelectItem>
+                  <SelectItem value="Dossiers">Dossiers</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="a-coauthor">Écrit avec</Label>
+            <Input
+              id="a-coauthor"
+              value={form.coauthor}
+              onChange={(e) => setForm({ ...form, coauthor: e.target.value })}
+              placeholder="Autres auteurs, séparés par des virgules"
+            />
+          </div>
+          <div className="flex items-center gap-6">
+            <label className="flex items-center gap-2">
+              <Switch
+                checked={form.favorite}
+                onCheckedChange={(v) => setForm({ ...form, favorite: v })}
+              />
+              <span className="text-sm">Coup de cœur</span>
+            </label>
+            <label className="flex items-center gap-2">
+              <Switch
+                checked={form.is_published}
+                onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+              />
+              <span className="text-sm">Publié</span>
+            </label>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ---------------- Dataviz ---------------- */
+
+const emptyDataviz = {
+  title: "",
+  date_label: "",
+  description: "",
+  tools: "",
+  charts: "[]",
+  display_order: "",
+  is_published: false,
+};
+
+function DatavizSection() {
+  const [rows, setRows] = useState<Dataviz[] | null>(null);
+  const [editing, setEditing] = useState<Dataviz | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("dataviz_projects")
+      .select("*")
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Erreur de chargement : " + error.message);
+      return;
+    }
+    setRows(data as Dataviz[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function handleDelete() {
+    if (!deleteId) return;
+    const { error } = await supabase.from("dataviz_projects").delete().eq("id", deleteId);
+    if (error) {
+      toast.error("Suppression échouée : " + error.message);
+    } else {
+      toast.success("Projet supprimé");
+      setRows((prev) => prev?.filter((r) => r.id !== deleteId) ?? null);
+    }
+    setDeleteId(null);
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-medium">
+          Dataviz {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+        </h2>
+        <Button size="sm" onClick={() => setCreating(true)}>
+          Ajouter une dataviz
+        </Button>
+      </div>
+
+      <div className="mt-4 rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Titre</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows === null ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Chargement…
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Aucun projet pour le moment.
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell>
+                    {r.is_published ? (
+                      <Badge>Publié</Badge>
+                    ) : (
+                      <Badge variant="secondary">Brouillon</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date_label ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+                      Modifier
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => setDeleteId(r.id)}
+                    >
+                      Supprimer
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {(creating || editing) && (
+        <DatavizForm
+          initial={editing ?? null}
+          onClose={() => {
+            setCreating(false);
+            setEditing(null);
+          }}
+          onSaved={() => {
+            setCreating(false);
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+
+      <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer ce projet ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est définitive.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Supprimer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function DatavizForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: Dataviz | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [form, setForm] = useState(() =>
+    initial
+      ? {
+          title: initial.title,
+          date_label: initial.date_label ?? "",
+          description: initial.description ?? "",
+          tools: (initial.tools ?? []).join(", "),
+          charts: JSON.stringify(initial.charts ?? [], null, 2),
+          display_order: initial.display_order?.toString() ?? "",
+          is_published: initial.is_published,
+        }
+      : { ...emptyDataviz },
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    let charts: unknown = [];
+    try {
+      charts = JSON.parse(form.charts || "[]");
+      if (!Array.isArray(charts)) throw new Error("Charts doit être un tableau");
+    } catch (err) {
+      toast.error("JSON des graphiques invalide : " + (err as Error).message);
+      return;
+    }
+
+    setSaving(true);
+    const payload = {
+      title: form.title.trim(),
+      date_label: form.date_label.trim() || null,
+      description: form.description.trim() || null,
+      tools: form.tools
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      charts: charts as never,
+      display_order: form.display_order ? Number(form.display_order) : null,
+      is_published: form.is_published,
+    };
+    const req = initial
+      ? supabase.from("dataviz_projects").update(payload).eq("id", initial.id)
+      : supabase.from("dataviz_projects").insert(payload);
+    const { error } = await req;
+    setSaving(false);
+    if (error) {
+      toast.error("Enregistrement échoué : " + error.message);
+      return;
+    }
+    toast.success(initial ? "Projet modifié" : "Projet créé");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Modifier le projet" : "Nouveau projet dataviz"}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="d-title">Titre *</Label>
+            <Input
+              id="d-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="d-date">Date (libellé)</Label>
+              <Input
+                id="d-date"
+                value={form.date_label}
+                onChange={(e) => setForm({ ...form, date_label: e.target.value })}
+                placeholder="Ex. Mars 2025"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="d-order">Ordre d'affichage</Label>
+              <Input
+                id="d-order"
+                type="number"
+                value={form.display_order}
+                onChange={(e) => setForm({ ...form, display_order: e.target.value })}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="d-desc">Description</Label>
+            <Textarea
+              id="d-desc"
+              rows={4}
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="d-tools">Outils (séparés par des virgules)</Label>
+            <Input
+              id="d-tools"
+              value={form.tools}
+              onChange={(e) => setForm({ ...form, tools: e.target.value })}
+              placeholder="Datawrapper, QGIS, Flourish"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="d-charts">Graphiques (JSON)</Label>
+            <Textarea
+              id="d-charts"
+              rows={8}
+              className="font-mono text-xs"
+              value={form.charts}
+              onChange={(e) => setForm({ ...form, charts: e.target.value })}
+              placeholder='[{"url":"https://...","title":"...","caption":"..."}]'
+            />
+            <p className="text-xs text-muted-foreground">
+              Tableau d'objets avec les champs url, title, caption.
+            </p>
+          </div>
+          <label className="flex items-center gap-2">
+            <Switch
+              checked={form.is_published}
+              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+            />
+            <span className="text-sm">Publié</span>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
