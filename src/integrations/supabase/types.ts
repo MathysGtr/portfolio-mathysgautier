@@ -14,7 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      articles: {
+        Row: {
+          access: string
+          coauthor: string | null
+          created_at: string
+          date: string | null
+          excerpt: string | null
+          favorite: boolean
+          href: string | null
+          id: string
+          is_published: boolean
+          outlet: string
+          section: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          access: string
+          coauthor?: string | null
+          created_at?: string
+          date?: string | null
+          excerpt?: string | null
+          favorite?: boolean
+          href?: string | null
+          id?: string
+          is_published?: boolean
+          outlet: string
+          section?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          access?: string
+          coauthor?: string | null
+          created_at?: string
+          date?: string | null
+          excerpt?: string | null
+          favorite?: boolean
+          href?: string | null
+          id?: string
+          is_published?: boolean
+          outlet?: string
+          section?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dataviz_projects: {
+        Row: {
+          charts: Json
+          created_at: string
+          date_label: string | null
+          description: string | null
+          display_order: number | null
+          id: string
+          is_published: boolean
+          title: string
+          tools: string[]
+          updated_at: string
+        }
+        Insert: {
+          charts?: Json
+          created_at?: string
+          date_label?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_published?: boolean
+          title: string
+          tools?: string[]
+          updated_at?: string
+        }
+        Update: {
+          charts?: Json
+          created_at?: string
+          date_label?: string | null
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          is_published?: boolean
+          title?: string
+          tools?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
