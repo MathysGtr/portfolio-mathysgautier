@@ -14,12 +14,10 @@ export const Route = createFileRoute("/redaction/")({
 
 function RedactionAuth() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -30,23 +28,11 @@ function RedactionAuth() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setInfo(null);
     setLoading(true);
     try {
-      if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/redaction` },
-        });
-        if (error) throw error;
-        setInfo("Compte créé. Vérifiez votre e-mail si la confirmation est requise, puis connectez-vous.");
-        setMode("signin");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        navigate({ to: "/redaction/dashboard", replace: true });
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      navigate({ to: "/redaction/dashboard", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur inconnue");
     } finally {
@@ -58,9 +44,7 @@ function RedactionAuth() {
     <section className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-6 py-16">
       <p className="eyebrow text-copper">Espace privé</p>
       <h1 className="mt-4 font-serif text-4xl">Rédaction</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {mode === "signin" ? "Connexion à l'espace de rédaction." : "Créer un compte rédaction."}
-      </p>
+      <p className="mt-2 text-sm text-muted-foreground">Connexion à l'espace de rédaction.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
@@ -86,7 +70,7 @@ function RedactionAuth() {
             type="password"
             required
             minLength={6}
-            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm"
@@ -94,28 +78,16 @@ function RedactionAuth() {
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
-        {info && <p className="text-sm text-copper">{info}</p>}
 
         <button
           type="submit"
           disabled={loading}
           className="w-full rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
         >
-          {loading ? "…" : mode === "signin" ? "Se connecter" : "Créer le compte"}
+          {loading ? "…" : "Se connecter"}
         </button>
       </form>
-
-      <button
-        type="button"
-        onClick={() => {
-          setError(null);
-          setInfo(null);
-          setMode(mode === "signin" ? "signup" : "signin");
-        }}
-        className="mt-6 text-xs uppercase tracking-widest text-muted-foreground underline-offset-4 hover:underline"
-      >
-        {mode === "signin" ? "Créer un compte" : "J'ai déjà un compte"}
-      </button>
     </section>
   );
 }
+
