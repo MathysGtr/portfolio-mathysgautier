@@ -690,6 +690,20 @@ function DatavizSection() {
   );
 }
 
+type ChartRow = Chart & { embed: string; error: string | null };
+
+function chartToRow(c: Partial<Chart>): ChartRow {
+  return {
+    url: c.url ?? "",
+    title: c.title ?? "",
+    ariaLabel: c.ariaLabel,
+    height: c.height,
+    caption: c.caption ?? "",
+    embed: "",
+    error: null,
+  };
+}
+
 function DatavizForm({
   initial,
   onClose,
@@ -699,41 +713,75 @@ function DatavizForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [form, setForm] = useState(() =>
-    initial
-      ? {
-          title: initial.title,
-          date_label: initial.date_label ?? "",
-          description: initial.description ?? "",
-          tools: (initial.tools ?? []).join(", "),
-          charts: JSON.stringify(initial.charts ?? [], null, 2),
-          display_order: initial.display_order?.toString() ?? "",
-          is_published: initial.is_published,
-        }
-      : { ...emptyDataviz },
-  );
+  const [form, setForm] = useState(() => {
+    const initialCharts: Chart[] = Array.isArray(initial?.charts)
+      ? (initial!.charts as Chart[])
+      : [];
+    return {
+      title: initial?.title ?? "",
+      publication_type: initial?.publication_type ?? "",
+      date_label: initial?.date_label ?? "",
+      description: initial?.description ?? "",
+      tools: (initial?.tools ?? []).join(", "),
+      display_order: initial?.display_order?.toString() ?? "",
+      is_published: initial?.is_published ?? false,
+      charts: initialCharts.map(chartToRow),
+    };
+  });
   const [saving, setSaving] = useState(false);
+
+  function updateChart(idx: number, patch: Partial<ChartRow>) {
+    setForm((f) => ({
+      ...f,
+      charts: f.charts.map((c, i) => (i === idx ? { ...c, ...patch } : c)),
+    }));
+  }
+  function addChart() {
+    setForm((f) => ({ ...f, charts: [...f.charts, chartToRow({})] }));
+  }
+  function removeChart(idx: number) {
+    setForm((f) => ({ ...f, charts: f.charts.filter((_, i) => i !== idx) }));
+  }
+
+  function handleEmbedBlur(idx: number) {
+    const chart = form.charts[idx];
+    if (!chart.embed.trim()) return;
+    const parsed = parseDatawrapperEmbed(chart.embed);
+    if (!parsed) {
+      updateChart(idx, {
+        error: "Iframe Datawrapper introuvable dans le code collé.",
+      });
+      return;
+    }
+    updateChart(idx, {
+      url: parsed.url,
+      title: parsed.title,
+      ariaLabel: parsed.ariaLabel,
+      height: parsed.height,
+      error: null,
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-
-    let charts: unknown = [];
-    try {
-      charts = JSON.parse(form.charts || "[]");
-      if (!Array.isArray(charts)) throw new Error("Charts doit être un tableau");
-    } catch (err) {
-      toast.error("JSON des graphiques invalide : " + (err as Error).message);
-      return;
-    }
-
     setSaving(true);
+    const charts: Chart[] = form.charts
+      .filter((c) => c.url)
+      .map((c) => ({
+        url: c.url,
+        title: c.title,
+        ariaLabel: c.ariaLabel,
+        height: c.height,
+        caption: c.caption?.trim() || undefined,
+      }));
     const payload = {
       title: form.title.trim(),
+      publication_type: form.publication_type.trim() || null,
       date_label: form.date_label.trim() || null,
       description: form.description.trim() || null,
       tools: form.tools
         .split(",")
-        .map((s) => s.trim())
+        .map((s: string) => s.trim())
         .filter(Boolean),
       charts: charts as never,
       display_order: form.display_order ? Number(form.display_order) : null,
@@ -768,9 +816,18 @@ function DatavizForm({
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="d-pubtype">Type de publication</Label>
+            <Input
+              id="d-pubtype"
+              value={form.publication_type}
+              onChange={(e) => setForm({ ...form, publication_type: e.target.value })}
+              placeholder="Ex. Projet académique, Stage, Datavisualisation indépendante"
+            />
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="d-date">Date (libellé)</Label>
+              <Label htmlFor="d-date">Date</Label>
               <Input
                 id="d-date"
                 value={form.date_label}
@@ -806,20 +863,85 @@ function DatavizForm({
               placeholder="Datawrapper, QGIS, Flourish"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="d-charts">Graphiques (JSON)</Label>
-            <Textarea
-              id="d-charts"
-              rows={8}
-              className="font-mono text-xs"
-              value={form.charts}
-              onChange={(e) => setForm({ ...form, charts: e.target.value })}
-              placeholder='[{"url":"https://...","title":"...","caption":"..."}]'
-            />
-            <p className="text-xs text-muted-foreground">
-              Tableau d'objets avec les champs url, title, caption.
-            </p>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label>Graphiques</Label>
+              <Button type="button" size="sm" variant="outline" onClick={addChart}>
+                Ajouter un graphique
+              </Button>
+            </div>
+            {form.charts.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                Aucun graphique. Ajoutez-en un et collez le code d'intégration Datawrapper.
+              </p>
+            )}
+            {form.charts.map((chart, idx) => (
+              <div
+                key={idx}
+                className="rounded-md border p-3 space-y-3 bg-muted/30"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Graphique #{idx + 1}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => removeChart(idx)}
+                  >
+                    Retirer
+                  </Button>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor={`d-embed-${idx}`} className="text-xs">
+                    Code d'intégration Datawrapper (iframe + script)
+                  </Label>
+                  <Textarea
+                    id={`d-embed-${idx}`}
+                    rows={4}
+                    className="font-mono text-xs"
+                    value={chart.embed}
+                    onChange={(e) => updateChart(idx, { embed: e.target.value })}
+                    onBlur={() => handleEmbedBlur(idx)}
+                    placeholder='<iframe title="..." aria-label="..." src="https://datawrapper.dwcdn.net/..." height="400">…</iframe><script>…</script>'
+                  />
+                  {chart.error && (
+                    <p className="text-xs text-destructive">{chart.error}</p>
+                  )}
+                  {chart.url && !chart.error && (
+                    <p className="text-xs text-muted-foreground break-all">
+                      URL : {chart.url}
+                      {chart.height ? ` · hauteur ${chart.height}px` : ""}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor={`d-title-${idx}`} className="text-xs">
+                    Titre du graphique
+                  </Label>
+                  <Input
+                    id={`d-title-${idx}`}
+                    value={chart.title}
+                    onChange={(e) => updateChart(idx, { title: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor={`d-caption-${idx}`} className="text-xs">
+                    Légende (affichée sous le graphique)
+                  </Label>
+                  <Textarea
+                    id={`d-caption-${idx}`}
+                    rows={2}
+                    value={chart.caption ?? ""}
+                    onChange={(e) => updateChart(idx, { caption: e.target.value })}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
+
           <label className="flex items-center gap-2">
             <Switch
               checked={form.is_published}
@@ -837,6 +959,7 @@ function DatavizForm({
           </DialogFooter>
         </form>
       </DialogContent>
+
     </Dialog>
   );
 }
