@@ -1,6 +1,10 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
+import { Loader2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -304,9 +308,49 @@ function ArticleForm({
       : { ...emptyArticle },
   );
   const [saving, setSaving] = useState(false);
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const [metaMessage, setMetaMessage] = useState<string | null>(null);
+  const lastFetchedUrl = useRef<string | null>(null);
+  const fetchMeta = useServerFn(fetchArticleMetadata);
+
+  async function handleHrefBlur() {
+    const url = form.href.trim();
+    if (!url) return;
+    if (url === lastFetchedUrl.current) return;
+    try {
+      new URL(url);
+    } catch {
+      return;
+    }
+    lastFetchedUrl.current = url;
+    setFetchingMeta(true);
+    setMetaMessage(null);
+    try {
+      const meta = await fetchMeta({ data: { url } });
+      setForm((f) => ({
+        ...f,
+        title: meta.title ?? f.title,
+        excerpt: meta.excerpt ?? f.excerpt,
+        date: meta.date ?? f.date,
+      }));
+      if (!meta.title && !meta.excerpt && !meta.date) {
+        setMetaMessage("Aucune métadonnée trouvée — saisie manuelle possible.");
+      } else {
+        setMetaMessage("Champs pré-remplis depuis la page.");
+      }
+    } catch (err) {
+      setMetaMessage(
+        "Récupération impossible — saisie manuelle possible." +
+          (err instanceof Error && err.message ? ` (${err.message})` : ""),
+      );
+    } finally {
+      setFetchingMeta(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
@@ -358,26 +402,38 @@ function ArticleForm({
               onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="a-href">Lien</Label>
-              <Input
-                id="a-href"
-                type="url"
-                value={form.href}
-                onChange={(e) => setForm({ ...form, href: e.target.value })}
-              />
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="a-href">Lien externe</Label>
+              {fetchingMeta && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Récupération…
+                </span>
+              )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="a-date">Date</Label>
-              <Input
-                id="a-date"
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
+            <Input
+              id="a-href"
+              type="url"
+              value={form.href}
+              onChange={(e) => setForm({ ...form, href: e.target.value })}
+              onBlur={handleHrefBlur}
+              placeholder="https://…"
+            />
+            {metaMessage && !fetchingMeta && (
+              <p className="text-xs text-muted-foreground">{metaMessage}</p>
+            )}
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="a-date">Date</Label>
+            <Input
+              id="a-date"
+              type="date"
+              value={form.date}
+              onChange={(e) => setForm({ ...form, date: e.target.value })}
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
