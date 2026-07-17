@@ -19,16 +19,6 @@ function decodeEntities(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
-function pickMeta(html: string, patterns: RegExp[]): string | null {
-  for (const re of patterns) {
-    const m = html.match(re);
-    if (m && m[1]) {
-      const val = decodeEntities(m[1]).trim();
-      if (val) return val;
-    }
-  }
-  return null;
-}
 
 function metaContent(property: string, kind: "property" | "name" = "property"): RegExp {
   // <meta property="og:title" content="...">  (in either attribute order)
