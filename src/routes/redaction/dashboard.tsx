@@ -80,9 +80,18 @@ type Article = {
   updated_at: string;
 };
 
+type Chart = {
+  url: string;
+  title: string;
+  ariaLabel?: string;
+  height?: number;
+  caption?: string;
+};
+
 type Dataviz = {
   id: string;
   title: string;
+  publication_type: string | null;
   date_label: string | null;
   description: string | null;
   tools: string[];
@@ -92,6 +101,7 @@ type Dataviz = {
   created_at: string;
   updated_at: string;
 };
+
 
 function Dashboard() {
   const { user } = Route.useRouteContext();
