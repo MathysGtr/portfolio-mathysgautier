@@ -71,6 +71,7 @@ export type Database = {
           display_order: number | null
           id: string
           is_published: boolean
+          publication_type: string | null
           title: string
           tools: string[]
           updated_at: string
@@ -83,6 +84,7 @@ export type Database = {
           display_order?: number | null
           id?: string
           is_published?: boolean
+          publication_type?: string | null
           title: string
           tools?: string[]
           updated_at?: string
@@ -95,6 +97,7 @@ export type Database = {
           display_order?: number | null
           id?: string
           is_published?: boolean
+          publication_type?: string | null
           title?: string
           tools?: string[]
           updated_at?: string
