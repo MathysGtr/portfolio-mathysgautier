@@ -402,26 +402,38 @@ function ArticleForm({
               onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="a-href">Lien</Label>
-              <Input
-                id="a-href"
-                type="url"
-                value={form.href}
-                onChange={(e) => setForm({ ...form, href: e.target.value })}
-              />
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Label htmlFor="a-href">Lien externe</Label>
+              {fetchingMeta && (
+                <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Récupération…
+                </span>
+              )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="a-date">Date</Label>
-              <Input
-                id="a-date"
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
+            <Input
+              id="a-href"
+              type="url"
+              value={form.href}
+              onChange={(e) => setForm({ ...form, href: e.target.value })}
+              onBlur={handleHrefBlur}
+              placeholder="https://…"
+            />
+            {metaMessage && !fetchingMeta && (
+              <p className="text-xs text-muted-foreground">{metaMessage}</p>
+            )}
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="a-date">Date</Label>
+            <Input
+              id="a-date"
+              type="date"
+              value={form.date}
+              onChange={(e) => setForm({ ...form, date: e.target.value })}
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
