@@ -1,0 +1,1 @@
+ALTER TABLE public.dataviz_projects ADD COLUMN IF NOT EXISTS publication_type text;
