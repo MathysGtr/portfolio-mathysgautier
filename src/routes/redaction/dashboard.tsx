@@ -308,9 +308,49 @@ function ArticleForm({
       : { ...emptyArticle },
   );
   const [saving, setSaving] = useState(false);
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const [metaMessage, setMetaMessage] = useState<string | null>(null);
+  const lastFetchedUrl = useRef<string | null>(null);
+  const fetchMeta = useServerFn(fetchArticleMetadata);
+
+  async function handleHrefBlur() {
+    const url = form.href.trim();
+    if (!url) return;
+    if (url === lastFetchedUrl.current) return;
+    try {
+      new URL(url);
+    } catch {
+      return;
+    }
+    lastFetchedUrl.current = url;
+    setFetchingMeta(true);
+    setMetaMessage(null);
+    try {
+      const meta = await fetchMeta({ data: { url } });
+      setForm((f) => ({
+        ...f,
+        title: meta.title ?? f.title,
+        excerpt: meta.excerpt ?? f.excerpt,
+        date: meta.date ?? f.date,
+      }));
+      if (!meta.title && !meta.excerpt && !meta.date) {
+        setMetaMessage("Aucune métadonnée trouvée — saisie manuelle possible.");
+      } else {
+        setMetaMessage("Champs pré-remplis depuis la page.");
+      }
+    } catch (err) {
+      setMetaMessage(
+        "Récupération impossible — saisie manuelle possible." +
+          (err instanceof Error && err.message ? ` (${err.message})` : ""),
+      );
+    } finally {
+      setFetchingMeta(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
