@@ -529,15 +529,31 @@ function ArticleForm({
 
 /* ---------------- Dataviz ---------------- */
 
-const emptyDataviz = {
-  title: "",
-  date_label: "",
-  description: "",
-  tools: "",
-  charts: "[]",
-  display_order: "",
-  is_published: false,
-};
+function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
+  if (!raw || !/<iframe/i.test(raw)) return null;
+  const iframeMatch = raw.match(/<iframe\b[^>]*>/i);
+  if (!iframeMatch) return null;
+  const tag = iframeMatch[0];
+  const attr = (name: string): string | null => {
+    const re = new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i");
+    const m = tag.match(re);
+    return m ? m[1] : null;
+  };
+  const url = attr("src");
+  if (!url) return null;
+  const title = attr("title") ?? "";
+  const ariaLabel = attr("aria-label") ?? undefined;
+  const heightRaw = attr("height");
+  const height = heightRaw ? Number.parseInt(heightRaw, 10) : undefined;
+  return {
+    url,
+    title,
+    ariaLabel,
+    height: Number.isFinite(height) ? height : undefined,
+  };
+}
+
+
 
 function DatavizSection() {
   const [rows, setRows] = useState<Dataviz[] | null>(null);
