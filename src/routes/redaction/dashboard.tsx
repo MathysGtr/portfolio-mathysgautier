@@ -130,12 +130,16 @@ function Dashboard() {
         <TabsList>
           <TabsTrigger value="articles">Articles</TabsTrigger>
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
+          <TabsTrigger value="instagram">Instagram</TabsTrigger>
         </TabsList>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
         </TabsContent>
         <TabsContent value="dataviz" className="mt-6">
           <DatavizSection />
+        </TabsContent>
+        <TabsContent value="instagram" className="mt-6">
+          <InstagramSection />
         </TabsContent>
       </Tabs>
     </section>
