@@ -104,6 +104,39 @@ export type Database = {
         }
         Relationships: []
       }
+      instagram_posts: {
+        Row: {
+          created_at: string
+          display_order: number | null
+          excerpt: string | null
+          id: string
+          is_published: boolean
+          reel_url: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number | null
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean
+          reel_url: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number | null
+          excerpt?: string | null
+          id?: string
+          is_published?: boolean
+          reel_url?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
