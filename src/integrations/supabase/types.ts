@@ -137,6 +137,51 @@ export type Database = {
         }
         Relationships: []
       }
+      podcast_episodes: {
+        Row: {
+          apple_url: string | null
+          created_at: string
+          display_order: number | null
+          duration: string | null
+          episode_label: string
+          excerpt: string | null
+          favorite: boolean
+          id: string
+          is_published: boolean
+          spotify_url: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          apple_url?: string | null
+          created_at?: string
+          display_order?: number | null
+          duration?: string | null
+          episode_label: string
+          excerpt?: string | null
+          favorite?: boolean
+          id?: string
+          is_published?: boolean
+          spotify_url?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          apple_url?: string | null
+          created_at?: string
+          display_order?: number | null
+          duration?: string | null
+          episode_label?: string
+          excerpt?: string | null
+          favorite?: boolean
+          id?: string
+          is_published?: boolean
+          spotify_url?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
