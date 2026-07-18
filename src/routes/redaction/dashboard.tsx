@@ -967,3 +967,248 @@ function DatavizForm({
     </Dialog>
   );
 }
+
+/* ---------------- Instagram ---------------- */
+
+type InstagramPost = {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  reel_url: string;
+  display_order: number | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+const emptyInstagram = {
+  title: "",
+  excerpt: "",
+  reel_url: "",
+  is_published: false,
+};
+
+function InstagramSection() {
+  const [rows, setRows] = useState<InstagramPost[] | null>(null);
+  const [editing, setEditing] = useState<InstagramPost | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("instagram_posts")
+      .select("*")
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Erreur de chargement : " + error.message);
+      return;
+    }
+    setRows(data as InstagramPost[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function handleDelete() {
+    if (!deleteId) return;
+    const { error } = await supabase.from("instagram_posts").delete().eq("id", deleteId);
+    if (error) {
+      toast.error("Suppression échouée : " + error.message);
+    } else {
+      toast.success("Post supprimé");
+      setRows((prev) => prev?.filter((r) => r.id !== deleteId) ?? null);
+    }
+    setDeleteId(null);
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-medium">
+          Instagram {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+        </h2>
+        <Button size="sm" onClick={() => setCreating(true)}>
+          Ajouter un post
+        </Button>
+      </div>
+
+      <div className="mt-4 rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Titre</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Créé le</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows === null ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Chargement…
+                </TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                  Aucun post pour le moment.
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell>
+                    {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {new Date(r.created_at).toLocaleDateString("fr-FR")}
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
+                      Modifier
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => setDeleteId(r.id)}>
+                      Supprimer
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {(creating || editing) && (
+        <InstagramForm
+          initial={editing ?? null}
+          onClose={() => {
+            setCreating(false);
+            setEditing(null);
+          }}
+          onSaved={() => {
+            setCreating(false);
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
+
+      <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer ce post ?</AlertDialogTitle>
+            <AlertDialogDescription>Cette action est définitive.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete}>Supprimer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function InstagramForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: InstagramPost | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [form, setForm] = useState(() =>
+    initial
+      ? {
+          title: initial.title,
+          excerpt: initial.excerpt ?? "",
+          reel_url: initial.reel_url,
+          is_published: initial.is_published,
+        }
+      : { ...emptyInstagram },
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const payload = {
+      title: form.title.trim(),
+      excerpt: form.excerpt.trim() || null,
+      reel_url: form.reel_url.trim(),
+      is_published: form.is_published,
+    };
+    const req = initial
+      ? supabase.from("instagram_posts").update(payload).eq("id", initial.id)
+      : supabase.from("instagram_posts").insert(payload);
+    const { error } = await req;
+    setSaving(false);
+    if (error) {
+      toast.error("Enregistrement échoué : " + error.message);
+      return;
+    }
+    toast.success(initial ? "Post modifié" : "Post créé");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Modifier le post" : "Nouveau post Instagram"}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="i-title">Titre *</Label>
+            <Input
+              id="i-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="i-excerpt">Extrait</Label>
+            <Textarea
+              id="i-excerpt"
+              rows={3}
+              value={form.excerpt}
+              onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="i-url">Lien du post / reel Instagram *</Label>
+            <Input
+              id="i-url"
+              type="url"
+              required
+              value={form.reel_url}
+              onChange={(e) => setForm({ ...form, reel_url: e.target.value })}
+              placeholder="https://www.instagram.com/reel/…"
+            />
+          </div>
+          <label className="flex items-center gap-3">
+            <Switch
+              checked={form.is_published}
+              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+            />
+            <span className="text-sm">Publié</span>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
