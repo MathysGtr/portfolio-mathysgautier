@@ -132,6 +132,7 @@ function Dashboard() {
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="instagram">Instagram</TabsTrigger>
           <TabsTrigger value="podcast">Podcast</TabsTrigger>
+          <TabsTrigger value="projets">Projets</TabsTrigger>
         </TabsList>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
@@ -144,6 +145,9 @@ function Dashboard() {
         </TabsContent>
         <TabsContent value="podcast" className="mt-6">
           <PodcastSection />
+        </TabsContent>
+        <TabsContent value="projets" className="mt-6">
+          <ProjetsSection />
         </TabsContent>
       </Tabs>
     </section>
