@@ -203,9 +203,9 @@ function Portfolio() {
       const mapArticle = (r: typeof rows[number]): Article => ({
         title: r.title,
         excerpt: r.excerpt ?? "",
-        href: r.href,
-        date: r.date,
-        dateLabel: formatDateLabel(r.date),
+        href: r.href ?? "",
+        date: r.date ?? "",
+        dateLabel: formatDateLabel(r.date ?? ""),
         access: ((r.access as Access | null) ?? "Gratuit"),
         favorite: r.favorite ?? undefined,
         coauthor: r.coauthor ?? undefined,
