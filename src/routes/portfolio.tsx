@@ -171,12 +171,78 @@ type Filter = "all" | "fav" | "gratuit" | "abonnes";
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
+  const [parisien, setParisien] = useState<Article[]>([]);
+  const [citoyens, setCitoyens] = useState<Article[]>([]);
+  const [chronique2027, setChronique2027] = useState<ChroniqueItem[]>([]);
+  const [abroad, setAbroad] = useState<Episode[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [articlesRes, igRes, podcastRes] = await Promise.all([
+        supabase
+          .from("articles")
+          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor")
+          .eq("is_published", true),
+        supabase
+          .from("instagram_posts")
+          .select("title,excerpt,reel_url,display_order,created_at")
+          .eq("is_published", true)
+          .order("display_order", { ascending: true, nullsFirst: false })
+          .order("created_at", { ascending: true }),
+        supabase
+          .from("podcast_episodes")
+          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,display_order,created_at")
+          .eq("is_published", true)
+          .order("display_order", { ascending: true, nullsFirst: false })
+          .order("created_at", { ascending: true }),
+      ]);
+      if (cancelled) return;
+
+      const rows = articlesRes.data ?? [];
+      const mapArticle = (r: typeof rows[number]): Article => ({
+        title: r.title,
+        excerpt: r.excerpt ?? "",
+        href: r.href,
+        date: r.date,
+        dateLabel: formatDateLabel(r.date),
+        access: (r.access as Access) ?? "Gratuit",
+        favorite: r.favorite ?? undefined,
+        coauthor: r.coauthor ?? undefined,
+        section: (r.section as "Articles" | "Dossiers" | undefined) ?? undefined,
+      });
+      setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
+      setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
+
+      setChronique2027(
+        (igRes.data ?? []).map((r) => ({
+          title: r.title,
+          excerpt: r.excerpt ?? "",
+          reelUrl: r.reel_url,
+        })),
+      );
+
+      setAbroad(
+        (podcastRes.data ?? []).map((r) => ({
+          n: r.episode_label,
+          title: r.title,
+          excerpt: r.excerpt ?? "",
+          apple: r.apple_url,
+          spotify: r.spotify_url,
+          duration: r.duration,
+        })),
+      );
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const newestHrefs = useMemo(() => {
     const all = [...parisien, ...citoyens];
     const sorted = [...all].sort((a, b) => (a.date < b.date ? 1 : -1));
     return new Set(sorted.slice(0, 3).map((a) => a.href));
-  }, []);
+  }, [parisien, citoyens]);
 
   const applyFilter = (list: Article[]) => {
     if (filter === "fav") return list.filter((a) => a.favorite);
@@ -185,15 +251,16 @@ function Portfolio() {
     return list;
   };
 
-  const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter]);
+  const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter, parisien]);
   const citoyensArticles = useMemo(
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Articles"))),
-    [filter],
+    [filter, citoyens],
   );
   const citoyensDossiers = useMemo(
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Dossiers"))),
-    [filter],
+    [filter, citoyens],
   );
+
 
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
     <button
