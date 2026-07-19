@@ -218,7 +218,7 @@ function Portfolio() {
         (igRes.data ?? []).map((r) => ({
           title: r.title,
           excerpt: r.excerpt ?? "",
-          reelUrl: r.reel_url,
+          reelUrl: r.reel_url ?? "",
         })),
       );
 
