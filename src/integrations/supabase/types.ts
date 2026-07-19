@@ -182,6 +182,48 @@ export type Database = {
         }
         Relationships: []
       }
+      projets: {
+        Row: {
+          chart: Json | null
+          created_at: string
+          description: string | null
+          display_order: number | null
+          id: string
+          instagram_url: string | null
+          is_published: boolean
+          theme: string | null
+          title: string
+          updated_at: string
+          visualization_type: string
+        }
+        Insert: {
+          chart?: Json | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          instagram_url?: string | null
+          is_published?: boolean
+          theme?: string | null
+          title: string
+          updated_at?: string
+          visualization_type: string
+        }
+        Update: {
+          chart?: Json | null
+          created_at?: string
+          description?: string | null
+          display_order?: number | null
+          id?: string
+          instagram_url?: string | null
+          is_published?: boolean
+          theme?: string | null
+          title?: string
+          updated_at?: string
+          visualization_type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
