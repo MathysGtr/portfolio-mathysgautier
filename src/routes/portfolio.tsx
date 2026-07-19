@@ -227,9 +227,9 @@ function Portfolio() {
           n: r.episode_label,
           title: r.title,
           excerpt: r.excerpt ?? "",
-          apple: r.apple_url,
-          spotify: r.spotify_url,
-          duration: r.duration,
+          apple: r.apple_url ?? "",
+          spotify: r.spotify_url ?? "",
+          duration: r.duration ?? "",
         })),
       );
     })();
