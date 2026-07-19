@@ -206,10 +206,10 @@ function Portfolio() {
         href: r.href,
         date: r.date,
         dateLabel: formatDateLabel(r.date),
-        access: (r.access as Access) ?? "Gratuit",
+        access: ((r.access as Access | null) ?? "Gratuit"),
         favorite: r.favorite ?? undefined,
         coauthor: r.coauthor ?? undefined,
-        section: (r.section as "Articles" | "Dossiers" | undefined) ?? undefined,
+        section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
       });
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
       setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
