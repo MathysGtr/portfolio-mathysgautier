@@ -544,7 +544,7 @@ function Portfolio() {
         </div>
       )}
 
-      {/* ------- CITOYENS.COM ------- */}
+      {/* ------- ANCIEN BLOC CITOYENS.COM (conservé en commentaire — filet de sécurité) -------
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader eyebrow="03 — Stage PQR" title="Citoyens.com" period="JUIN 2025 — JUILLET 2025" />
 
@@ -592,6 +592,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      ------- FIN ANCIEN BLOC CITOYENS.COM ------- */}
 
       {/* ------- ABROAD ------- */}
       {filter !== "fav" && filter !== "abonnes" && (
