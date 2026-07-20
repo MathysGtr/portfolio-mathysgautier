@@ -231,6 +231,10 @@ function Portfolio() {
       });
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
       setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
+      setAllArticles(
+        rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })),
+      );
+      setOutlets((outletsRes.data ?? []) as MediaOutlet[]);
 
       setChronique2027(
         (igRes.data ?? []).map((r) => ({
