@@ -62,6 +62,19 @@ interface MediaOutlet {
 
 type OutletArticle = Article & { outlet: string };
 
+const OUTLET_FOOTER: Record<string, { prefix: string; href: string; label: string }> = {
+  parisien: {
+    prefix: "Retrouver toutes les publications sur",
+    href: "https://www.leparisien.fr/auteur/mathys-gautier/",
+    label: "leparisien.fr/auteur/mathys-gautier",
+  },
+  citoyens: {
+    prefix: "Retrouver l’ensemble des publications sur",
+    href: "https://citoyens.com/",
+    label: "citoyens.com",
+  },
+};
+
 interface ChroniqueItem {
   title: string;
   excerpt: string;
