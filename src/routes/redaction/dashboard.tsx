@@ -250,6 +250,7 @@ function ArticlesSection() {
           <TableHeader>
             <TableRow>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -258,7 +259,7 @@ function ArticlesSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
