@@ -343,10 +343,12 @@ function ArticlesSection() {
 
 function ArticleForm({
   initial,
+  outlets,
   onClose,
   onSaved,
 }: {
   initial: Article | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
