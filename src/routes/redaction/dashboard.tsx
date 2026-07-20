@@ -502,10 +502,11 @@ function ArticleForm({
                 value={form.outlet}
                 onValueChange={(v) => setForm({ ...form, outlet: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="parisien">Le Parisien</SelectItem>
-                  <SelectItem value="citoyens">Citoyens</SelectItem>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
