@@ -51,6 +51,30 @@ interface Article {
   section?: "Articles" | "Dossiers";
 }
 
+interface MediaOutlet {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  place: string | null;
+  period: string;
+  display_order: number;
+}
+
+type OutletArticle = Article & { outlet: string };
+
+const OUTLET_FOOTER: Record<string, { prefix: string; href: string; label: string }> = {
+  parisien: {
+    prefix: "Retrouver toutes les publications sur",
+    href: "https://www.leparisien.fr/auteur/mathys-gautier/",
+    label: "leparisien.fr/auteur/mathys-gautier",
+  },
+  citoyens: {
+    prefix: "Retrouver l’ensemble des publications sur",
+    href: "https://citoyens.com/",
+    label: "citoyens.com",
+  },
+};
+
 interface ChroniqueItem {
   title: string;
   excerpt: string;
@@ -171,6 +195,8 @@ type Filter = "all" | "fav" | "gratuit" | "abonnes";
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
+  const [allArticles, setAllArticles] = useState<OutletArticle[]>([]);
   const [parisien, setParisien] = useState<Article[]>([]);
   const [citoyens, setCitoyens] = useState<Article[]>([]);
   const [chronique2027, setChronique2027] = useState<ChroniqueItem[]>([]);
@@ -179,7 +205,7 @@ function Portfolio() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [articlesRes, igRes, podcastRes] = await Promise.all([
+      const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
         supabase
           .from("articles")
           .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor")
@@ -196,6 +222,11 @@ function Portfolio() {
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
+        supabase
+          .from("media_outlets")
+          .select("slug,eyebrow,title,place,period,display_order")
+          .eq("is_published", true)
+          .order("display_order", { ascending: true, nullsFirst: false }),
       ]);
       if (cancelled) return;
 
@@ -213,6 +244,10 @@ function Portfolio() {
       });
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
       setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
+      setAllArticles(
+        rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })),
+      );
+      setOutlets((outletsRes.data ?? []) as MediaOutlet[]);
 
       setChronique2027(
         (igRes.data ?? []).map((r) => ({
@@ -341,7 +376,105 @@ function Portfolio() {
         {filterBtn("abonnes", "Abonnés", "border-foreground bg-foreground text-background")}
       </div>
 
-      {/* ------- LE PARISIEN ------- */}
+      {/* ------- MÉDIAS (boucle générique depuis media_outlets) ------- */}
+      {outlets.map((o, idx) => {
+        const list = allArticles.filter((a) => a.outlet === o.slug);
+        const listSorted = applyFilter(sortDesc(list));
+        const hasSections = list.some((a) => a.section);
+        const inSection = (name: "Articles" | "Dossiers") =>
+          applyFilter(sortDesc(list.filter((a) => a.section === name)));
+        const footer = OUTLET_FOOTER[o.slug];
+        return (
+          <div
+            key={o.slug}
+            id={`section-${o.slug}`}
+            className={`${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`}
+          >
+            <SectionHeader
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            />
+
+            {hasSections ? (
+              <>
+                <div className="mt-10">
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                    Articles
+                  </p>
+                  {inSection("Articles").length === 0 ? (
+                    <p className="mt-4 text-sm italic text-muted-foreground">
+                      Aucun article ne correspond à ce filtre.
+                    </p>
+                  ) : (
+                    <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+                      {inSection("Articles").map((a) => (
+                        <li key={a.href}>
+                          <ArticleCard a={a} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="mt-12">
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                    Dossiers co-écrits
+                  </p>
+                  {inSection("Dossiers").length === 0 ? (
+                    <p className="mt-4 text-sm italic text-muted-foreground">
+                      Aucun dossier ne correspond à ce filtre.
+                    </p>
+                  ) : (
+                    <ul className="mt-4 grid gap-px sm:grid-cols-2">
+                      {inSection("Dossiers").map((a) => (
+                        <li key={a.href}>
+                          <ArticleCard a={a} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="mt-10">
+                <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                  Articles
+                </p>
+                {listSorted.length === 0 ? (
+                  <p className="mt-4 text-sm italic text-muted-foreground">
+                    Aucun article ne correspond à ce filtre.
+                  </p>
+                ) : (
+                  <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+                    {listSorted.map((a) => (
+                      <li key={a.href}>
+                        <ArticleCard a={a} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {footer && (
+              <p className="mt-6 text-xs text-muted-foreground">
+                {footer.prefix}{" "}
+                <a
+                  href={footer.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-foreground hover:opacity-70"
+                >
+                  {footer.label}
+                </a>
+              </p>
+            )}
+          </div>
+        );
+      })}
+
+      {/* ------- ANCIEN BLOC LE PARISIEN (conservé en commentaire — filet de sécurité) -------
       <div id="section-parisien" className="mt-20 scroll-mt-24">
         <SectionHeader
           eyebrow="01 — Stage datajournalisme"
@@ -376,6 +509,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      ------- FIN ANCIEN BLOC LE PARISIEN ------- */}
 
       {/* ------- CHRONIQUE 2027 ------- */}
       {filter !== "fav" && filter !== "abonnes" && (
@@ -410,7 +544,7 @@ function Portfolio() {
         </div>
       )}
 
-      {/* ------- CITOYENS.COM ------- */}
+      {/* ------- ANCIEN BLOC CITOYENS.COM (conservé en commentaire — filet de sécurité) -------
       <div id="section-citoyens" className="mt-24 scroll-mt-24">
         <SectionHeader eyebrow="03 — Stage PQR" title="Citoyens.com" period="JUIN 2025 — JUILLET 2025" />
 
@@ -458,6 +592,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      ------- FIN ANCIEN BLOC CITOYENS.COM ------- */}
 
       {/* ------- ABROAD ------- */}
       {filter !== "fav" && filter !== "abonnes" && (
