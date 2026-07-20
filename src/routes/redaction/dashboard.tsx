@@ -80,6 +80,19 @@ type Article = {
   updated_at: string;
 };
 
+type MediaOutlet = {
+  id: string;
+  slug: string;
+  eyebrow: string;
+  title: string;
+  place: string | null;
+  period: string;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 type Chart = {
   url: string;
   title: string;
@@ -171,9 +184,22 @@ const emptyArticle = {
 
 function ArticlesSection() {
   const [rows, setRows] = useState<Article[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<Article | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
@@ -190,7 +216,11 @@ function ArticlesSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string) =>
+    outlets.find((o) => o.slug === slug)?.title ?? slug;
 
   async function handleDelete() {
     if (!deleteId) return;
@@ -220,6 +250,7 @@ function ArticlesSection() {
           <TableHeader>
             <TableRow>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -228,13 +259,13 @@ function ArticlesSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Aucun article pour le moment.
                 </TableCell>
               </TableRow>
@@ -242,6 +273,9 @@ function ArticlesSection() {
               rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {outletTitle(r.outlet)}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? (
                       <Badge>Publié</Badge>
@@ -271,9 +305,12 @@ function ArticlesSection() {
         </Table>
       </div>
 
+      <MediaOutletsManager outlets={outlets} onChanged={loadOutlets} />
+
       {(creating || editing) && (
         <ArticleForm
           initial={editing ?? null}
+          outlets={outlets}
           onClose={() => {
             setCreating(false);
             setEditing(null);
@@ -304,12 +341,232 @@ function ArticlesSection() {
   );
 }
 
-function ArticleForm({
+const emptyOutlet = {
+  slug: "",
+  eyebrow: "",
+  title: "",
+  place: "",
+  period: "",
+  display_order: 0,
+  is_published: true,
+};
+
+function MediaOutletsManager({
+  outlets,
+  onChanged,
+}: {
+  outlets: MediaOutlet[];
+  onChanged: () => void;
+}) {
+  const [editing, setEditing] = useState<MediaOutlet | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  return (
+    <div className="mt-10">
+      <div className="flex items-center justify-between">
+        <h3 className="text-base font-medium">
+          Médias <span className="text-muted-foreground text-sm">({outlets.length})</span>
+        </h3>
+        <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
+          Ajouter un média
+        </Button>
+      </div>
+      <div className="mt-3 rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Titre</TableHead>
+              <TableHead>Slug</TableHead>
+              <TableHead>Eyebrow</TableHead>
+              <TableHead>Période</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {outlets.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-6">
+                  Aucun média.
+                </TableCell>
+              </TableRow>
+            ) : (
+              outlets.map((o) => (
+                <TableRow key={o.id}>
+                  <TableCell className="font-medium">{o.title}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{o.slug}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{o.eyebrow}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{o.period}</TableCell>
+                  <TableCell className="text-right">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(o)}>
+                      Modifier
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {(creating || editing) && (
+        <MediaOutletForm
+          initial={editing}
+          onClose={() => {
+            setCreating(false);
+            setEditing(null);
+          }}
+          onSaved={() => {
+            setCreating(false);
+            setEditing(null);
+            onChanged();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function MediaOutletForm({
   initial,
   onClose,
   onSaved,
 }: {
+  initial: MediaOutlet | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [form, setForm] = useState(() =>
+    initial
+      ? {
+          slug: initial.slug,
+          eyebrow: initial.eyebrow,
+          title: initial.title,
+          place: initial.place ?? "",
+          period: initial.period,
+          display_order: initial.display_order,
+          is_published: initial.is_published,
+        }
+      : emptyOutlet,
+  );
+  const [saving, setSaving] = useState(false);
+
+  async function handleSave() {
+    if (!form.slug.trim() || !form.title.trim()) {
+      toast.error("Slug et titre sont requis");
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      slug: form.slug.trim(),
+      eyebrow: form.eyebrow,
+      title: form.title,
+      place: form.place.trim() || null,
+      period: form.period,
+      display_order: Number(form.display_order) || 0,
+      is_published: form.is_published,
+    };
+    const { error } = initial
+      ? await supabase.from("media_outlets").update(payload).eq("id", initial.id)
+      : await supabase.from("media_outlets").insert(payload);
+    setSaving(false);
+    if (error) {
+      toast.error("Enregistrement échoué : " + error.message);
+      return;
+    }
+    toast.success(initial ? "Média mis à jour" : "Média créé");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{initial ? "Modifier le média" : "Nouveau média"}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="m-slug">Slug</Label>
+              <Input
+                id="m-slug"
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                placeholder="parisien"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="m-order">Ordre</Label>
+              <Input
+                id="m-order"
+                type="number"
+                value={form.display_order}
+                onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="m-title">Titre</Label>
+            <Input
+              id="m-title"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="m-eyebrow">Eyebrow</Label>
+            <Input
+              id="m-eyebrow"
+              value={form.eyebrow}
+              onChange={(e) => setForm({ ...form, eyebrow: e.target.value })}
+              placeholder="01 — Stage datajournalisme"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="m-place">Lieu (optionnel)</Label>
+            <Input
+              id="m-place"
+              value={form.place}
+              onChange={(e) => setForm({ ...form, place: e.target.value })}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="m-period">Période</Label>
+            <Input
+              id="m-period"
+              value={form.period}
+              onChange={(e) => setForm({ ...form, period: e.target.value })}
+              placeholder="MAI 2026 — JUILLET 2026"
+            />
+          </div>
+          <label className="flex items-center gap-2">
+            <Switch
+              checked={form.is_published}
+              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+            />
+            <span className="text-sm">Publié</span>
+          </label>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>
+            Annuler
+          </Button>
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enregistrer"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ArticleForm({
+  initial,
+  outlets,
+  onClose,
+  onSaved,
+}: {
   initial: Article | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -463,10 +720,11 @@ function ArticleForm({
                 value={form.outlet}
                 onValueChange={(v) => setForm({ ...form, outlet: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="parisien">Le Parisien</SelectItem>
-                  <SelectItem value="citoyens">Citoyens</SelectItem>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
