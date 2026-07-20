@@ -192,7 +192,7 @@ function Portfolio() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [articlesRes, igRes, podcastRes] = await Promise.all([
+      const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
         supabase
           .from("articles")
           .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor")
@@ -209,6 +209,11 @@ function Portfolio() {
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
+        supabase
+          .from("media_outlets")
+          .select("slug,eyebrow,title,place,period,display_order")
+          .eq("is_published", true)
+          .order("display_order", { ascending: true, nullsFirst: false }),
       ]);
       if (cancelled) return;
 
