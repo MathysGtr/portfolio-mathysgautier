@@ -80,6 +80,19 @@ type Article = {
   updated_at: string;
 };
 
+type MediaOutlet = {
+  id: string;
+  slug: string;
+  eyebrow: string;
+  title: string;
+  place: string | null;
+  period: string;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 type Chart = {
   url: string;
   title: string;
