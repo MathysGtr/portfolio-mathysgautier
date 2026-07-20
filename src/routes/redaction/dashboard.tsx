@@ -265,7 +265,7 @@ function ArticlesSection() {
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Aucun article pour le moment.
                 </TableCell>
               </TableRow>
@@ -273,6 +273,9 @@ function ArticlesSection() {
               rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {outletTitle(r.outlet)}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? (
                       <Badge>Publié</Badge>
