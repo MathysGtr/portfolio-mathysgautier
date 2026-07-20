@@ -216,7 +216,11 @@ function ArticlesSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string) =>
+    outlets.find((o) => o.slug === slug)?.title ?? slug;
 
   async function handleDelete() {
     if (!deleteId) return;
