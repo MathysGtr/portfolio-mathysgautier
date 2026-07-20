@@ -137,6 +137,45 @@ export type Database = {
         }
         Relationships: []
       }
+      media_outlets: {
+        Row: {
+          created_at: string
+          display_order: number | null
+          eyebrow: string
+          id: string
+          is_published: boolean
+          period: string
+          place: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number | null
+          eyebrow: string
+          id?: string
+          is_published?: boolean
+          period: string
+          place?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number | null
+          eyebrow?: string
+          id?: string
+          is_published?: boolean
+          period?: string
+          place?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       podcast_episodes: {
         Row: {
           apple_url: string | null
