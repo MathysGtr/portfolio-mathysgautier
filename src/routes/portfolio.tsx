@@ -51,6 +51,17 @@ interface Article {
   section?: "Articles" | "Dossiers";
 }
 
+interface MediaOutlet {
+  slug: string;
+  eyebrow: string;
+  title: string;
+  place: string | null;
+  period: string;
+  display_order: number;
+}
+
+type OutletArticle = Article & { outlet: string };
+
 interface ChroniqueItem {
   title: string;
   excerpt: string;
