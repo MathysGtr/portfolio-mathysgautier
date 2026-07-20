@@ -182,6 +182,8 @@ type Filter = "all" | "fav" | "gratuit" | "abonnes";
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
+  const [allArticles, setAllArticles] = useState<OutletArticle[]>([]);
   const [parisien, setParisien] = useState<Article[]>([]);
   const [citoyens, setCitoyens] = useState<Article[]>([]);
   const [chronique2027, setChronique2027] = useState<ChroniqueItem[]>([]);
