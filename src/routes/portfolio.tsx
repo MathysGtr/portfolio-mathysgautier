@@ -376,7 +376,105 @@ function Portfolio() {
         {filterBtn("abonnes", "Abonnés", "border-foreground bg-foreground text-background")}
       </div>
 
-      {/* ------- LE PARISIEN ------- */}
+      {/* ------- MÉDIAS (boucle générique depuis media_outlets) ------- */}
+      {outlets.map((o, idx) => {
+        const list = allArticles.filter((a) => a.outlet === o.slug);
+        const listSorted = applyFilter(sortDesc(list));
+        const hasSections = list.some((a) => a.section);
+        const inSection = (name: "Articles" | "Dossiers") =>
+          applyFilter(sortDesc(list.filter((a) => a.section === name)));
+        const footer = OUTLET_FOOTER[o.slug];
+        return (
+          <div
+            key={o.slug}
+            id={`section-${o.slug}`}
+            className={`${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`}
+          >
+            <SectionHeader
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            />
+
+            {hasSections ? (
+              <>
+                <div className="mt-10">
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                    Articles
+                  </p>
+                  {inSection("Articles").length === 0 ? (
+                    <p className="mt-4 text-sm italic text-muted-foreground">
+                      Aucun article ne correspond à ce filtre.
+                    </p>
+                  ) : (
+                    <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+                      {inSection("Articles").map((a) => (
+                        <li key={a.href}>
+                          <ArticleCard a={a} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="mt-12">
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                    Dossiers co-écrits
+                  </p>
+                  {inSection("Dossiers").length === 0 ? (
+                    <p className="mt-4 text-sm italic text-muted-foreground">
+                      Aucun dossier ne correspond à ce filtre.
+                    </p>
+                  ) : (
+                    <ul className="mt-4 grid gap-px sm:grid-cols-2">
+                      {inSection("Dossiers").map((a) => (
+                        <li key={a.href}>
+                          <ArticleCard a={a} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="mt-10">
+                <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                  Articles
+                </p>
+                {listSorted.length === 0 ? (
+                  <p className="mt-4 text-sm italic text-muted-foreground">
+                    Aucun article ne correspond à ce filtre.
+                  </p>
+                ) : (
+                  <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+                    {listSorted.map((a) => (
+                      <li key={a.href}>
+                        <ArticleCard a={a} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {footer && (
+              <p className="mt-6 text-xs text-muted-foreground">
+                {footer.prefix}{" "}
+                <a
+                  href={footer.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-foreground hover:opacity-70"
+                >
+                  {footer.label}
+                </a>
+              </p>
+            )}
+          </div>
+        );
+      })}
+
+      {/* ------- ANCIEN BLOC LE PARISIEN (conservé en commentaire — filet de sécurité) -------
       <div id="section-parisien" className="mt-20 scroll-mt-24">
         <SectionHeader
           eyebrow="01 — Stage datajournalisme"
@@ -411,6 +509,7 @@ function Portfolio() {
           </a>
         </p>
       </div>
+      ------- FIN ANCIEN BLOC LE PARISIEN ------- */}
 
       {/* ------- CHRONIQUE 2027 ------- */}
       {filter !== "fav" && filter !== "abonnes" && (
