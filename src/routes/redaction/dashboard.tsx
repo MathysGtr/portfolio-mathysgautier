@@ -184,9 +184,22 @@ const emptyArticle = {
 
 function ArticlesSection() {
   const [rows, setRows] = useState<Article[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<Article | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
