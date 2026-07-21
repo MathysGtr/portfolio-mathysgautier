@@ -88,6 +88,7 @@ interface Episode {
   apple: string;
   spotify: string;
   duration: string;
+  favorite?: boolean;
 }
 
 const MONTHS_FR = [
