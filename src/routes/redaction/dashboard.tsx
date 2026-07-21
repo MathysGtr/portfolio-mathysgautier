@@ -142,22 +142,22 @@ function Dashboard() {
       <Tabs defaultValue="articles" className="mt-8">
         <TabsList>
           <TabsTrigger value="articles">Articles</TabsTrigger>
-          <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="instagram">Instagram</TabsTrigger>
           <TabsTrigger value="podcast">Podcast</TabsTrigger>
+          <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="projets">Projets</TabsTrigger>
         </TabsList>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
-        </TabsContent>
-        <TabsContent value="dataviz" className="mt-6">
-          <DatavizSection />
         </TabsContent>
         <TabsContent value="instagram" className="mt-6">
           <InstagramSection />
         </TabsContent>
         <TabsContent value="podcast" className="mt-6">
           <PodcastSection />
+        </TabsContent>
+        <TabsContent value="dataviz" className="mt-6">
+          <DatavizSection />
         </TabsContent>
         <TabsContent value="projets" className="mt-6">
           <ProjetsSection />
