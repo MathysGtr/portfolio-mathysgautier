@@ -634,26 +634,31 @@ function Portfolio() {
                   </a>
                   <div className="min-w-0">
                     <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">{ep.n}</p>
-                    <a
-                      href={ep.apple}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 block font-serif text-lg leading-snug hover:underline"
-                    >
+                    <h3 className="mt-1 font-serif text-lg leading-snug">
                       {ep.title}
-                    </a>
+                    </h3>
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
                   </div>
                   <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                     <span>{ep.duration}</span>
-                    <a
-                      href={ep.spotify}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
-                    >
-                      Spotify
-                    </a>
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={ep.spotify}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
+                      >
+                        Spotify
+                      </a>
+                      <a
+                        href={ep.apple}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
+                      >
+                        Apple Podcasts
+                      </a>
+                    </div>
                   </div>
                 </li>
               ))}
