@@ -219,7 +219,7 @@ function Portfolio() {
           .order("created_at", { ascending: true }),
         supabase
           .from("podcast_episodes")
-          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,display_order,created_at")
+          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,display_order,created_at")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
