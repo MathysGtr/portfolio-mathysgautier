@@ -303,6 +303,7 @@ function Portfolio() {
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Dossiers"))),
     [filter, citoyens],
   );
+  const filteredAbroad = useMemo(() => applyEpisodeFilter(abroad), [filter, abroad]);
 
 
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
