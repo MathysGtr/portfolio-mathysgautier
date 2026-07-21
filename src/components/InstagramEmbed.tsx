@@ -1,17 +1,65 @@
 import { useEffect } from "react";
 
+const EMBED_SRC = "https://www.instagram.com/embed.js";
+
+declare global {
+  interface Window {
+    instgrm?: { Embeds?: { process?: () => void } };
+  }
+}
+
+let embedScriptPromise: Promise<void> | null = null;
+
+function loadInstagramEmbedScript(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  if (window.instgrm?.Embeds?.process) return Promise.resolve();
+  if (embedScriptPromise) return embedScriptPromise;
+
+  embedScriptPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${EMBED_SRC}"]`,
+    );
+    if (existing) {
+      if (window.instgrm?.Embeds?.process) {
+        resolve();
+      } else {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener(
+          "error",
+          () => reject(new Error("Failed to load Instagram embed script")),
+          { once: true },
+        );
+      }
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = EMBED_SRC;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      embedScriptPromise = null;
+      reject(new Error("Failed to load Instagram embed script"));
+    };
+    document.body.appendChild(s);
+  });
+
+  return embedScriptPromise;
+}
+
 export function InstagramEmbed({ url, title }: { url: string; title: string }) {
   useEffect(() => {
-    const existing = document.querySelector<HTMLScriptElement>('script[src="https://www.instagram.com/embed.js"]');
-    if (!existing) {
-      const s = document.createElement("script");
-      s.src = "https://www.instagram.com/embed.js";
-      s.async = true;
-      document.body.appendChild(s);
-    } else {
-      // @ts-expect-error – Instagram provides this global once embed.js is loaded
-      window.instgrm?.Embeds?.process?.();
-    }
+    let cancelled = false;
+    loadInstagramEmbedScript()
+      .then(() => {
+        if (cancelled) return;
+        window.instgrm?.Embeds?.process?.();
+      })
+      .catch(() => {
+        /* fallback blockquote stays visible */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [url]);
 
   const permalink = `${url}?utm_source=ig_embed&utm_campaign=loading`;
