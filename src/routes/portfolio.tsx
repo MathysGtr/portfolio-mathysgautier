@@ -617,7 +617,7 @@ function Portfolio() {
               <div>
                 <p className="font-serif text-xl">Playlist</p>
                 <p className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-                  {abroad.length} épisodes · Saison 3
+                  {filteredAbroad.length} épisodes · Saison 3
                 </p>
               </div>
               <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Saison complète</span>
