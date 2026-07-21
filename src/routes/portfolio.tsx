@@ -288,6 +288,12 @@ function Portfolio() {
     return list;
   };
 
+  const applyEpisodeFilter = (list: Episode[]) => {
+    if (filter === "fav") return list.filter((ep) => ep.favorite);
+    if (filter === "abonnes") return [];
+    return list;
+  };
+
   const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter, parisien]);
   const citoyensArticles = useMemo(
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Articles"))),
