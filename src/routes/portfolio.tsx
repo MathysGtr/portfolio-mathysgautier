@@ -266,6 +266,7 @@ function Portfolio() {
           apple: r.apple_url ?? "",
           spotify: r.spotify_url ?? "",
           duration: r.duration ?? "",
+          favorite: r.favorite ?? undefined,
         })),
       );
     })();
