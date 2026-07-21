@@ -88,6 +88,7 @@ interface Episode {
   apple: string;
   spotify: string;
   duration: string;
+  favorite?: boolean;
 }
 
 const MONTHS_FR = [
@@ -218,7 +219,7 @@ function Portfolio() {
           .order("created_at", { ascending: true }),
         supabase
           .from("podcast_episodes")
-          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,display_order,created_at")
+          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,display_order,created_at")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
@@ -265,6 +266,7 @@ function Portfolio() {
           apple: r.apple_url ?? "",
           spotify: r.spotify_url ?? "",
           duration: r.duration ?? "",
+          favorite: r.favorite ?? undefined,
         })),
       );
     })();
@@ -286,6 +288,12 @@ function Portfolio() {
     return list;
   };
 
+  const applyEpisodeFilter = (list: Episode[]) => {
+    if (filter === "fav") return list.filter((ep) => ep.favorite);
+    if (filter === "abonnes") return [];
+    return list;
+  };
+
   const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter, parisien]);
   const citoyensArticles = useMemo(
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Articles"))),
@@ -295,6 +303,7 @@ function Portfolio() {
     () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Dossiers"))),
     [filter, citoyens],
   );
+  const filteredAbroad = useMemo(() => applyEpisodeFilter(abroad), [filter, abroad]);
 
 
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
@@ -595,7 +604,7 @@ function Portfolio() {
       ------- FIN ANCIEN BLOC CITOYENS.COM ------- */}
 
       {/* ------- ABROAD ------- */}
-      {filter !== "fav" && filter !== "abonnes" && (
+      {filter !== "abonnes" && filteredAbroad.length > 0 && (
         <div id="section-abroad" className="mt-24 scroll-mt-24">
           <SectionHeader
             eyebrow="04 — Producteur podcast"
@@ -608,17 +617,17 @@ function Portfolio() {
               <div>
                 <p className="font-serif text-xl">Playlist</p>
                 <p className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-                  {abroad.length} épisodes · Saison 3
+                  {filteredAbroad.length} épisodes · Saison 3
                 </p>
               </div>
               <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Saison complète</span>
             </div>
             <ol>
-              {abroad.map((ep, i) => (
+              {filteredAbroad.map((ep, i) => (
                 <li
                   key={ep.n}
                   className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-secondary/50 sm:gap-6 ${
-                    i !== abroad.length - 1 ? "border-b border-border" : ""
+                    i !== filteredAbroad.length - 1 ? "border-b border-border" : ""
                   }`}
                 >
                   <a
