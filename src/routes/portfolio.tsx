@@ -604,7 +604,7 @@ function Portfolio() {
       ------- FIN ANCIEN BLOC CITOYENS.COM ------- */}
 
       {/* ------- ABROAD ------- */}
-      {filter !== "fav" && filter !== "abonnes" && (
+      {filter !== "abonnes" && filteredAbroad.length > 0 && (
         <div id="section-abroad" className="mt-24 scroll-mt-24">
           <SectionHeader
             eyebrow="04 — Producteur podcast"
