@@ -1261,9 +1261,23 @@ const emptyInstagram = {
 
 function InstagramSection() {
   const [rows, setRows] = useState<InstagramPost[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<InstagramPost | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .eq("content_type", "instagram")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
@@ -1280,7 +1294,12 @@ function InstagramSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string | null) =>
+    (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
+
 
   async function handleDelete() {
     if (!deleteId) return;
