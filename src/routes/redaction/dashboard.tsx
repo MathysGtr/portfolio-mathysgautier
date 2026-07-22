@@ -1643,6 +1643,8 @@ function PodcastSection() {
             <TableRow>
               <TableHead>Épisode</TableHead>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -1650,13 +1652,13 @@ function PodcastSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Aucun épisode pour le moment.
                 </TableCell>
               </TableRow>
@@ -1665,6 +1667,10 @@ function PodcastSection() {
                 <TableRow key={r.id}>
                   <TableCell className="text-sm text-muted-foreground">{r.episode_label}</TableCell>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm">{outletTitle(r.outlet)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
                   </TableCell>
@@ -1686,6 +1692,7 @@ function PodcastSection() {
       {(creating || editing) && (
         <PodcastForm
           initial={editing ?? null}
+          outlets={outlets}
           onClose={() => {
             setCreating(false);
             setEditing(null);
@@ -1697,6 +1704,7 @@ function PodcastSection() {
           }}
         />
       )}
+
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
