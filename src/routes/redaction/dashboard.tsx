@@ -1846,6 +1846,32 @@ function PodcastForm({
               placeholder="https://open.spotify.com/…"
             />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select
+                value={form.outlet}
+                onValueChange={(v) => setForm({ ...form, outlet: v })}
+              >
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+                <SelectContent>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="p-date">Date de publication</Label>
+              <Input
+                id="p-date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
+
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-3">
               <Switch
