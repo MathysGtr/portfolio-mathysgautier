@@ -1724,10 +1724,12 @@ function PodcastSection() {
 
 function PodcastForm({
   initial,
+  outlets,
   onClose,
   onSaved,
 }: {
   initial: PodcastEpisode | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -1740,6 +1742,8 @@ function PodcastForm({
           apple_url: initial.apple_url ?? "",
           spotify_url: initial.spotify_url ?? "",
           duration: initial.duration ?? "",
+          outlet: initial.outlet ?? "",
+          date: initial.date ?? "",
           favorite: initial.favorite,
           is_published: initial.is_published,
         }
@@ -1757,6 +1761,8 @@ function PodcastForm({
       apple_url: form.apple_url.trim() || null,
       spotify_url: form.spotify_url.trim() || null,
       duration: form.duration.trim() || null,
+      outlet: form.outlet.trim() || null,
+      date: form.date || null,
       favorite: form.favorite,
       is_published: form.is_published,
     };
@@ -1772,6 +1778,7 @@ function PodcastForm({
     toast.success(initial ? "Épisode modifié" : "Épisode créé");
     onSaved();
   }
+
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
