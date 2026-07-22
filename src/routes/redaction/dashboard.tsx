@@ -1378,6 +1378,7 @@ function InstagramSection() {
       {(creating || editing) && (
         <InstagramForm
           initial={editing ?? null}
+          outlets={outlets}
           onClose={() => {
             setCreating(false);
             setEditing(null);
@@ -1389,6 +1390,7 @@ function InstagramSection() {
           }}
         />
       )}
+
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
