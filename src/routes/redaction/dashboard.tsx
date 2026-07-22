@@ -1329,21 +1329,22 @@ function InstagramSection() {
           <TableHeader>
             <TableRow>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
-              <TableHead>Créé le</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Aucun post pour le moment.
                 </TableCell>
               </TableRow>
@@ -1351,11 +1352,12 @@ function InstagramSection() {
               rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm">{outletTitle(r.outlet)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {new Date(r.created_at).toLocaleDateString("fr-FR")}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -1368,6 +1370,7 @@ function InstagramSection() {
                 </TableRow>
               ))
             )}
+
           </TableBody>
         </Table>
       </div>
