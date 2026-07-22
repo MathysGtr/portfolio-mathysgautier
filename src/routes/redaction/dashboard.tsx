@@ -1410,10 +1410,12 @@ function InstagramSection() {
 
 function InstagramForm({
   initial,
+  outlets,
   onClose,
   onSaved,
 }: {
   initial: InstagramPost | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -1423,6 +1425,8 @@ function InstagramForm({
           title: initial.title,
           excerpt: initial.excerpt ?? "",
           reel_url: initial.reel_url,
+          outlet: initial.outlet ?? "",
+          date: initial.date ?? "",
           is_published: initial.is_published,
         }
       : { ...emptyInstagram },
@@ -1436,6 +1440,8 @@ function InstagramForm({
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       reel_url: form.reel_url.trim(),
+      outlet: form.outlet.trim() || null,
+      date: form.date || null,
       is_published: form.is_published,
     };
     const req = initial
@@ -1487,6 +1493,31 @@ function InstagramForm({
               placeholder="https://www.instagram.com/reel/…"
             />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select
+                value={form.outlet}
+                onValueChange={(v) => setForm({ ...form, outlet: v })}
+              >
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+                <SelectContent>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="i-date">Date de publication</Label>
+              <Input
+                id="i-date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
           <label className="flex items-center gap-3">
             <Switch
               checked={form.is_published}
@@ -1507,6 +1538,7 @@ function InstagramForm({
     </Dialog>
   );
 }
+
 
 /* ---------------- Podcast ---------------- */
 
