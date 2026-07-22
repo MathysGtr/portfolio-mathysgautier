@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/dataviz")({
   head: () => ({
@@ -40,7 +41,28 @@ function ToolsRow({ tools }: { tools: string[] }) {
   );
 }
 
+interface Chart {
+  url: string;
+  title?: string;
+  aria_label?: string;
+  ariaLabel?: string;
+  height?: number;
+  caption?: string;
+}
+
+interface DatavizProject {
+  id: string;
+  title: string;
+  publication_type: string | null;
+  date_label: string | null;
+  description: string | null;
+  tools: string[];
+  charts: Chart[];
+}
+
 function Dataviz() {
+  const [projects, setProjects] = useState<DatavizProject[]>([]);
+
   useEffect(() => {
     const handler = (e: MessageEvent) => {
       const data = e.data as { [key: string]: unknown };
@@ -60,6 +82,29 @@ function Dataviz() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
+  useEffect(() => {
+    supabase
+      .from("dataviz_projects")
+      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true })
+      .then(({ data }) => {
+        if (!data) return;
+        setProjects(
+          data.map((r) => ({
+            id: r.id,
+            title: r.title,
+            publication_type: r.publication_type,
+            date_label: r.date_label,
+            description: r.description,
+            tools: (r.tools ?? []) as string[],
+            charts: (Array.isArray(r.charts) ? r.charts : []) as unknown as Chart[],
+          })),
+        );
+      });
+  }, []);
+
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       <header className="max-w-3xl">
@@ -74,6 +119,54 @@ function Dataviz() {
         </p>
       </header>
 
+      {projects.map((project) => {
+        const eyebrow = [project.publication_type?.toUpperCase(), project.date_label]
+          .filter(Boolean)
+          .join("\u00A0— ");
+        return (
+          <div
+            key={project.id}
+            className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]"
+          >
+            {eyebrow && <p className="eyebrow text-copper">{eyebrow}</p>}
+            <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{project.title}</h2>
+            {project.description && (
+              <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">{project.description}</p>
+            )}
+
+            {project.tools.length > 0 && (
+              <div className="mt-8">
+                <ToolsRow tools={project.tools} />
+              </div>
+            )}
+
+            {project.charts.length > 0 && (
+              <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {project.charts.map((chart, i) => (
+                  <figure key={`${chart.url}-${i}`} className="rounded-2xl border border-border bg-background p-3">
+                    <iframe
+                      title={chart.title ?? ""}
+                      aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
+                      src={chart.url}
+                      scrolling="no"
+                      frameBorder="0"
+                      style={{ width: 0, minWidth: "100%", border: "none" }}
+                      height={chart.height ?? 420}
+                      data-external="1"
+                    />
+                    {chart.caption && (
+                      <figcaption className="mt-2 px-2 text-xs text-muted-foreground">{chart.caption}</figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {/*
+      // Ancien bloc codé en dur — conservé comme filet de sécurité.
       <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
         <p className="eyebrow text-copper">PROJET ACADÉMIQUE&nbsp;— MAI 2026</p>
         <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
@@ -85,11 +178,9 @@ function Dataviz() {
           {"\n"}Ces visualisations montrent qu'en agissant sur le paramètre des quotas de filières, on peut modifier
           clairement l'accès à certaines formations : ici, l'accès des bacheliers technologiques aux BUT.
         </p>
-
         <div className="mt-8">
           <ToolsRow tools={["RStudio", "Datawrapper"]} />
         </div>
-
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
@@ -104,7 +195,6 @@ function Dataviz() {
               data-external="1"
             />
           </figure>
-
           <figure className="rounded-2xl border border-border bg-background p-3">
             <iframe
               title="Répartition des admis en DUT/BUT « Production », par filière"
@@ -120,6 +210,7 @@ function Dataviz() {
           </figure>
         </div>
       </div>
+      */}
 
       <p className="mt-10 text-center text-sm italic text-muted-foreground">
         D’autres visualisations arriveront prochainement…
