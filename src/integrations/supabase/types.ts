@@ -107,30 +107,36 @@ export type Database = {
       instagram_posts: {
         Row: {
           created_at: string
+          date: string | null
           display_order: number | null
           excerpt: string | null
           id: string
           is_published: boolean
+          outlet: string | null
           reel_url: string
           title: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          date?: string | null
           display_order?: number | null
           excerpt?: string | null
           id?: string
           is_published?: boolean
+          outlet?: string | null
           reel_url: string
           title: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          date?: string | null
           display_order?: number | null
           excerpt?: string | null
           id?: string
           is_published?: boolean
+          outlet?: string | null
           reel_url?: string
           title?: string
           updated_at?: string
@@ -139,6 +145,7 @@ export type Database = {
       }
       media_outlets: {
         Row: {
+          content_type: string
           created_at: string
           display_order: number | null
           eyebrow: string
@@ -151,6 +158,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          content_type?: string
           created_at?: string
           display_order?: number | null
           eyebrow: string
@@ -163,6 +171,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          content_type?: string
           created_at?: string
           display_order?: number | null
           eyebrow?: string
@@ -180,6 +189,7 @@ export type Database = {
         Row: {
           apple_url: string | null
           created_at: string
+          date: string | null
           display_order: number | null
           duration: string | null
           episode_label: string
@@ -187,6 +197,7 @@ export type Database = {
           favorite: boolean
           id: string
           is_published: boolean
+          outlet: string | null
           spotify_url: string | null
           title: string
           updated_at: string
@@ -194,6 +205,7 @@ export type Database = {
         Insert: {
           apple_url?: string | null
           created_at?: string
+          date?: string | null
           display_order?: number | null
           duration?: string | null
           episode_label: string
@@ -201,6 +213,7 @@ export type Database = {
           favorite?: boolean
           id?: string
           is_published?: boolean
+          outlet?: string | null
           spotify_url?: string | null
           title: string
           updated_at?: string
@@ -208,6 +221,7 @@ export type Database = {
         Update: {
           apple_url?: string | null
           created_at?: string
+          date?: string | null
           display_order?: number | null
           duration?: string | null
           episode_label?: string
@@ -215,6 +229,7 @@ export type Database = {
           favorite?: boolean
           id?: string
           is_published?: boolean
+          outlet?: string | null
           spotify_url?: string | null
           title?: string
           updated_at?: string
