@@ -1241,6 +1241,8 @@ type InstagramPost = {
   title: string;
   excerpt: string | null;
   reel_url: string;
+  outlet: string | null;
+  date: string | null;
   display_order: number | null;
   is_published: boolean;
   created_at: string;
@@ -1251,14 +1253,31 @@ const emptyInstagram = {
   title: "",
   excerpt: "",
   reel_url: "",
+  outlet: "",
+  date: "",
   is_published: false,
 };
 
+
 function InstagramSection() {
   const [rows, setRows] = useState<InstagramPost[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<InstagramPost | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .eq("content_type", "instagram")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
@@ -1275,7 +1294,12 @@ function InstagramSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string | null) =>
+    (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
+
 
   async function handleDelete() {
     if (!deleteId) return;
@@ -1305,21 +1329,22 @@ function InstagramSection() {
           <TableHeader>
             <TableRow>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
-              <TableHead>Créé le</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Aucun post pour le moment.
                 </TableCell>
               </TableRow>
@@ -1327,11 +1352,12 @@ function InstagramSection() {
               rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm">{outletTitle(r.outlet)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {new Date(r.created_at).toLocaleDateString("fr-FR")}
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -1344,6 +1370,7 @@ function InstagramSection() {
                 </TableRow>
               ))
             )}
+
           </TableBody>
         </Table>
       </div>
@@ -1351,6 +1378,7 @@ function InstagramSection() {
       {(creating || editing) && (
         <InstagramForm
           initial={editing ?? null}
+          outlets={outlets}
           onClose={() => {
             setCreating(false);
             setEditing(null);
@@ -1362,6 +1390,7 @@ function InstagramSection() {
           }}
         />
       )}
+
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
@@ -1381,10 +1410,12 @@ function InstagramSection() {
 
 function InstagramForm({
   initial,
+  outlets,
   onClose,
   onSaved,
 }: {
   initial: InstagramPost | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -1394,6 +1425,8 @@ function InstagramForm({
           title: initial.title,
           excerpt: initial.excerpt ?? "",
           reel_url: initial.reel_url,
+          outlet: initial.outlet ?? "",
+          date: initial.date ?? "",
           is_published: initial.is_published,
         }
       : { ...emptyInstagram },
@@ -1407,6 +1440,8 @@ function InstagramForm({
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       reel_url: form.reel_url.trim(),
+      outlet: form.outlet.trim() || null,
+      date: form.date || null,
       is_published: form.is_published,
     };
     const req = initial
@@ -1458,6 +1493,31 @@ function InstagramForm({
               placeholder="https://www.instagram.com/reel/…"
             />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select
+                value={form.outlet}
+                onValueChange={(v) => setForm({ ...form, outlet: v })}
+              >
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+                <SelectContent>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="i-date">Date de publication</Label>
+              <Input
+                id="i-date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
           <label className="flex items-center gap-3">
             <Switch
               checked={form.is_published}
@@ -1479,6 +1539,7 @@ function InstagramForm({
   );
 }
 
+
 /* ---------------- Podcast ---------------- */
 
 type PodcastEpisode = {
@@ -1489,6 +1550,8 @@ type PodcastEpisode = {
   apple_url: string | null;
   spotify_url: string | null;
   duration: string | null;
+  outlet: string | null;
+  date: string | null;
   display_order: number | null;
   is_published: boolean;
   favorite: boolean;
@@ -1503,15 +1566,31 @@ const emptyPodcast = {
   apple_url: "",
   spotify_url: "",
   duration: "",
+  outlet: "",
+  date: "",
   favorite: false,
   is_published: false,
 };
 
 function PodcastSection() {
   const [rows, setRows] = useState<PodcastEpisode[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<PodcastEpisode | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .eq("content_type", "podcast")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
@@ -1528,7 +1607,12 @@ function PodcastSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string | null) =>
+    (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
+
 
   async function handleDelete() {
     if (!deleteId) return;
@@ -1559,6 +1643,8 @@ function PodcastSection() {
             <TableRow>
               <TableHead>Épisode</TableHead>
               <TableHead>Titre</TableHead>
+              <TableHead>Média</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -1566,13 +1652,13 @@ function PodcastSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Aucun épisode pour le moment.
                 </TableCell>
               </TableRow>
@@ -1581,6 +1667,10 @@ function PodcastSection() {
                 <TableRow key={r.id}>
                   <TableCell className="text-sm text-muted-foreground">{r.episode_label}</TableCell>
                   <TableCell className="font-medium">{r.title}</TableCell>
+                  <TableCell className="text-sm">{outletTitle(r.outlet)}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
+                  </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
                   </TableCell>
@@ -1602,6 +1692,7 @@ function PodcastSection() {
       {(creating || editing) && (
         <PodcastForm
           initial={editing ?? null}
+          outlets={outlets}
           onClose={() => {
             setCreating(false);
             setEditing(null);
@@ -1613,6 +1704,7 @@ function PodcastSection() {
           }}
         />
       )}
+
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
@@ -1632,10 +1724,12 @@ function PodcastSection() {
 
 function PodcastForm({
   initial,
+  outlets,
   onClose,
   onSaved,
 }: {
   initial: PodcastEpisode | null;
+  outlets: MediaOutlet[];
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -1648,6 +1742,8 @@ function PodcastForm({
           apple_url: initial.apple_url ?? "",
           spotify_url: initial.spotify_url ?? "",
           duration: initial.duration ?? "",
+          outlet: initial.outlet ?? "",
+          date: initial.date ?? "",
           favorite: initial.favorite,
           is_published: initial.is_published,
         }
@@ -1665,6 +1761,8 @@ function PodcastForm({
       apple_url: form.apple_url.trim() || null,
       spotify_url: form.spotify_url.trim() || null,
       duration: form.duration.trim() || null,
+      outlet: form.outlet.trim() || null,
+      date: form.date || null,
       favorite: form.favorite,
       is_published: form.is_published,
     };
@@ -1680,6 +1778,7 @@ function PodcastForm({
     toast.success(initial ? "Épisode modifié" : "Épisode créé");
     onSaved();
   }
+
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -1747,6 +1846,32 @@ function PodcastForm({
               placeholder="https://open.spotify.com/…"
             />
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select
+                value={form.outlet}
+                onValueChange={(v) => setForm({ ...form, outlet: v })}
+              >
+                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+                <SelectContent>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="p-date">Date de publication</Label>
+              <Input
+                id="p-date"
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
+
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-3">
               <Switch
