@@ -1550,6 +1550,8 @@ type PodcastEpisode = {
   apple_url: string | null;
   spotify_url: string | null;
   duration: string | null;
+  outlet: string | null;
+  date: string | null;
   display_order: number | null;
   is_published: boolean;
   favorite: boolean;
@@ -1564,15 +1566,31 @@ const emptyPodcast = {
   apple_url: "",
   spotify_url: "",
   duration: "",
+  outlet: "",
+  date: "",
   favorite: false,
   is_published: false,
 };
 
 function PodcastSection() {
   const [rows, setRows] = useState<PodcastEpisode[] | null>(null);
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
   const [editing, setEditing] = useState<PodcastEpisode | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  async function loadOutlets() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .eq("content_type", "podcast")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
 
   async function load() {
     const { data, error } = await supabase
@@ -1589,7 +1607,12 @@ function PodcastSection() {
 
   useEffect(() => {
     load();
+    loadOutlets();
   }, []);
+
+  const outletTitle = (slug: string | null) =>
+    (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
+
 
   async function handleDelete() {
     if (!deleteId) return;
