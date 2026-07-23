@@ -7,40 +7,89 @@ export type ArticleMetadata = {
   date: string | null;
 };
 
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&");
-}
-
-
-function metaContent(property: string, kind: "property" | "name" = "property"): RegExp {
-  // <meta property="og:title" content="...">  (in either attribute order)
-  const esc = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(
-    `<meta[^>]+(?:${kind})=["']${esc}["'][^>]*content=["']([^"']*)["']|<meta[^>]+content=["']([^"']*)["'][^>]*(?:${kind})=["']${esc}["']`,
-    "i",
-  );
-}
-
-function firstGroup(html: string, re: RegExp): string | null {
-  const m = html.match(re);
-  if (!m) return null;
-  const val = (m[1] ?? m[2] ?? "").trim();
-  return val ? decodeEntities(val) : null;
-}
-
-function toIsoDate(raw: string | null): string | null {
+function toIsoDate(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const d = new Date(raw);
   if (isNaN(d.getTime())) return null;
   return d.toISOString().slice(0, 10);
+}
+
+async function assertPublicUrl(rawUrl: string): Promise<void> {
+  const { promises: dns } = await import("node:dns");
+  const net = await import("node:net");
+
+  const blockList = new net.BlockList();
+  // IPv4 private / internal ranges
+  blockList.addSubnet("10.0.0.0", 8);
+  blockList.addSubnet("172.16.0.0", 12);
+  blockList.addSubnet("192.168.0.0", 16);
+  blockList.addSubnet("127.0.0.0", 8);
+  blockList.addSubnet("169.254.0.0", 16);
+  blockList.addSubnet("0.0.0.0", 8);
+  blockList.addSubnet("100.64.0.0", 10); // CGNAT
+  // IPv6 loopback / link-local / unique-local
+  blockList.addAddress("::1", "ipv6");
+  blockList.addSubnet("fc00::", 7, "ipv6");
+  blockList.addSubnet("fe80::", 10, "ipv6");
+  // IPv4-mapped IPv6 equivalents of the private ranges above
+  blockList.addSubnet("::ffff:10.0.0.0", 104, "ipv6");
+  blockList.addSubnet("::ffff:172.16.0.0", 108, "ipv6");
+  blockList.addSubnet("::ffff:192.168.0.0", 112, "ipv6");
+  blockList.addSubnet("::ffff:127.0.0.0", 104, "ipv6");
+  blockList.addSubnet("::ffff:169.254.0.0", 112, "ipv6");
+  blockList.addSubnet("::ffff:0.0.0.0", 104, "ipv6");
+  blockList.addSubnet("::ffff:100.64.0.0", 106, "ipv6");
+
+  const { hostname } = new URL(rawUrl);
+  const host = hostname.replace(/^\[|\]$/g, "");
+
+  let addrs: Array<{ address: string; family: number }>;
+  const literal = net.isIP(host);
+  if (literal) {
+    addrs = [{ address: host, family: literal }];
+  } else {
+    addrs = await dns.lookup(host, { all: true });
+  }
+
+  for (const a of addrs) {
+    const family: "ipv4" | "ipv6" = a.family === 6 ? "ipv6" : "ipv4";
+    if (blockList.check(a.address, family)) {
+      throw new Error("URL refusée : adresse interne ou privée");
+    }
+    // Extra guard: an IPv4 resolution that would still be blocked when
+    // expressed as an IPv4-mapped IPv6 address.
+    if (family === "ipv4" && blockList.check(`::ffff:${a.address}`, "ipv6")) {
+      throw new Error("URL refusée : adresse interne ou privée");
+    }
+  }
+}
+
+async function safeFetchFollowingRedirects(
+  startUrl: string,
+  init: RequestInit,
+  maxRedirects = 5,
+): Promise<{ response: Response; finalUrl: string }> {
+  let currentUrl = startUrl;
+  for (let i = 0; i <= maxRedirects; i++) {
+    // Re-validate DNS + BlockList at every hop (including the initial request)
+    // so a redirect to an internal IP cannot bypass the check.
+    await assertPublicUrl(currentUrl);
+
+    const response = await fetch(currentUrl, { ...init, redirect: "manual" });
+    const status = response.status;
+    if (status >= 300 && status < 400) {
+      const location = response.headers.get("location");
+      if (!location) return { response, finalUrl: currentUrl };
+      const next = new URL(location, currentUrl);
+      if (next.protocol !== "http:" && next.protocol !== "https:") {
+        throw new Error("Redirection vers un protocole non autorisé");
+      }
+      currentUrl = next.toString();
+      continue;
+    }
+    return { response, finalUrl: currentUrl };
+  }
+  throw new Error("Trop de redirections");
 }
 
 export const fetchArticleMetadata = createServerFn({ method: "POST" })
@@ -61,48 +110,54 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ArticleMetadata> => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
+
     let html = "";
+    let finalUrl = data.url;
     try {
-      const res = await fetch(data.url, {
-        redirect: "follow",
-        signal: controller.signal,
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.fr)",
-          Accept: "text/html,application/xhtml+xml",
-        },
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      html = await res.text();
+      const { response, finalUrl: resolvedUrl } =
+        await safeFetchFollowingRedirects(data.url, {
+          signal: controller.signal,
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.fr)",
+            Accept: "text/html,application/xhtml+xml",
+          },
+        });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      finalUrl = resolvedUrl;
+      html = await response.text();
     } finally {
       clearTimeout(timeout);
     }
 
-    const head = html.slice(0, 200_000);
+    // Dynamic imports so metascraper (Node-heavy) stays out of the client bundle.
+    const [
+      { default: createMetascraper },
+      { default: metascraperTitle },
+      { default: metascraperDescription },
+      { default: metascraperDate },
+    ] = await Promise.all([
+      import("metascraper"),
+      import("metascraper-title"),
+      import("metascraper-description"),
+      import("metascraper-date"),
+    ]);
 
-    const title =
-      firstGroup(head, metaContent("og:title")) ||
-      firstGroup(head, metaContent("twitter:title", "name")) ||
-      firstGroup(head, /<title[^>]*>([\s\S]*?)<\/title>/i);
+    const metascraper = createMetascraper([
+      metascraperTitle(),
+      metascraperDescription(),
+      metascraperDate(),
+    ]);
 
-    const excerpt =
-      firstGroup(head, metaContent("og:description")) ||
-      firstGroup(head, metaContent("description", "name")) ||
-      firstGroup(head, metaContent("twitter:description", "name"));
-
-    const rawDate =
-      firstGroup(head, metaContent("article:published_time")) ||
-      firstGroup(head, metaContent("article:published")) ||
-      firstGroup(head, metaContent("og:published_time")) ||
-      firstGroup(head, metaContent("date", "name")) ||
-      firstGroup(head, metaContent("pubdate", "name")) ||
-      firstGroup(head, metaContent("publish-date", "name")) ||
-      firstGroup(head, metaContent("DC.date.issued", "name")) ||
-      firstGroup(head, /<time[^>]+datetime=["']([^"']+)["']/i);
+    const meta = (await metascraper({ html, url: finalUrl })) as {
+      title?: string;
+      description?: string;
+      date?: string;
+    };
 
     return {
-      title: title ?? null,
-      excerpt: excerpt ?? null,
-      date: toIsoDate(rawDate),
+      title: meta.title ?? null,
+      excerpt: meta.description ?? null,
+      date: toIsoDate(meta.date),
     };
   });
