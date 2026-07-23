@@ -76,6 +76,16 @@ const OUTLET_FOOTER: Record<string, { prefix: string; href: string; label: strin
     href: "https://citoyens.com/",
     label: "citoyens.com",
   },
+  "sciences-po-tv": {
+    prefix: "Retrouver toutes les vidéos sur",
+    href: "https://www.instagram.com/sciencespotv/",
+    label: "instagram.com/sciencespotv",
+  },
+  "radio-germaine": {
+    prefix: "Retrouver tous les épisodes sur",
+    href: "https://podcasts.apple.com/my/podcast/radio-germaine/id1439013432",
+    label: "Apple Podcasts — Radio Germaine",
+  },
 };
 
 interface ChroniqueItem {
