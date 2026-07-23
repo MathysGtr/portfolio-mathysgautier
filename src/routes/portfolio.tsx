@@ -58,9 +58,12 @@ interface MediaOutlet {
   place: string | null;
   period: string;
   display_order: number;
+  content_type: "articles" | "instagram" | "podcast";
 }
 
 type OutletArticle = Article & { outlet: string };
+type OutletChronique = ChroniqueItem & { outlet: string; date: string };
+type OutletEpisode = Episode & { outlet: string; date: string };
 
 const OUTLET_FOOTER: Record<string, { prefix: string; href: string; label: string }> = {
   parisien: {
