@@ -412,307 +412,244 @@ function Portfolio() {
         {filterBtn("abonnes", "Abonnés", "border-foreground bg-foreground text-background")}
       </div>
 
-      {/* ------- MÉDIAS (boucle générique depuis media_outlets) ------- */}
-      {outlets.map((o, idx) => {
-        const list = allArticles.filter((a) => a.outlet === o.slug);
-        const listSorted = applyFilter(sortDesc(list));
-        const hasSections = list.some((a) => a.section);
-        const inSection = (name: "Articles" | "Dossiers") =>
-          applyFilter(sortDesc(list.filter((a) => a.section === name)));
+      {/* ------- MÉDIAS (boucle générique depuis media_outlets, triée par date la plus récente) ------- */}
+      {sortedOutlets.map((o, idx) => {
+        const wrapperClass = `${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`;
         const footer = OUTLET_FOOTER[o.slug];
-        return (
-          <div
-            key={o.slug}
-            id={`section-${o.slug}`}
-            className={`${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`}
-          >
-            <SectionHeader
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            />
 
-            {hasSections ? (
-              <>
+        // ---- ARTICLES ----
+        if (o.content_type === "articles") {
+          const list = allArticles.filter((a) => a.outlet === o.slug);
+          const listSorted = applyFilter(sortDesc(list));
+          const hasSections = list.some((a) => a.section);
+          const inSection = (name: "Articles" | "Dossiers") =>
+            applyFilter(sortDesc(list.filter((a) => a.section === name)));
+          return (
+            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
+              <SectionHeader
+                eyebrow={o.eyebrow}
+                title={o.title}
+                place={o.place ?? undefined}
+                period={o.period}
+              />
+              {hasSections ? (
+                <>
+                  <div className="mt-10">
+                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                      Articles
+                    </p>
+                    {inSection("Articles").length === 0 ? (
+                      <p className="mt-4 text-sm italic text-muted-foreground">
+                        Aucun article ne correspond à ce filtre.
+                      </p>
+                    ) : (
+                      <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
+                        {inSection("Articles").map((a) => (
+                          <li key={a.href}>
+                            <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div className="mt-12">
+                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                      Dossiers co-écrits
+                    </p>
+                    {inSection("Dossiers").length === 0 ? (
+                      <p className="mt-4 text-sm italic text-muted-foreground">
+                        Aucun dossier ne correspond à ce filtre.
+                      </p>
+                    ) : (
+                      <ul className="mt-4 grid gap-px sm:grid-cols-2">
+                        {inSection("Dossiers").map((a) => (
+                          <li key={a.href}>
+                            <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </>
+              ) : (
                 <div className="mt-10">
                   <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
                     Articles
                   </p>
-                  {inSection("Articles").length === 0 ? (
+                  {listSorted.length === 0 ? (
                     <p className="mt-4 text-sm italic text-muted-foreground">
                       Aucun article ne correspond à ce filtre.
                     </p>
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-                      {inSection("Articles").map((a) => (
+                      {listSorted.map((a) => (
                         <li key={a.href}>
-                          <ArticleCard a={a} />
+                          <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
-                <div className="mt-12">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-                    Dossiers co-écrits
-                  </p>
-                  {inSection("Dossiers").length === 0 ? (
-                    <p className="mt-4 text-sm italic text-muted-foreground">
-                      Aucun dossier ne correspond à ce filtre.
-                    </p>
-                  ) : (
-                    <ul className="mt-4 grid gap-px sm:grid-cols-2">
-                      {inSection("Dossiers").map((a) => (
-                        <li key={a.href}>
-                          <ArticleCard a={a} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className="mt-10">
-                <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-                  Articles
-                </p>
-                {listSorted.length === 0 ? (
-                  <p className="mt-4 text-sm italic text-muted-foreground">
-                    Aucun article ne correspond à ce filtre.
-                  </p>
-                ) : (
-                  <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-                    {listSorted.map((a) => (
-                      <li key={a.href}>
-                        <ArticleCard a={a} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-
-            {footer && (
-              <p className="mt-6 text-xs text-muted-foreground">
-                {footer.prefix}{" "}
-                <a
-                  href={footer.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border-b border-foreground hover:opacity-70"
-                >
-                  {footer.label}
-                </a>
-              </p>
-            )}
-          </div>
-        );
-      })}
-
-      {/* ------- ANCIEN BLOC LE PARISIEN (conservé en commentaire — filet de sécurité) -------
-      <div id="section-parisien" className="mt-20 scroll-mt-24">
-        <SectionHeader
-          eyebrow="01 — Stage datajournalisme"
-          title="Le Parisien"
-          place="Service data et innovation"
-          period="MAI 2026 — JUILLET 2026"
-        />
-
-        <div className="mt-10">
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
-          {parisienList.length === 0 ? (
-            <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
-          ) : (
-            <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-              {parisienList.map((a) => (
-                <li key={a.href}>
-                  <ArticleCard a={a} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <p className="mt-6 text-xs text-muted-foreground">
-          Retrouver toutes les publications sur{" "}
-          <a
-            href="https://www.leparisien.fr/auteur/mathys-gautier/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border-b border-foreground hover:opacity-70"
-          >
-            leparisien.fr/auteur/mathys-gautier
-          </a>
-        </p>
-      </div>
-      ------- FIN ANCIEN BLOC LE PARISIEN ------- */}
-
-      {/* ------- CHRONIQUE 2027 ------- */}
-      {filter !== "fav" && filter !== "abonnes" && (
-        <div id="section-chronique" className="mt-24 scroll-mt-24">
-          <SectionHeader
-            eyebrow="02 — CRÉATEUR DE CONTENU"
-            title="Sciences Po TV"
-            place="Chronique 2027"
-            period="SEPT. 2025 — MAI 2026"
-          />
-          <div className="mt-10 grid gap-10 lg:grid-cols-2">
-            {chronique2027.map((v) => (
-              <article key={v.reelUrl} className="flex flex-col gap-4">
-                <div className="flex justify-center">
-                  <InstagramEmbed url={v.reelUrl} title={v.title} />
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <p className="mt-6 text-xs text-muted-foreground">
-            Retrouver toutes les vidéos sur{" "}
-            <a
-              href="https://www.instagram.com/sciencespotv/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-b border-foreground hover:opacity-70"
-            >
-              instagram.com/sciencespotv
-            </a>
-          </p>
-        </div>
-      )}
-
-      {/* ------- ANCIEN BLOC CITOYENS.COM (conservé en commentaire — filet de sécurité) -------
-      <div id="section-citoyens" className="mt-24 scroll-mt-24">
-        <SectionHeader eyebrow="03 — Stage PQR" title="Citoyens.com" period="JUIN 2025 — JUILLET 2025" />
-
-        <div className="mt-10">
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
-          {citoyensArticles.length === 0 ? (
-            <p className="mt-4 text-sm italic text-muted-foreground">Aucun article ne correspond à ce filtre.</p>
-          ) : (
-            <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-              {citoyensArticles.map((a) => (
-                <li key={a.href}>
-                  <ArticleCard a={a} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="mt-12">
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-            Dossiers co-écrits
-          </p>
-          {citoyensDossiers.length === 0 ? (
-            <p className="mt-4 text-sm italic text-muted-foreground">Aucun dossier ne correspond à ce filtre.</p>
-          ) : (
-            <ul className="mt-4 grid gap-px sm:grid-cols-2">
-              {citoyensDossiers.map((a) => (
-                <li key={a.href}>
-                  <ArticleCard a={a} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <p className="mt-6 text-xs text-muted-foreground">
-          Retrouver l’ensemble des publications sur{" "}
-          <a
-            href="https://citoyens.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="border-b border-foreground hover:opacity-70"
-          >
-            citoyens.com
-          </a>
-        </p>
-      </div>
-      ------- FIN ANCIEN BLOC CITOYENS.COM ------- */}
-
-      {/* ------- ABROAD ------- */}
-      {filter !== "abonnes" && filteredAbroad.length > 0 && (
-        <div id="section-abroad" className="mt-24 scroll-mt-24">
-          <SectionHeader
-            eyebrow="04 — Producteur podcast"
-            title="Radio Germaine"
-            place="Abroad — Saison 3"
-            period="SEPT. 2024 — MAI 2025"
-          />
-          <div className="mt-10 overflow-hidden border border-border">
-            <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
-              <div>
-                <p className="font-serif text-xl">Playlist</p>
-                <p className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-                  {filteredAbroad.length} épisodes · Saison 3
-                </p>
-              </div>
-              <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Saison complète</span>
-            </div>
-            <ol>
-              {filteredAbroad.map((ep, i) => (
-                <li
-                  key={ep.n}
-                  className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-secondary/50 sm:gap-6 ${
-                    i !== filteredAbroad.length - 1 ? "border-b border-border" : ""
-                  }`}
-                >
+              )}
+              {footer && (
+                <p className="mt-6 text-xs text-muted-foreground">
+                  {footer.prefix}{" "}
                   <a
-                    href={ep.apple}
+                    href={footer.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
-                    aria-label={`Écouter ${ep.title} sur Apple Podcasts`}
+                    className="border-b border-foreground hover:opacity-70"
                   >
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
+                    {footer.label}
                   </a>
-                  <div className="min-w-0">
-                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">{ep.n}</p>
-                    <h3 className="mt-1 font-serif text-lg leading-snug">
-                      {ep.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
+                </p>
+              )}
+            </div>
+          );
+        }
+
+        // ---- INSTAGRAM ----
+        if (o.content_type === "instagram") {
+          if (filter === "fav" || filter === "abonnes") return null;
+          const list = allChroniques.filter((c) => c.outlet === o.slug);
+          if (list.length === 0) return null;
+          return (
+            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
+              <SectionHeader
+                eyebrow={o.eyebrow}
+                title={o.title}
+                place={o.place ?? undefined}
+                period={o.period}
+              />
+              <div className="mt-10 grid gap-10 lg:grid-cols-2">
+                {list.map((v) => (
+                  <article key={v.reelUrl} className="flex flex-col gap-4">
+                    <div className="flex justify-center">
+                      <InstagramEmbed url={v.reelUrl} title={v.title} />
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {footer && (
+                <p className="mt-6 text-xs text-muted-foreground">
+                  {footer.prefix}{" "}
+                  <a
+                    href={footer.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-b border-foreground hover:opacity-70"
+                  >
+                    {footer.label}
+                  </a>
+                </p>
+              )}
+            </div>
+          );
+        }
+
+        // ---- PODCAST ----
+        if (o.content_type === "podcast") {
+          const list = applyEpisodeFilter(allEpisodes.filter((e) => e.outlet === o.slug));
+          if (list.length === 0) return null;
+          return (
+            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
+              <SectionHeader
+                eyebrow={o.eyebrow}
+                title={o.title}
+                place={o.place ?? undefined}
+                period={o.period}
+              />
+              <div className="mt-10 overflow-hidden border border-border">
+                <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
+                  <div>
+                    <p className="font-serif text-xl">Playlist</p>
+                    <p className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+                      {list.length} épisodes · Saison 3
+                    </p>
                   </div>
-                  <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
-                    <span>{ep.duration}</span>
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={ep.spotify}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
-                      >
-                        Spotify
-                      </a>
+                  <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+                    Saison complète
+                  </span>
+                </div>
+                <ol>
+                  {list.map((ep, i) => (
+                    <li
+                      key={ep.n}
+                      className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-secondary/50 sm:gap-6 ${
+                        i !== list.length - 1 ? "border-b border-border" : ""
+                      }`}
+                    >
                       <a
                         href={ep.apple}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
+                        aria-label={`Écouter ${ep.title} sur Apple Podcasts`}
                       >
-                        Apple Podcasts
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
                       </a>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <p className="mt-6 text-xs text-muted-foreground">
-            Retrouver tous les épisodes sur{" "}
-            <a
-              href="https://podcasts.apple.com/my/podcast/radio-germaine/id1439013432"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-b border-foreground hover:opacity-70"
-            >
-              Apple Podcasts — Radio Germaine
-            </a>
-          </p>
-        </div>
-      )}
+                      <div className="min-w-0">
+                        <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+                          {ep.n}
+                        </p>
+                        <h3 className="mt-1 font-serif text-lg leading-snug">{ep.title}</h3>
+                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
+                      </div>
+                      <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
+                        <span>{ep.duration}</span>
+                        <div className="flex items-center gap-3">
+                          <a
+                            href={ep.spotify}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
+                          >
+                            Spotify
+                          </a>
+                          <a
+                            href={ep.apple}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
+                          >
+                            Apple Podcasts
+                          </a>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              {footer && (
+                <p className="mt-6 text-xs text-muted-foreground">
+                  {footer.prefix}{" "}
+                  <a
+                    href={footer.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-b border-foreground hover:opacity-70"
+                  >
+                    {footer.label}
+                  </a>
+                </p>
+              )}
+            </div>
+          );
+        }
+
+        return null;
+      })}
+
+      {/* ------- ANCIENS BLOCS (conservés en commentaire — filet de sécurité) -------
+      // Ancien bloc Le Parisien : rendu maintenant automatiquement dans la boucle ci-dessus.
+      // Ancien bloc Citoyens.com : idem.
+      // Ancien bloc Chronique 2027 (Sciences Po TV / Instagram) : idem.
+      // Ancien bloc Abroad (Radio Germaine / Podcast) : idem.
+      // L'ordre des sections est désormais dérivé de la date la plus récente du contenu publié
+      // de chaque média (articles.date / instagram_posts.date / podcast_episodes.date).
+      ------- FIN ANCIENS BLOCS ------- */}
     </section>
   );
 }
