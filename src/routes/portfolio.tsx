@@ -203,8 +203,8 @@ function Portfolio() {
   const [allArticles, setAllArticles] = useState<OutletArticle[]>([]);
   const [parisien, setParisien] = useState<Article[]>([]);
   const [citoyens, setCitoyens] = useState<Article[]>([]);
-  const [chronique2027, setChronique2027] = useState<ChroniqueItem[]>([]);
-  const [abroad, setAbroad] = useState<Episode[]>([]);
+  const [allChroniques, setAllChroniques] = useState<OutletChronique[]>([]);
+  const [allEpisodes, setAllEpisodes] = useState<OutletEpisode[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -216,19 +216,19 @@ function Portfolio() {
           .eq("is_published", true),
         supabase
           .from("instagram_posts")
-          .select("title,excerpt,reel_url,display_order,created_at")
+          .select("title,excerpt,reel_url,outlet,date,display_order,created_at")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
         supabase
           .from("podcast_episodes")
-          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,display_order,created_at")
+          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
         supabase
           .from("media_outlets")
-          .select("slug,eyebrow,title,place,period,display_order")
+          .select("slug,eyebrow,title,place,period,display_order,content_type")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false }),
       ]);
@@ -253,15 +253,17 @@ function Portfolio() {
       );
       setOutlets((outletsRes.data ?? []) as MediaOutlet[]);
 
-      setChronique2027(
+      setAllChroniques(
         (igRes.data ?? []).map((r) => ({
           title: r.title,
           excerpt: r.excerpt ?? "",
           reelUrl: r.reel_url ?? "",
+          outlet: r.outlet ?? "",
+          date: r.date ?? "",
         })),
       );
 
-      setAbroad(
+      setAllEpisodes(
         (podcastRes.data ?? []).map((r) => ({
           n: r.episode_label,
           title: r.title,
@@ -270,6 +272,8 @@ function Portfolio() {
           spotify: r.spotify_url ?? "",
           duration: r.duration ?? "",
           favorite: r.favorite ?? undefined,
+          outlet: r.outlet ?? "",
+          date: r.date ?? "",
         })),
       );
     })();
@@ -297,16 +301,26 @@ function Portfolio() {
     return list;
   };
 
-  const parisienList = useMemo(() => applyFilter(sortDesc(parisien)), [filter, parisien]);
-  const citoyensArticles = useMemo(
-    () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Articles"))),
-    [filter, citoyens],
-  );
-  const citoyensDossiers = useMemo(
-    () => applyFilter(sortDesc(citoyens.filter((a) => a.section === "Dossiers"))),
-    [filter, citoyens],
-  );
-  const filteredAbroad = useMemo(() => applyEpisodeFilter(abroad), [filter, abroad]);
+  // Tri automatique des médias par la date la plus récente de leur contenu publié.
+  // Un média sans contenu publié est retiré.
+  const sortedOutlets = useMemo(() => {
+    const maxDate = (o: MediaOutlet): string => {
+      const dates: string[] =
+        o.content_type === "articles"
+          ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date).filter(Boolean)
+          : o.content_type === "instagram"
+            ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date).filter(Boolean)
+            : allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date).filter(Boolean);
+      if (dates.length === 0) return "";
+      return dates.reduce((a, b) => (a > b ? a : b));
+    };
+    return outlets
+      .map((o) => ({ o, d: maxDate(o) }))
+      .filter((x) => x.d !== "")
+      .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
+      .map((x) => x.o);
+  }, [outlets, allArticles, allChroniques, allEpisodes]);
+
 
 
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
