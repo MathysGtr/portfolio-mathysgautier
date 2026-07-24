@@ -749,7 +749,7 @@ function ArticleForm({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Média</Label>
+              <Label>Média<Req /></Label>
               <Select
                 value={form.outlet}
                 onValueChange={(v) => setForm({ ...form, outlet: v })}
