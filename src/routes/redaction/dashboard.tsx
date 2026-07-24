@@ -1548,10 +1548,11 @@ function InstagramForm({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="i-date">Date de publication</Label>
+              <Label htmlFor="i-date">Date de publication<Req /></Label>
               <Input
                 id="i-date"
                 type="date"
+                required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
