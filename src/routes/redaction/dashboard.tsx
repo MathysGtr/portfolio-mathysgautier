@@ -697,7 +697,7 @@ function ArticleForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="a-title">Titre *</Label>
+            <Label htmlFor="a-title">Titre<Req /></Label>
             <Input
               id="a-title"
               required
