@@ -763,7 +763,7 @@ function ArticleForm({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Accès</Label>
+              <Label>Accès<Req /></Label>
               <Select
                 value={form.access}
                 onValueChange={(v) => setForm({ ...form, access: v })}
