@@ -1504,7 +1504,7 @@ function InstagramForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="i-title">Titre *</Label>
+            <Label htmlFor="i-title">Titre<Req /></Label>
             <Input
               id="i-title"
               required
