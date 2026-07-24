@@ -130,34 +130,65 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
       clearTimeout(timeout);
     }
 
-    // Dynamic imports so metascraper (Node-heavy) stays out of the client bundle.
-    const [
-      { default: createMetascraper },
-      { default: metascraperTitle },
-      { default: metascraperDescription },
-      { default: metascraperDate },
-    ] = await Promise.all([
-      import("metascraper"),
-      import("metascraper-title"),
-      import("metascraper-description"),
-      import("metascraper-date"),
-    ]);
+    // Lightweight meta extraction — metascraper pulls in `re2` (native binding)
+    // which cannot run on the Cloudflare Workers runtime.
+    void finalUrl;
 
-    const metascraper = createMetascraper([
-      metascraperTitle(),
-      metascraperDescription(),
-      metascraperDate(),
-    ]);
+    const decode = (s: string): string =>
+      s
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+        .trim();
 
-    const meta = (await metascraper({ html, url: finalUrl })) as {
-      title?: string;
-      description?: string;
-      date?: string;
+    const metaContent = (names: string[]): string | null => {
+      for (const name of names) {
+        const re = new RegExp(
+          `<meta[^>]+(?:property|name|itemprop)\\s*=\\s*["']${name}["'][^>]*>`,
+          "i",
+        );
+        const tag = html.match(re)?.[0];
+        if (!tag) continue;
+        const c = tag.match(/content\s*=\s*["']([^"']*)["']/i)?.[1];
+        if (c) return decode(c);
+      }
+      return null;
     };
 
+    const title =
+      metaContent(["og:title", "twitter:title"]) ??
+      (() => {
+        const t = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+        return t ? decode(t) : null;
+      })();
+
+    const excerpt = metaContent([
+      "og:description",
+      "twitter:description",
+      "description",
+    ]);
+
+    const dateRaw =
+      metaContent([
+        "article:published_time",
+        "og:article:published_time",
+        "datePublished",
+        "date",
+        "dc.date",
+        "dc.date.issued",
+        "pubdate",
+      ]) ??
+      html.match(/<time[^>]+datetime\s*=\s*["']([^"']+)["']/i)?.[1] ??
+      null;
+
     return {
-      title: meta.title ?? null,
-      excerpt: meta.description ?? null,
-      date: toIsoDate(meta.date),
+      title: title ?? null,
+      excerpt: excerpt ?? null,
+      date: toIsoDate(dateRaw),
     };
   });
