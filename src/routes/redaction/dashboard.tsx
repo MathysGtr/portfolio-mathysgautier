@@ -2155,16 +2155,22 @@ function ProjetForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     const isInsta = form.visualization_type === "instagram";
-    const chart = !isInsta && form.chart_url
-      ? {
-          url: form.chart_url,
-          title: form.chart_title,
-          aria_label: form.chart_aria_label || undefined,
-          height: form.chart_height ? Number(form.chart_height) : undefined,
-        }
-      : null;
+    let chart: { url: string; title: string; aria_label?: string; height?: number } | null = null;
+    if (!isInsta && form.chart_url) {
+      const safeUrl = normalizeDatawrapperUrl(form.chart_url);
+      if (!safeUrl) {
+        toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
+        return;
+      }
+      chart = {
+        url: safeUrl,
+        title: form.chart_title,
+        aria_label: form.chart_aria_label || undefined,
+        height: form.chart_height ? Number(form.chart_height) : undefined,
+      };
+    }
+    setSaving(true);
     const payload = {
       title: form.title.trim(),
       theme: form.theme.trim() || null,
