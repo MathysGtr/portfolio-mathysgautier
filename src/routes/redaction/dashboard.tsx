@@ -46,6 +46,34 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
+/** Small red asterisk marking a required field label. */
+function Req() {
+  return (
+    <span className="text-destructive ml-0.5" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+const DATAWRAPPER_URL_PREFIX = "https://datawrapper.dwcdn.net/";
+
+/** Return the URL if it's a well-formed Datawrapper embed URL, otherwise null. */
+function normalizeDatawrapperUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith(DATAWRAPPER_URL_PREFIX)) return null;
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== "https:") return null;
+    if (u.hostname !== "datawrapper.dwcdn.net") return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+
+
 export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,
   head: () => ({
