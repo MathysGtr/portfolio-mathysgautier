@@ -1522,7 +1522,7 @@ function InstagramForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="i-url">Lien du post / reel Instagram *</Label>
+            <Label htmlFor="i-url">Lien du post / reel Instagram<Req /></Label>
             <Input
               id="i-url"
               type="url"
