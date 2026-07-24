@@ -1113,7 +1113,7 @@ function DatavizForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="d-title">Titre *</Label>
+            <Label htmlFor="d-title">Titre<Req /></Label>
             <Input
               id="d-title"
               required
