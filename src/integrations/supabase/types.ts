@@ -19,7 +19,7 @@ export type Database = {
           access: string
           coauthor: string | null
           created_at: string
-          date: string | null
+          date: string
           excerpt: string | null
           favorite: boolean
           href: string | null
@@ -34,7 +34,7 @@ export type Database = {
           access: string
           coauthor?: string | null
           created_at?: string
-          date?: string | null
+          date: string
           excerpt?: string | null
           favorite?: boolean
           href?: string | null
@@ -49,7 +49,7 @@ export type Database = {
           access?: string
           coauthor?: string | null
           created_at?: string
-          date?: string | null
+          date?: string
           excerpt?: string | null
           favorite?: boolean
           href?: string | null
@@ -107,7 +107,7 @@ export type Database = {
       instagram_posts: {
         Row: {
           created_at: string
-          date: string | null
+          date: string
           display_order: number | null
           excerpt: string | null
           id: string
@@ -119,7 +119,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          date?: string | null
+          date: string
           display_order?: number | null
           excerpt?: string | null
           id?: string
@@ -131,7 +131,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          date?: string | null
+          date?: string
           display_order?: number | null
           excerpt?: string | null
           id?: string
@@ -189,7 +189,7 @@ export type Database = {
         Row: {
           apple_url: string | null
           created_at: string
-          date: string | null
+          date: string
           display_order: number | null
           duration: string | null
           episode_label: string
@@ -205,7 +205,7 @@ export type Database = {
         Insert: {
           apple_url?: string | null
           created_at?: string
-          date?: string | null
+          date: string
           display_order?: number | null
           duration?: string | null
           episode_label: string
@@ -221,7 +221,7 @@ export type Database = {
         Update: {
           apple_url?: string | null
           created_at?: string
-          date?: string | null
+          date?: string
           display_order?: number | null
           duration?: string | null
           episode_label?: string

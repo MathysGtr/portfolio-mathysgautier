@@ -46,6 +46,34 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
+/** Small red asterisk marking a required field label. */
+function Req() {
+  return (
+    <span className="text-destructive ml-0.5" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+const DATAWRAPPER_URL_PREFIX = "https://datawrapper.dwcdn.net/";
+
+/** Return the URL if it's a well-formed Datawrapper embed URL, otherwise null. */
+function normalizeDatawrapperUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith(DATAWRAPPER_URL_PREFIX)) return null;
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== "https:") return null;
+    if (u.hostname !== "datawrapper.dwcdn.net") return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+
+
 export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,
   head: () => ({
@@ -630,12 +658,17 @@ function ArticleForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       href: form.href.trim() || null,
-      date: form.date || null,
+      date: form.date,
       outlet: form.outlet,
       section: form.outlet === "citoyens" ? form.section || null : null,
       access: form.access,
@@ -664,7 +697,7 @@ function ArticleForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="a-title">Titre *</Label>
+            <Label htmlFor="a-title">Titre<Req /></Label>
             <Input
               id="a-title"
               required
@@ -704,10 +737,11 @@ function ArticleForm({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="a-date">Date</Label>
+            <Label htmlFor="a-date">Date<Req /></Label>
             <Input
               id="a-date"
               type="date"
+              required
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
@@ -715,7 +749,7 @@ function ArticleForm({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Média</Label>
+              <Label>Média<Req /></Label>
               <Select
                 value={form.outlet}
                 onValueChange={(v) => setForm({ ...form, outlet: v })}
@@ -729,7 +763,7 @@ function ArticleForm({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Accès</Label>
+              <Label>Accès<Req /></Label>
               <Select
                 value={form.access}
                 onValueChange={(v) => setForm({ ...form, access: v })}
@@ -809,7 +843,8 @@ function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
     const m = tag.match(re);
     return m ? m[1] : null;
   };
-  const url = attr("src");
+  const rawUrl = attr("src");
+  const url = normalizeDatawrapperUrl(rawUrl);
   if (!url) return null;
   const title = attr("title") ?? "";
   const ariaLabel = attr("aria-label") ?? undefined;
@@ -1034,16 +1069,23 @@ function DatavizForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
-    const charts: Chart[] = form.charts
-      .filter((c) => c.url)
-      .map((c) => ({
-        url: c.url,
+    const charts: Chart[] = [];
+    for (const c of form.charts) {
+      if (!c.url) continue;
+      const safeUrl = normalizeDatawrapperUrl(c.url);
+      if (!safeUrl) {
+        toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
+        return;
+      }
+      charts.push({
+        url: safeUrl,
         title: c.title,
         ariaLabel: c.ariaLabel,
         height: c.height,
         caption: c.caption?.trim() || undefined,
-      }));
+      });
+    }
+    setSaving(true);
     const payload = {
       title: form.title.trim(),
       publication_type: form.publication_type.trim() || null,
@@ -1078,7 +1120,7 @@ function DatavizForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="d-title">Titre *</Label>
+            <Label htmlFor="d-title">Titre<Req /></Label>
             <Input
               id="d-title"
               required
@@ -1435,13 +1477,17 @@ function InstagramForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
     setSaving(true);
     const payload = {
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       reel_url: form.reel_url.trim(),
       outlet: form.outlet.trim() || null,
-      date: form.date || null,
+      date: form.date,
       is_published: form.is_published,
     };
     const req = initial
@@ -1465,7 +1511,7 @@ function InstagramForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="i-title">Titre *</Label>
+            <Label htmlFor="i-title">Titre<Req /></Label>
             <Input
               id="i-title"
               required
@@ -1483,7 +1529,7 @@ function InstagramForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="i-url">Lien du post / reel Instagram *</Label>
+            <Label htmlFor="i-url">Lien du post / reel Instagram<Req /></Label>
             <Input
               id="i-url"
               type="url"
@@ -1509,10 +1555,11 @@ function InstagramForm({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="i-date">Date de publication</Label>
+              <Label htmlFor="i-date">Date de publication<Req /></Label>
               <Input
                 id="i-date"
                 type="date"
+                required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
@@ -1753,6 +1800,10 @@ function PodcastForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
     setSaving(true);
     const payload = {
       episode_label: form.episode_label.trim(),
@@ -1762,7 +1813,7 @@ function PodcastForm({
       spotify_url: form.spotify_url.trim() || null,
       duration: form.duration.trim() || null,
       outlet: form.outlet.trim() || null,
-      date: form.date || null,
+      date: form.date,
       favorite: form.favorite,
       is_published: form.is_published,
     };
@@ -1789,7 +1840,7 @@ function PodcastForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="p-label">Numéro d'épisode *</Label>
+              <Label htmlFor="p-label">Numéro d'épisode<Req /></Label>
               <Input
                 id="p-label"
                 required
@@ -1809,7 +1860,7 @@ function PodcastForm({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre *</Label>
+            <Label htmlFor="p-title">Titre<Req /></Label>
             <Input
               id="p-title"
               required
@@ -1862,10 +1913,11 @@ function PodcastForm({
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="p-date">Date de publication</Label>
+              <Label htmlFor="p-date">Date de publication<Req /></Label>
               <Input
                 id="p-date"
                 type="date"
+                required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
@@ -2110,16 +2162,22 @@ function ProjetForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     const isInsta = form.visualization_type === "instagram";
-    const chart = !isInsta && form.chart_url
-      ? {
-          url: form.chart_url,
-          title: form.chart_title,
-          aria_label: form.chart_aria_label || undefined,
-          height: form.chart_height ? Number(form.chart_height) : undefined,
-        }
-      : null;
+    let chart: { url: string; title: string; aria_label?: string; height?: number } | null = null;
+    if (!isInsta && form.chart_url) {
+      const safeUrl = normalizeDatawrapperUrl(form.chart_url);
+      if (!safeUrl) {
+        toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
+        return;
+      }
+      chart = {
+        url: safeUrl,
+        title: form.chart_title,
+        aria_label: form.chart_aria_label || undefined,
+        height: form.chart_height ? Number(form.chart_height) : undefined,
+      };
+    }
+    setSaving(true);
     const payload = {
       title: form.title.trim(),
       theme: form.theme.trim() || null,
@@ -2150,7 +2208,7 @@ function ProjetForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre *</Label>
+            <Label htmlFor="p-title">Titre<Req /></Label>
             <Input
               id="p-title"
               required
@@ -2176,7 +2234,7 @@ function ProjetForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-vt">Type de visualisation</Label>
+            <Label htmlFor="p-vt">Type de visualisation<Req /></Label>
             <Select
               value={form.visualization_type}
               onValueChange={(v) =>
