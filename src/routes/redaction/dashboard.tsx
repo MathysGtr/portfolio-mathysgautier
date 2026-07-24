@@ -658,12 +658,17 @@ function ArticleForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       href: form.href.trim() || null,
-      date: form.date || null,
+      date: form.date,
       outlet: form.outlet,
       section: form.outlet === "citoyens" ? form.section || null : null,
       access: form.access,
