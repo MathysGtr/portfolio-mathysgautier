@@ -737,10 +737,11 @@ function ArticleForm({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="a-date">Date</Label>
+            <Label htmlFor="a-date">Date<Req /></Label>
             <Input
               id="a-date"
               type="date"
+              required
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
