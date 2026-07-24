@@ -1791,6 +1791,10 @@ function PodcastForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
     setSaving(true);
     const payload = {
       episode_label: form.episode_label.trim(),
@@ -1800,7 +1804,7 @@ function PodcastForm({
       spotify_url: form.spotify_url.trim() || null,
       duration: form.duration.trim() || null,
       outlet: form.outlet.trim() || null,
-      date: form.date || null,
+      date: form.date,
       favorite: form.favorite,
       is_published: form.is_published,
     };
