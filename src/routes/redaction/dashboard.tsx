@@ -837,7 +837,8 @@ function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
     const m = tag.match(re);
     return m ? m[1] : null;
   };
-  const url = attr("src");
+  const rawUrl = attr("src");
+  const url = normalizeDatawrapperUrl(rawUrl);
   if (!url) return null;
   const title = attr("title") ?? "";
   const ariaLabel = attr("aria-label") ?? undefined;
