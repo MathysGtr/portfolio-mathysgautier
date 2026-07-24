@@ -2221,7 +2221,7 @@ function ProjetForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-vt">Type de visualisation</Label>
+            <Label htmlFor="p-vt">Type de visualisation<Req /></Label>
             <Select
               value={form.visualization_type}
               onValueChange={(v) =>
