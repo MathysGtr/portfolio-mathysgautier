@@ -1833,7 +1833,7 @@ function PodcastForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="p-label">Numéro d'épisode *</Label>
+              <Label htmlFor="p-label">Numéro d'épisode<Req /></Label>
               <Input
                 id="p-label"
                 required
