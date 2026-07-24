@@ -1853,7 +1853,7 @@ function PodcastForm({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre *</Label>
+            <Label htmlFor="p-title">Titre<Req /></Label>
             <Input
               id="p-title"
               required
