@@ -1469,13 +1469,17 @@ function InstagramForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.date) {
+      toast.error("La date de publication est obligatoire.");
+      return;
+    }
     setSaving(true);
     const payload = {
       title: form.title.trim(),
       excerpt: form.excerpt.trim() || null,
       reel_url: form.reel_url.trim(),
       outlet: form.outlet.trim() || null,
-      date: form.date || null,
+      date: form.date,
       is_published: form.is_published,
     };
     const req = initial
