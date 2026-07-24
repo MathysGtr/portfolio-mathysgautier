@@ -2195,7 +2195,7 @@ function ProjetForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre *</Label>
+            <Label htmlFor="p-title">Titre<Req /></Label>
             <Input
               id="p-title"
               required
