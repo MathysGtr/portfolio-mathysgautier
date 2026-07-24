@@ -1534,7 +1534,7 @@ function InstagramForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Média<Req /></Label>
+              <Label>Média</Label>
               <Select
                 value={form.outlet}
                 onValueChange={(v) => setForm({ ...form, outlet: v })}
