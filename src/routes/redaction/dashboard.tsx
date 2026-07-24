@@ -1069,16 +1069,23 @@ function DatavizForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
-    const charts: Chart[] = form.charts
-      .filter((c) => c.url)
-      .map((c) => ({
-        url: c.url,
+    const charts: Chart[] = [];
+    for (const c of form.charts) {
+      if (!c.url) continue;
+      const safeUrl = normalizeDatawrapperUrl(c.url);
+      if (!safeUrl) {
+        toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
+        return;
+      }
+      charts.push({
+        url: safeUrl,
         title: c.title,
         ariaLabel: c.ariaLabel,
         height: c.height,
         caption: c.caption?.trim() || undefined,
-      }));
+      });
+    }
+    setSaving(true);
     const payload = {
       title: form.title.trim(),
       publication_type: form.publication_type.trim() || null,
