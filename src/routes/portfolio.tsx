@@ -618,7 +618,18 @@ function Portfolio() {
                         <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
                           {ep.n}
                         </p>
-                        <h3 className="mt-1 font-serif text-lg leading-snug">{ep.title}</h3>
+                        <h3 className="mt-1 flex items-center gap-2 font-serif text-lg leading-snug">
+                          <span>{ep.title}</span>
+                          {ep.favorite && (
+                            <span
+                              title="Coup de cœur"
+                              aria-label="Coup de cœur"
+                              className="text-base leading-none text-red-600"
+                            >
+                              ♥
+                            </span>
+                          )}
+                        </h3>
                         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
                       </div>
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
