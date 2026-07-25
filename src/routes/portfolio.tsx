@@ -312,6 +312,29 @@ function Portfolio() {
     return list;
   };
 
+  // Scroll vers un article ciblé depuis la palette de commande (hash de l'URL).
+  useEffect(() => {
+    if (allArticles.length === 0) return;
+    const raw = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : "";
+    if (!raw) return;
+    let cancelled = false;
+    let tries = 0;
+    const tick = () => {
+      if (cancelled) return;
+      const el = document.getElementById(raw);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (tries++ < 20) setTimeout(tick, 100);
+    };
+    tick();
+    return () => {
+      cancelled = true;
+    };
+  }, [allArticles]);
+
+
   // Tri automatique des médias par la date la plus récente de leur contenu publié.
   // Un média sans contenu publié est retiré.
   const sortedOutlets = useMemo(() => {
