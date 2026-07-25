@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, Link, createRootRouteWithContext, useRouter, useRouterState, HeadContent, Scripts } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type LucideIcon } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CommandPalette } from "@/components/CommandPalette";
 
 function NotFoundComponent() {
   return (
@@ -274,15 +275,18 @@ function SiteFooter() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hideChrome = pathname.startsWith("/redaction");
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CommandPalette />
       <div className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="flex-1 pb-24 md:pb-0">
+        {!hideChrome && <SiteHeader />}
+        <main className={`flex-1 ${hideChrome ? "" : "pb-24 md:pb-0"}`}>
           <Outlet />
         </main>
-        <SiteFooter />
+        {!hideChrome && <SiteFooter />}
       </div>
     </QueryClientProvider>
   );

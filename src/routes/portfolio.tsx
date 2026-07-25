@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
+import { articleAnchorId } from "@/components/CommandPalette";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -311,6 +312,29 @@ function Portfolio() {
     return list;
   };
 
+  // Scroll vers un article ciblé depuis la palette de commande (hash de l'URL).
+  useEffect(() => {
+    if (allArticles.length === 0) return;
+    const raw = typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : "";
+    if (!raw) return;
+    let cancelled = false;
+    let tries = 0;
+    const tick = () => {
+      if (cancelled) return;
+      const el = document.getElementById(raw);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (tries++ < 20) setTimeout(tick, 100);
+    };
+    tick();
+    return () => {
+      cancelled = true;
+    };
+  }, [allArticles]);
+
+
   // Tri automatique des médias par la date la plus récente de leur contenu publié.
   // Un média sans contenu publié est retiré.
   const sortedOutlets = useMemo(() => {
@@ -445,7 +469,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <li key={a.href}>
+                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </li>
                         ))}
@@ -463,7 +487,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <li key={a.href}>
+                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </li>
                         ))}
@@ -483,7 +507,7 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <li key={a.href}>
+                        <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                         </li>
                       ))}

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -155,6 +155,14 @@ function Dashboard() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
+      <div className="mb-6">
+        <Link
+          to="/"
+          className="text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground"
+        >
+          ← Retour au site
+        </Link>
+      </div>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Tableau de bord</h1>
