@@ -113,3 +113,31 @@
     0 1px 0 color-mix(in oklab, white 40%, transparent) inset,
     0 10px 30px -18px color-mix(in oklab, var(--ink) 30%, transparent);
 }
+
+/* View Transitions : fondu simple entre pages. Désactivé si prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 200ms;
+    animation-timing-function: ease;
+  }
+  ::view-transition-old(root) {
+    animation-name: lovable-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation-name: lovable-fade-in;
+  }
+  @keyframes lovable-fade-out {
+    to { opacity: 0; }
+  }
+  @keyframes lovable-fade-in {
+    from { opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
