@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
+import { articleAnchorId } from "@/components/CommandPalette";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -445,7 +446,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <li key={a.href}>
+                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </li>
                         ))}
@@ -463,7 +464,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <li key={a.href}>
+                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </li>
                         ))}
@@ -483,7 +484,7 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <li key={a.href}>
+                        <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                         </li>
                       ))}
