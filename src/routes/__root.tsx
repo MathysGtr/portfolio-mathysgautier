@@ -275,15 +275,18 @@ function SiteFooter() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hideChrome = pathname.startsWith("/redaction");
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CommandPalette />
       <div className="flex min-h-screen flex-col">
-        <SiteHeader />
-        <main className="flex-1 pb-24 md:pb-0">
+        {!hideChrome && <SiteHeader />}
+        <main className={`flex-1 ${hideChrome ? "" : "pb-24 md:pb-0"}`}>
           <Outlet />
         </main>
-        <SiteFooter />
+        {!hideChrome && <SiteFooter />}
       </div>
     </QueryClientProvider>
   );
