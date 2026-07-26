@@ -104,9 +104,13 @@ type Article = {
   favorite: boolean;
   coauthor: string | null;
   is_published: boolean;
+  image_url: string | null;
+  image_credit: string | null;
+  image_alt: string | null;
   created_at: string;
   updated_at: string;
 };
+
 
 type MediaOutlet = {
   id: string;
