@@ -864,6 +864,76 @@ function ArticleForm({
               placeholder="Autres auteurs, séparés par des virgules"
             />
           </div>
+
+          <div className="space-y-3 rounded-md border border-border p-4">
+            <Label htmlFor="a-image">Image (PNG, JPG — 5 Mo max, convertie en WebP)</Label>
+            <input
+              ref={fileInputRef}
+              id="a-image"
+              type="file"
+              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+              className="hidden"
+              onChange={handleImagePick}
+            />
+            {form.image_url ? (
+              <div className="flex items-start gap-4">
+                <img
+                  src={form.image_url}
+                  alt={form.image_alt || "Aperçu de l'image"}
+                  className="h-24 w-32 rounded-md border border-border object-cover"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? "Envoi…" : "Remplacer"}
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={removeImage}>
+                    Retirer
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploading ? "Envoi…" : "Choisir une image"}
+              </Button>
+            )}
+            {imageError && <p className="text-xs text-destructive">{imageError}</p>}
+
+            {form.image_url && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="a-image-credit">Crédit photo<Req /></Label>
+                  <Input
+                    id="a-image-credit"
+                    required
+                    value={form.image_credit}
+                    onChange={(e) => setForm({ ...form, image_credit: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="a-image-alt">Texte alternatif<Req /></Label>
+                  <Input
+                    id="a-image-alt"
+                    required
+                    value={form.image_alt}
+                    onChange={(e) => setForm({ ...form, image_alt: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-2">
               <Switch
