@@ -276,7 +276,11 @@ function Portfolio() {
         favorite: r.favorite ?? undefined,
         coauthor: r.coauthor ?? undefined,
         section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
+        imageUrl: r.image_url ?? undefined,
+        imageCredit: r.image_credit ?? undefined,
+        imageAlt: r.image_alt ?? undefined,
       });
+
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
       setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
       setAllArticles(
