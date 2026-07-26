@@ -627,14 +627,50 @@ function ArticleForm({
           favorite: initial.favorite,
           coauthor: initial.coauthor ?? "",
           is_published: initial.is_published,
+          image_url: initial.image_url ?? "",
+          image_credit: initial.image_credit ?? "",
+          image_alt: initial.image_alt ?? "",
         }
       : { ...emptyArticle },
   );
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [fetchingMeta, setFetchingMeta] = useState(false);
   const [metaMessage, setMetaMessage] = useState<string | null>(null);
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
+
+  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      setImageError(invalid);
+      return;
+    }
+    setImageError(null);
+    setUploading(true);
+    try {
+      const url = await uploadArticleImage(file);
+      setForm((f) => ({ ...f, image_url: url }));
+    } catch (err) {
+      setImageError(
+        "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function removeImage() {
+    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "" }));
+    setImageError(null);
+  }
+
+
 
   async function handleHrefBlur() {
     const url = form.href.trim();
