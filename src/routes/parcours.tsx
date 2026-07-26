@@ -193,7 +193,7 @@ function Section({
                 {e.period}
               </p>
               {e.type && (
-                <span className="self-start rounded-full bg-copper/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
+                <span className="self-start rounded-full bg-copper-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
                   {e.type}
                 </span>
               )}
@@ -205,7 +205,7 @@ function Section({
                   href={e.href}
                   className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
                 >
-                  <span className="border-b border-copper/30 transition group-hover:border-copper">
+                  <span className="border-b border-copper-200 transition group-hover:border-copper">
                     {e.role}
                   </span>
                 </a>

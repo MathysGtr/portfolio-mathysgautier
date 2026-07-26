@@ -398,7 +398,7 @@ function Portfolio() {
                 { alt: "France Télévisions", href: "/parcours" },
               ].map((l, i, arr) => (
                 <li key={l.alt} className="flex items-center gap-x-4">
-                  <span aria-hidden className="inline text-copper/80 sm:hidden">
+                  <span aria-hidden className="inline text-copper-500 sm:hidden">
                     •
                   </span>
                   <a
@@ -406,7 +406,7 @@ function Portfolio() {
                     aria-label={`Aller à la section ${l.alt}`}
                     className="group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
-                    <span className="border-b border-copper/30 transition group-hover:border-copper">{l.alt}</span>
+                    <span className="border-b border-copper-200 transition group-hover:border-copper">{l.alt}</span>
                   </a>
                   {i < arr.length - 1 && (
                     <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">

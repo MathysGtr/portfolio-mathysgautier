@@ -74,7 +74,7 @@ function Contact() {
             href="https://www.linkedin.com/in/mathys-gautier-45570a277"
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-8 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(196,122,61,0.5)]"
+            className="group mt-8 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
           >
             <svg
               aria-hidden
@@ -207,7 +207,7 @@ function Contact() {
             </div>
             <button
               type="submit"
-              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-foreground hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(196,122,61,0.55)]"
+              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-copper-700 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(25,121,172,0.55)]"
             >
               Envoyer
             </button>
