@@ -717,6 +717,11 @@ function ArticleForm({
       return;
     }
 
+    if (form.image_url && (!form.image_credit.trim() || !form.image_alt.trim())) {
+      toast.error("Crédit photo et texte alternatif sont obligatoires avec une image.");
+      return;
+    }
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
@@ -729,7 +734,11 @@ function ArticleForm({
       favorite: form.favorite,
       coauthor: form.coauthor.trim() || null,
       is_published: form.is_published,
+      image_url: form.image_url || null,
+      image_credit: form.image_url ? form.image_credit.trim() : null,
+      image_alt: form.image_url ? form.image_alt.trim() : null,
     };
+
     const req = initial
       ? supabase.from("articles").update(payload).eq("id", initial.id)
       : supabase.from("articles").insert(payload);
