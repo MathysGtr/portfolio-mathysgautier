@@ -216,7 +216,11 @@ const emptyArticle = {
   favorite: false,
   coauthor: "",
   is_published: false,
+  image_url: "",
+  image_credit: "",
+  image_alt: "",
 };
+
 
 function ArticlesSection() {
   const [rows, setRows] = useState<Article[] | null>(null);
