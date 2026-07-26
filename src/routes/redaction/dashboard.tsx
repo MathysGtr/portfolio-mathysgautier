@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
+import { uploadArticleImage, validateImageFile } from "@/lib/article-image";
+
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
