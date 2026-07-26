@@ -243,7 +243,7 @@ function Portfolio() {
       const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
         supabase
           .from("articles")
-          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor")
+          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt")
           .eq("is_published", true),
         supabase
           .from("instagram_posts")
