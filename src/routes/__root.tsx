@@ -136,7 +136,7 @@ function SiteHeader() {
                 className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
-                  className: "text-copper bg-copper/10",
+                  className: "text-copper bg-copper-50",
                 }}
               >
                 {item.label}
@@ -165,7 +165,7 @@ function SiteHeader() {
                   className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{
-                    className: "text-copper bg-copper/10",
+                    className: "text-copper bg-copper-50",
                   }}
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
@@ -197,7 +197,7 @@ function SiteHeader() {
                   className="flex flex-col items-center justify-center gap-1 rounded-full px-1 py-2 text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5"
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{
-                    className: "text-copper bg-copper/10",
+                    className: "text-copper bg-copper-50",
                   }}
                 >
                   <Icon className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.75} />
@@ -228,7 +228,7 @@ function SiteHeader() {
                   className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{
-                    className: "text-copper bg-copper/10",
+                    className: "text-copper bg-copper-50",
                   }}
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.75} />

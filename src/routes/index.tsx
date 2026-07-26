@@ -73,7 +73,7 @@ function Home() {
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               to="/portfolio"
-              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-foreground hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 sm:w-auto"
+              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-copper-700 hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 sm:w-auto"
             >
               Voir les articles parus
             </Link>
