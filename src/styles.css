@@ -50,10 +50,23 @@
 
 :root {
   --radius: 0.875rem;
-  /* Palette: Bleu Nuit & Cuivre — ivoire, encre bleu nuit, accent cuivre */
+  /* Palette: Bleu Nuit & Bleu accent — ivoire, encre bleu nuit, accent #1979ac */
   --paper: oklch(0.96 0.012 85);     /* ivoire chaud #f4f1ea */
   --ink: oklch(0.26 0.045 258);       /* bleu nuit #1c2a3f */
-  --copper: oklch(0.65 0.12 55);      /* cuivre #c47a3d */
+
+  /* Échelle d'accent (bleu #1979ac = palier 600) */
+  --copper-50: oklch(0.972 0.014 238.7);
+  --copper-100: oklch(0.938 0.03 238.7);
+  --copper-200: oklch(0.882 0.055 238.7);
+  --copper-300: oklch(0.808 0.082 238.7);
+  --copper-400: oklch(0.716 0.102 238.7);
+  --copper-500: oklch(0.632 0.112 238.7);
+  --copper-600: oklch(0.5484 0.1146 238.7); /* #1979ac */
+  --copper-700: oklch(0.468 0.1 238.7);
+  --copper-800: oklch(0.386 0.082 238.7);
+  --copper-900: oklch(0.31 0.064 238.7);
+
+  --copper: var(--copper-600);
   --stone: oklch(0.55 0.015 255);     /* gris pierre #5a6472 */
   --rule: oklch(0.86 0.015 80);
 
