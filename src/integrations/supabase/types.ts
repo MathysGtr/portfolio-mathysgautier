@@ -24,6 +24,9 @@ export type Database = {
           favorite: boolean
           href: string | null
           id: string
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
           is_published: boolean
           outlet: string
           section: string | null
@@ -39,6 +42,9 @@ export type Database = {
           favorite?: boolean
           href?: string | null
           id?: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
           is_published?: boolean
           outlet: string
           section?: string | null
@@ -54,6 +60,9 @@ export type Database = {
           favorite?: boolean
           href?: string | null
           id?: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
           is_published?: boolean
           outlet?: string
           section?: string | null

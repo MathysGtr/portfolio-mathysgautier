@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
+import { uploadArticleImage, validateImageFile } from "@/lib/article-image";
+
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -104,9 +106,13 @@ type Article = {
   favorite: boolean;
   coauthor: string | null;
   is_published: boolean;
+  image_url: string | null;
+  image_credit: string | null;
+  image_alt: string | null;
   created_at: string;
   updated_at: string;
 };
+
 
 type MediaOutlet = {
   id: string;
@@ -216,7 +222,11 @@ const emptyArticle = {
   favorite: false,
   coauthor: "",
   is_published: false,
+  image_url: "",
+  image_credit: "",
+  image_alt: "",
 };
+
 
 function ArticlesSection() {
   const [rows, setRows] = useState<Article[] | null>(null);
@@ -619,14 +629,50 @@ function ArticleForm({
           favorite: initial.favorite,
           coauthor: initial.coauthor ?? "",
           is_published: initial.is_published,
+          image_url: initial.image_url ?? "",
+          image_credit: initial.image_credit ?? "",
+          image_alt: initial.image_alt ?? "",
         }
       : { ...emptyArticle },
   );
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [fetchingMeta, setFetchingMeta] = useState(false);
   const [metaMessage, setMetaMessage] = useState<string | null>(null);
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
+
+  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      setImageError(invalid);
+      return;
+    }
+    setImageError(null);
+    setUploading(true);
+    try {
+      const url = await uploadArticleImage(file);
+      setForm((f) => ({ ...f, image_url: url }));
+    } catch (err) {
+      setImageError(
+        "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function removeImage() {
+    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "" }));
+    setImageError(null);
+  }
+
+
 
   async function handleHrefBlur() {
     const url = form.href.trim();
@@ -671,6 +717,11 @@ function ArticleForm({
       return;
     }
 
+    if (form.image_url && (!form.image_credit.trim() || !form.image_alt.trim())) {
+      toast.error("Crédit photo et texte alternatif sont obligatoires avec une image.");
+      return;
+    }
+
     setSaving(true);
     const payload = {
       title: form.title.trim(),
@@ -683,7 +734,11 @@ function ArticleForm({
       favorite: form.favorite,
       coauthor: form.coauthor.trim() || null,
       is_published: form.is_published,
+      image_url: form.image_url || null,
+      image_credit: form.image_url ? form.image_credit.trim() : null,
+      image_alt: form.image_url ? form.image_alt.trim() : null,
     };
+
     const req = initial
       ? supabase.from("articles").update(payload).eq("id", initial.id)
       : supabase.from("articles").insert(payload);
@@ -809,6 +864,76 @@ function ArticleForm({
               placeholder="Autres auteurs, séparés par des virgules"
             />
           </div>
+
+          <div className="space-y-3 rounded-md border border-border p-4">
+            <Label htmlFor="a-image">Image (PNG, JPG — 5 Mo max, convertie en WebP)</Label>
+            <input
+              ref={fileInputRef}
+              id="a-image"
+              type="file"
+              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+              className="hidden"
+              onChange={handleImagePick}
+            />
+            {form.image_url ? (
+              <div className="flex items-start gap-4">
+                <img
+                  src={form.image_url}
+                  alt={form.image_alt || "Aperçu de l'image"}
+                  className="h-24 w-32 rounded-md border border-border object-cover"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? "Envoi…" : "Remplacer"}
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={removeImage}>
+                    Retirer
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploading ? "Envoi…" : "Choisir une image"}
+              </Button>
+            )}
+            {imageError && <p className="text-xs text-destructive">{imageError}</p>}
+
+            {form.image_url && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="a-image-credit">Crédit photo<Req /></Label>
+                  <Input
+                    id="a-image-credit"
+                    required
+                    value={form.image_credit}
+                    onChange={(e) => setForm({ ...form, image_credit: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="a-image-alt">Texte alternatif<Req /></Label>
+                  <Input
+                    id="a-image-alt"
+                    required
+                    value={form.image_alt}
+                    onChange={(e) => setForm({ ...form, image_alt: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-6">
             <label className="flex items-center gap-2">
               <Switch
