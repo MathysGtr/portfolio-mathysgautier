@@ -50,6 +50,10 @@ interface Article {
   favorite?: boolean;
   coauthor?: string;
   section?: "Articles" | "Dossiers";
+  imageUrl?: string;
+  imageCredit?: string;
+  imageAlt?: string;
+
 }
 
 interface MediaOutlet {
