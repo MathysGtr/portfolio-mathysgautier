@@ -192,7 +192,23 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         <h3 className="mt-5 font-serif text-xl leading-snug decoration-copper underline-offset-4 group-hover:underline">
           {a.title}
         </h3>
+        {a.imageUrl && (
+          <figure className="mt-4">
+            <img
+              src={a.imageUrl}
+              alt={a.imageAlt ?? ""}
+              loading="lazy"
+              className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
+            />
+            {a.imageCredit && (
+              <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">
+                {a.imageCredit}
+              </figcaption>
+            )}
+          </figure>
+        )}
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
+
         {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
       </div>
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-copper underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
