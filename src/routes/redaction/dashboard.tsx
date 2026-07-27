@@ -188,6 +188,7 @@ function Dashboard() {
           <TabsTrigger value="podcast">Podcast</TabsTrigger>
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="projets">Projets</TabsTrigger>
+          <TabsTrigger value="parcours">Parcours</TabsTrigger>
         </TabsList>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
@@ -203,6 +204,9 @@ function Dashboard() {
         </TabsContent>
         <TabsContent value="projets" className="mt-6">
           <ProjetsSection />
+        </TabsContent>
+        <TabsContent value="parcours" className="mt-6">
+          <ParcoursSection />
         </TabsContent>
       </Tabs>
     </section>
