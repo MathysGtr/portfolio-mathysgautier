@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 
 export const Route = createFileRoute("/parcours")({
