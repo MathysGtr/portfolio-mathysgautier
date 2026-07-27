@@ -240,6 +240,14 @@ function Section({
 }
 
 function Parcours() {
+  const { data } = useSuspenseQuery(parcoursQueryOptions);
+  const entriesBy = (category: string) =>
+    data.entries.filter((e) => e.category === category).map(toEntry);
+  const factsBy = (category: string) =>
+    data.facts
+      .filter((f) => f.category === category)
+      .map((f) => ({ k: f.label, v: f.value }));
+
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <header className="mb-10 max-w-3xl">
@@ -269,10 +277,10 @@ function Parcours() {
         ))}
       </nav>
 
-      <Section id="journalisme" title="Expériences journalistiques" entries={journalisme} />
-      <Section id="autres" title="Autres expériences" entries={autres} />
-      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={engagements} />
-      <Section id="formations" title="Formations" entries={formations} />
+      <Section id="journalisme" title="Expériences journalistiques" entries={entriesBy("journalisme")} />
+      <Section id="autres" title="Autres expériences" entries={entriesBy("autres")} />
+      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={entriesBy("engagements")} />
+      <Section id="formations" title="Formations" entries={entriesBy("formations")} />
 
       <div
         id="competences"
@@ -280,11 +288,7 @@ function Parcours() {
       >
         <h2 className="font-serif text-3xl leading-tight">Compétences</h2>
         <dl className="grid gap-8 sm:grid-cols-2">
-          {[
-            { k: "Programmation", v: "R · Python · SQL" },
-            { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
-            { k: "Autre", v: "Permis B (en cours d’obtention)" },
-          ].map((c) => (
+          {factsBy("competences").map((c) => (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {c.k}
@@ -301,11 +305,7 @@ function Parcours() {
       >
         <h2 className="font-serif text-3xl leading-tight">Langues</h2>
         <dl className="grid gap-8 sm:grid-cols-2">
-          {[
-            { k: "Français", v: "Langue maternelle" },
-            { k: "Anglais", v: "Avancé — B2+ / C1" },
-            { k: "Italien", v: "Intermédiaire — B1+" },
-          ].map((c) => (
+          {factsBy("langues").map((c) => (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {c.k}
@@ -315,6 +315,7 @@ function Parcours() {
           ))}
         </dl>
       </div>
+
     </section>
   );
 }
