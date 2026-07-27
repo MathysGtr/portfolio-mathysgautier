@@ -35,6 +35,9 @@ interface Entry {
   href?: string;
 }
 
+/* ------------------------------------------------------------------
+   Ancien contenu codé en dur (conservé pour référence) :
+
 const journalisme: Entry[] = [
   {
     period: "Mai 2026 — Juillet 2026",
@@ -75,88 +78,87 @@ const journalisme: Entry[] = [
   },
 ];
 
-const autres: Entry[] = [
-  {
-    period: "Sept. 2025 — Mai 2026",
-    duration: "9 mois",
-    role: "Étudiant relais et ambassadeur",
-    place: "Université Paris Cité",
-    type: "job étudiant",
-    city: "Paris, 75013",
-    bullets: [
-      "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
-      "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
-    ],
-  },
-  {
-    period: "Mai 2023 — Avril 2024",
-    duration: "12 mois",
-    role: "Parcours civique",
-    place: "e-Enfance / 3018",
-    type: "stage",
-    city: "Paris, 75002",
-    bullets: [
-      "Collaboration à la construction du plaidoyer de l’association.",
-      "Support aux actions de communication et prise en charge de projets concernant les risques des usages numériques.",
-    ],
-  },
-];
+const autres: Entry[] = [ … Université Paris Cité, e-Enfance / 3018 … ];
+const engagements: Entry[] = [ … Sciences Po TV, Radio Germaine … ];
+const formations: Entry[] = [ … Sciences Po, University of Helsinki … ];
 
-const engagements: Entry[] = [
-  {
-    period: "Sept. 2025 — Mai 2026",
-    duration: "9 mois",
-    role: "Pôle « Chronique 2027 »",
-    place: "Sciences Po TV",
-    city: "Paris, 75007",
-    href: "/portfolio#section-chronique",
-    bullets: [
-      "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
-    ],
-  },
-  {
-    period: "Sept. 2024 — Mai 2025",
-    duration: "9 mois",
-    role: "Producteur du podcast « Abroad »",
-    place: "Radio Germaine",
-    city: "Paris, 75007",
-    href: "/portfolio#section-abroad",
-    bullets: [
-      "Préparation et animation de 18 émissions en autonomie.",
-      "Modernisation de la ligne éditoriale du podcast, davantage tournée vers l’actualité.",
-    ],
-  },
-];
+Les compétences et langues étaient également codées en dur :
+  { k: "Programmation", v: "R · Python · SQL" },
+  { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
+  { k: "Autre", v: "Permis B (en cours d’obtention)" },
+  { k: "Français", v: "Langue maternelle" },
+  { k: "Anglais", v: "Avancé — B2+ / C1" },
+  { k: "Italien", v: "Intermédiaire — B1+" },
 
-const formations: Entry[] = [
-  {
-    period: "2026 — 2028",
-    duration: "2 ans",
-    role: "Master de journalisme",
-    place: "École de Journalisme de Sciences Po Paris",
-    city: "Paris, 75007",
-    bullets: [],
+Ces données proviennent désormais de parcours_entries et parcours_facts.
+------------------------------------------------------------------ */
+
+type EntryRow = {
+  id: string;
+  category: string;
+  period: string;
+  duration: string | null;
+  role: string;
+  place: string;
+  type: string | null;
+  city: string | null;
+  logo_url: string | null;
+  logo_alt: string | null;
+  bullets: unknown;
+  href: string | null;
+  display_order: number;
+};
+
+type FactRow = {
+  id: string;
+  category: string;
+  label: string;
+  value: string;
+  display_order: number;
+};
+
+function toEntry(r: EntryRow): Entry {
+  return {
+    period: r.period,
+    duration: r.duration ?? undefined,
+    role: r.role,
+    place: r.place,
+    type: r.type ?? undefined,
+    city: r.city ?? undefined,
+    logo:
+      r.logo_url && r.logo_alt ? { url: r.logo_url, alt: r.logo_alt } : undefined,
+    bullets: Array.isArray(r.bullets)
+      ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string")
+      : [],
+    href: r.href ?? undefined,
+  };
+}
+
+const parcoursQueryOptions = queryOptions({
+  queryKey: ["parcours"],
+  queryFn: async () => {
+    const [entriesRes, factsRes] = await Promise.all([
+      supabase
+        .from("parcours_entries")
+        .select(
+          "id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order",
+        )
+        .eq("is_published", true)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("parcours_facts")
+        .select("id,category,label,value,display_order")
+        .eq("is_published", true)
+        .order("display_order", { ascending: true }),
+    ]);
+    if (entriesRes.error) throw entriesRes.error;
+    if (factsRes.error) throw factsRes.error;
+    return {
+      entries: (entriesRes.data ?? []) as EntryRow[],
+      facts: (factsRes.data ?? []) as FactRow[],
+    };
   },
-  {
-    period: "2022 — 2026",
-    duration: "4 ans",
-    role: "BASc « Algorithmes et décisions »",
-    place: "Sciences Po Paris & Université Paris Cité",
-    city: "Paris, 75007 & 75013",
-    bullets: [
-      "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
-      "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
-    ],
-  },
-  {
-    period: "2024 — 2025",
-    duration: "1 an",
-    role: "Échange universitaire — Politics, Media and Communication",
-    place: "University of Helsinki",
-    city: "Helsinki, Finlande",
-    bullets: [],
-  },
-];
+});
 
 const sections = [
   { id: "journalisme", label: "Expériences journalistiques" },
