@@ -194,6 +194,96 @@ export type Database = {
         }
         Relationships: []
       }
+      parcours_entries: {
+        Row: {
+          bullets: Json
+          category: string
+          city: string | null
+          created_at: string
+          display_order: number
+          duration: string | null
+          href: string | null
+          id: string
+          is_published: boolean
+          logo_alt: string | null
+          logo_url: string | null
+          period: string
+          place: string
+          role: string
+          type: string | null
+          updated_at: string
+        }
+        Insert: {
+          bullets?: Json
+          category: string
+          city?: string | null
+          created_at?: string
+          display_order?: number
+          duration?: string | null
+          href?: string | null
+          id?: string
+          is_published?: boolean
+          logo_alt?: string | null
+          logo_url?: string | null
+          period: string
+          place: string
+          role: string
+          type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bullets?: Json
+          category?: string
+          city?: string | null
+          created_at?: string
+          display_order?: number
+          duration?: string | null
+          href?: string | null
+          id?: string
+          is_published?: boolean
+          logo_alt?: string | null
+          logo_url?: string | null
+          period?: string
+          place?: string
+          role?: string
+          type?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      parcours_facts: {
+        Row: {
+          category: string
+          created_at: string
+          display_order: number
+          id: string
+          is_published: boolean
+          label: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_published?: boolean
+          label: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_published?: boolean
+          label?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       podcast_episodes: {
         Row: {
           apple_url: string | null
