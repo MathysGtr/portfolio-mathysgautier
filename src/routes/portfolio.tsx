@@ -407,8 +407,7 @@ function Portfolio() {
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes&nbsp;différentes productions
-              parues !
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes productions parues !
             </p>
           </div>
 
