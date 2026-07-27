@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 
 export const Route = createFileRoute("/parcours")({
@@ -20,6 +22,15 @@ export const Route = createFileRoute("/parcours")({
     ],
     links: [{ rel: "canonical", href: "/parcours" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Parcours,
 });
 
@@ -34,6 +45,9 @@ interface Entry {
   bullets: string[];
   href?: string;
 }
+
+/* ------------------------------------------------------------------
+   Ancien contenu codé en dur (conservé pour référence) :
 
 const journalisme: Entry[] = [
   {
@@ -75,88 +89,87 @@ const journalisme: Entry[] = [
   },
 ];
 
-const autres: Entry[] = [
-  {
-    period: "Sept. 2025 — Mai 2026",
-    duration: "9 mois",
-    role: "Étudiant relais et ambassadeur",
-    place: "Université Paris Cité",
-    type: "job étudiant",
-    city: "Paris, 75013",
-    bullets: [
-      "Accompagnement des étudiant·e·s sur les questions relatives aux bourses et au logement.",
-      "Contribution à l’organisation d’évènements visant à l’intégration des étudiant·e·s.",
-    ],
-  },
-  {
-    period: "Mai 2023 — Avril 2024",
-    duration: "12 mois",
-    role: "Parcours civique",
-    place: "e-Enfance / 3018",
-    type: "stage",
-    city: "Paris, 75002",
-    bullets: [
-      "Collaboration à la construction du plaidoyer de l’association.",
-      "Support aux actions de communication et prise en charge de projets concernant les risques des usages numériques.",
-    ],
-  },
-];
+const autres: Entry[] = [ … Université Paris Cité, e-Enfance / 3018 … ];
+const engagements: Entry[] = [ … Sciences Po TV, Radio Germaine … ];
+const formations: Entry[] = [ … Sciences Po, University of Helsinki … ];
 
-const engagements: Entry[] = [
-  {
-    period: "Sept. 2025 — Mai 2026",
-    duration: "9 mois",
-    role: "Pôle « Chronique 2027 »",
-    place: "Sciences Po TV",
-    city: "Paris, 75007",
-    href: "/portfolio#section-chronique",
-    bullets: [
-      "Réalisation de capsules vidéo sur les élections municipales de 2026 pour le compte Instagram du média.",
-    ],
-  },
-  {
-    period: "Sept. 2024 — Mai 2025",
-    duration: "9 mois",
-    role: "Producteur du podcast « Abroad »",
-    place: "Radio Germaine",
-    city: "Paris, 75007",
-    href: "/portfolio#section-abroad",
-    bullets: [
-      "Préparation et animation de 18 émissions en autonomie.",
-      "Modernisation de la ligne éditoriale du podcast, davantage tournée vers l’actualité.",
-    ],
-  },
-];
+Les compétences et langues étaient également codées en dur :
+  { k: "Programmation", v: "R · Python · SQL" },
+  { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
+  { k: "Autre", v: "Permis B (en cours d’obtention)" },
+  { k: "Français", v: "Langue maternelle" },
+  { k: "Anglais", v: "Avancé — B2+ / C1" },
+  { k: "Italien", v: "Intermédiaire — B1+" },
 
-const formations: Entry[] = [
-  {
-    period: "2026 — 2028",
-    duration: "2 ans",
-    role: "Master de journalisme",
-    place: "École de Journalisme de Sciences Po Paris",
-    city: "Paris, 75007",
-    bullets: [],
+Ces données proviennent désormais de parcours_entries et parcours_facts.
+------------------------------------------------------------------ */
+
+type EntryRow = {
+  id: string;
+  category: string;
+  period: string;
+  duration: string | null;
+  role: string;
+  place: string;
+  type: string | null;
+  city: string | null;
+  logo_url: string | null;
+  logo_alt: string | null;
+  bullets: unknown;
+  href: string | null;
+  display_order: number;
+};
+
+type FactRow = {
+  id: string;
+  category: string;
+  label: string;
+  value: string;
+  display_order: number;
+};
+
+function toEntry(r: EntryRow): Entry {
+  return {
+    period: r.period,
+    duration: r.duration ?? undefined,
+    role: r.role,
+    place: r.place,
+    type: r.type ?? undefined,
+    city: r.city ?? undefined,
+    logo:
+      r.logo_url && r.logo_alt ? { url: r.logo_url, alt: r.logo_alt } : undefined,
+    bullets: Array.isArray(r.bullets)
+      ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string")
+      : [],
+    href: r.href ?? undefined,
+  };
+}
+
+const parcoursQueryOptions = queryOptions({
+  queryKey: ["parcours"],
+  queryFn: async () => {
+    const [entriesRes, factsRes] = await Promise.all([
+      supabase
+        .from("parcours_entries")
+        .select(
+          "id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order",
+        )
+        .eq("is_published", true)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("parcours_facts")
+        .select("id,category,label,value,display_order")
+        .eq("is_published", true)
+        .order("display_order", { ascending: true }),
+    ]);
+    if (entriesRes.error) throw entriesRes.error;
+    if (factsRes.error) throw factsRes.error;
+    return {
+      entries: (entriesRes.data ?? []) as EntryRow[],
+      facts: (factsRes.data ?? []) as FactRow[],
+    };
   },
-  {
-    period: "2022 — 2026",
-    duration: "4 ans",
-    role: "BASc « Algorithmes et décisions »",
-    place: "Sciences Po Paris & Université Paris Cité",
-    city: "Paris, 75007 & 75013",
-    bullets: [
-      "Sciences Po Paris : GPA 4.0 / 4.0, mention « Cum Laude » (Top 10 %) en 2e année.",
-      "Université Paris Cité : mention « Très bien » en L1, L2 et L3.",
-    ],
-  },
-  {
-    period: "2024 — 2025",
-    duration: "1 an",
-    role: "Échange universitaire — Politics, Media and Communication",
-    place: "University of Helsinki",
-    city: "Helsinki, Finlande",
-    bullets: [],
-  },
-];
+});
 
 const sections = [
   { id: "journalisme", label: "Expériences journalistiques" },
@@ -224,7 +237,11 @@ function Section({
                   {e.bullets.map((b, i) => (
                     <li key={i} className="flex gap-3">
                       <span className="mt-2 h-px w-4 shrink-0 bg-foreground/40" aria-hidden />
-                      <span>{b}</span>
+                      <span
+                        className="[&_a]:border-b [&_a]:border-copper-200 [&_a]:transition hover:[&_a]:border-copper [&_p]:m-0"
+                        dangerouslySetInnerHTML={{ __html: b }}
+                      />
+
                     </li>
                   ))}
                 </ul>
@@ -238,6 +255,14 @@ function Section({
 }
 
 function Parcours() {
+  const { data } = useSuspenseQuery(parcoursQueryOptions);
+  const entriesBy = (category: string) =>
+    data.entries.filter((e) => e.category === category).map(toEntry);
+  const factsBy = (category: string) =>
+    data.facts
+      .filter((f) => f.category === category)
+      .map((f) => ({ k: f.label, v: f.value }));
+
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <header className="mb-10 max-w-3xl">
@@ -267,10 +292,10 @@ function Parcours() {
         ))}
       </nav>
 
-      <Section id="journalisme" title="Expériences journalistiques" entries={journalisme} />
-      <Section id="autres" title="Autres expériences" entries={autres} />
-      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={engagements} />
-      <Section id="formations" title="Formations" entries={formations} />
+      <Section id="journalisme" title="Expériences journalistiques" entries={entriesBy("journalisme")} />
+      <Section id="autres" title="Autres expériences" entries={entriesBy("autres")} />
+      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={entriesBy("engagements")} />
+      <Section id="formations" title="Formations" entries={entriesBy("formations")} />
 
       <div
         id="competences"
@@ -278,11 +303,7 @@ function Parcours() {
       >
         <h2 className="font-serif text-3xl leading-tight">Compétences</h2>
         <dl className="grid gap-8 sm:grid-cols-2">
-          {[
-            { k: "Programmation", v: "R · Python · SQL" },
-            { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
-            { k: "Autre", v: "Permis B (en cours d’obtention)" },
-          ].map((c) => (
+          {factsBy("competences").map((c) => (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {c.k}
@@ -299,11 +320,7 @@ function Parcours() {
       >
         <h2 className="font-serif text-3xl leading-tight">Langues</h2>
         <dl className="grid gap-8 sm:grid-cols-2">
-          {[
-            { k: "Français", v: "Langue maternelle" },
-            { k: "Anglais", v: "Avancé — B2+ / C1" },
-            { k: "Italien", v: "Intermédiaire — B1+" },
-          ].map((c) => (
+          {factsBy("langues").map((c) => (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
                 {c.k}
@@ -313,6 +330,7 @@ function Parcours() {
           ))}
         </dl>
       </div>
+
     </section>
   );
 }
