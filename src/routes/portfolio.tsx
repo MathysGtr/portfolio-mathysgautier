@@ -53,7 +53,6 @@ interface Article {
   imageUrl?: string;
   imageCredit?: string;
   imageAlt?: string;
-
 }
 
 interface MediaOutlet {
@@ -131,7 +130,6 @@ function formatDateLabel(iso: string): string {
   return `${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-
 function SectionHeader({
   eyebrow,
   title,
@@ -201,9 +199,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
               className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
             />
             {a.imageCredit && (
-              <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">
-                {a.imageCredit}
-              </figcaption>
+              <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">{a.imageCredit}</figcaption>
             )}
           </figure>
         )}
@@ -226,7 +222,6 @@ function sortDesc(list: Article[]) {
 }
 
 type Filter = "all" | "fav" | "gratuit" | "abonnes";
-
 
 function Portfolio() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -253,7 +248,9 @@ function Portfolio() {
           .order("created_at", { ascending: true }),
         supabase
           .from("podcast_episodes")
-          .select("episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at")
+          .select(
+            "episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at",
+          )
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
@@ -266,13 +263,13 @@ function Portfolio() {
       if (cancelled) return;
 
       const rows = articlesRes.data ?? [];
-      const mapArticle = (r: typeof rows[number]): Article => ({
+      const mapArticle = (r: (typeof rows)[number]): Article => ({
         title: r.title,
         excerpt: r.excerpt ?? "",
         href: r.href ?? "",
         date: r.date ?? "",
         dateLabel: formatDateLabel(r.date ?? ""),
-        access: ((r.access as Access | null) ?? "Gratuit"),
+        access: (r.access as Access | null) ?? "Gratuit",
         favorite: r.favorite ?? undefined,
         coauthor: r.coauthor ?? undefined,
         section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
@@ -283,9 +280,7 @@ function Portfolio() {
 
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
       setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
-      setAllArticles(
-        rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })),
-      );
+      setAllArticles(rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })));
       setOutlets((outletsRes.data ?? []) as MediaOutlet[]);
 
       setAllChroniques(
@@ -358,17 +353,25 @@ function Portfolio() {
     };
   }, [allArticles]);
 
-
   // Tri automatique des médias par la date la plus récente de leur contenu publié.
   // Un média sans contenu publié est retiré.
   const sortedOutlets = useMemo(() => {
     const maxDate = (o: MediaOutlet): string => {
       const dates: string[] =
         o.content_type === "articles"
-          ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date).filter(Boolean)
+          ? allArticles
+              .filter((a) => a.outlet === o.slug)
+              .map((a) => a.date)
+              .filter(Boolean)
           : o.content_type === "instagram"
-            ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date).filter(Boolean)
-            : allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date).filter(Boolean);
+            ? allChroniques
+                .filter((c) => c.outlet === o.slug)
+                .map((c) => c.date)
+                .filter(Boolean)
+            : allEpisodes
+                .filter((e) => e.outlet === o.slug)
+                .map((e) => e.date)
+                .filter(Boolean);
       if (dates.length === 0) return "";
       return dates.reduce((a, b) => (a > b ? a : b));
     };
@@ -378,8 +381,6 @@ function Portfolio() {
       .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0))
       .map((x) => x.o);
   }, [outlets, allArticles, allChroniques, allEpisodes]);
-
-
 
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
     <button
@@ -406,7 +407,7 @@ function Portfolio() {
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes&nbsp; différentes productions
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes&nbsp;différentes productions
               parues !
             </p>
           </div>
@@ -474,12 +475,7 @@ function Portfolio() {
             applyFilter(sortDesc(list.filter((a) => a.section === name)));
           return (
             <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader
-                eyebrow={o.eyebrow}
-                title={o.title}
-                place={o.place ?? undefined}
-                period={o.period}
-              />
+              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
               {hasSections ? (
                 <>
                   <div className="mt-10">
@@ -521,9 +517,7 @@ function Portfolio() {
                 </>
               ) : (
                 <div className="mt-10">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-                    Articles
-                  </p>
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
                   {listSorted.length === 0 ? (
                     <p className="mt-4 text-sm italic text-muted-foreground">
                       Aucun article ne correspond à ce filtre.
@@ -563,12 +557,7 @@ function Portfolio() {
           if (list.length === 0) return null;
           return (
             <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader
-                eyebrow={o.eyebrow}
-                title={o.title}
-                place={o.place ?? undefined}
-                period={o.period}
-              />
+              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
               <div className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
                   <article key={v.reelUrl} className="flex flex-col gap-4">
@@ -601,12 +590,7 @@ function Portfolio() {
           if (list.length === 0) return null;
           return (
             <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader
-                eyebrow={o.eyebrow}
-                title={o.title}
-                place={o.place ?? undefined}
-                period={o.period}
-              />
+              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
               <div className="mt-10 overflow-hidden border border-border">
                 <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
                   <div>
