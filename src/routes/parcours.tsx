@@ -22,6 +22,15 @@ export const Route = createFileRoute("/parcours")({
     ],
     links: [{ rel: "canonical", href: "/parcours" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Parcours,
 });
 
