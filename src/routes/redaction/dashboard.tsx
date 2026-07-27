@@ -47,6 +47,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { ParcoursSection } from "@/components/redaction/ParcoursSection";
 
 /** Small red asterisk marking a required field label. */
 function Req() {
