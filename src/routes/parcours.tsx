@@ -201,6 +201,7 @@ function Section({
   return (
     <div
       id={id}
+      data-parcours-section
       className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
     >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
@@ -208,6 +209,7 @@ function Section({
         {entries.map((e) => (
           <li
             key={`${e.role}-${e.period}`}
+            data-parcours-entry
             className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
           >
             <div className="flex flex-col gap-3">
