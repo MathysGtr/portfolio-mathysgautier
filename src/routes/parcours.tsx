@@ -244,13 +244,11 @@ function Section({
               {e.bullets.length > 0 && (
                 <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                   {e.bullets.map((b, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="mt-2 h-px w-4 shrink-0 bg-foreground/40" aria-hidden />
+                    <li key={i}>
                       <span
-                        className="[&_a]:border-b [&_a]:border-copper-200 [&_a]:transition hover:[&_a]:border-copper [&_p]:m-0"
+                        className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
                         dangerouslySetInnerHTML={{ __html: b }}
                       />
-
                     </li>
                   ))}
                 </ul>
