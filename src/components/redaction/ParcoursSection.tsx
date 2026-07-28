@@ -566,11 +566,59 @@ function EntryForm({
 
 /* ---------------- Compétences & langues ---------------- */
 
+function SortableFactRow({
+  fact,
+  onEdit,
+  onDelete,
+}: {
+  fact: ParcoursFact;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: fact.id });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`flex items-center gap-3 border-b px-3 py-2 last:border-b-0 ${
+        isDragging ? "bg-muted" : ""
+      }`}
+    >
+      <button
+        type="button"
+        className="cursor-grab text-muted-foreground active:cursor-grabbing"
+        aria-label="Réordonner"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{fact.label}</p>
+        <p className="truncate text-xs text-muted-foreground">{fact.value}</p>
+      </div>
+      {fact.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+      <Button size="sm" variant="outline" onClick={onEdit}>
+        Modifier
+      </Button>
+      <Button size="sm" variant="destructive" onClick={onDelete}>
+        Supprimer
+      </Button>
+    </div>
+  );
+}
+
 function FactsManager() {
   const [rows, setRows] = useState<ParcoursFact[] | null>(null);
   const [editing, setEditing] = useState<ParcoursFact | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+  );
 
   async function load() {
     const { data, error } = await supabase
@@ -598,6 +646,35 @@ function FactsManager() {
       setRows((prev) => prev?.filter((r) => r.id !== deleteId) ?? null);
     }
     setDeleteId(null);
+  }
+
+  async function handleDragEnd(event: DragEndEvent, category: string) {
+    const { active, over } = event;
+    if (!over || active.id === over.id || !rows) return;
+    const group = rows
+      .filter((r) => r.category === category)
+      .sort((a, b) => a.display_order - b.display_order);
+    const oldIndex = group.findIndex((r) => r.id === active.id);
+    const newIndex = group.findIndex((r) => r.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const reordered = arrayMove(group, oldIndex, newIndex).map((r, i) => ({
+      ...r,
+      display_order: i + 1,
+    }));
+    setRows((prev) => (prev ?? []).map((r) => reordered.find((x) => x.id === r.id) ?? r));
+    const results = await Promise.all(
+      reordered.map((r) =>
+        supabase
+          .from("parcours_facts")
+          .update({ display_order: r.display_order })
+          .eq("id", r.id),
+      ),
+    );
+    const failed = results.find((res) => res.error);
+    if (failed?.error) {
+      toast.error("Réordonnancement échoué : " + failed.error.message);
+      load();
+    }
   }
 
   return (
@@ -631,32 +708,25 @@ function FactsManager() {
                       Aucune entrée.
                     </p>
                   ) : (
-                    group.map((r) => (
-                      <div
-                        key={r.id}
-                        className="flex items-center gap-3 border-b px-3 py-2 last:border-b-0"
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={(e) => handleDragEnd(e, cat.value)}
+                    >
+                      <SortableContext
+                        items={group.map((r) => r.id)}
+                        strategy={verticalListSortingStrategy}
                       >
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium">{r.label}</p>
-                          <p className="truncate text-xs text-muted-foreground">{r.value}</p>
-                        </div>
-                        {r.is_published ? (
-                          <Badge>Publié</Badge>
-                        ) : (
-                          <Badge variant="secondary">Brouillon</Badge>
-                        )}
-                        <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
-                          Modifier
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => setDeleteId(r.id)}
-                        >
-                          Supprimer
-                        </Button>
-                      </div>
-                    ))
+                        {group.map((r) => (
+                          <SortableFactRow
+                            key={r.id}
+                            fact={r}
+                            onEdit={() => setEditing(r)}
+                            onDelete={() => setDeleteId(r.id)}
+                          />
+                        ))}
+                      </SortableContext>
+                    </DndContext>
                   )}
                 </div>
               </div>
@@ -695,6 +765,119 @@ function FactsManager() {
     </div>
   );
 }
+
+/* ---------------- Ordre des catégories ---------------- */
+
+export type ParcoursCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  display_order: number;
+};
+
+function SortableCategoryRow({ category }: { category: ParcoursCategory }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: category.id });
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`flex items-center gap-3 border-b px-3 py-2 last:border-b-0 ${
+        isDragging ? "bg-muted" : ""
+      }`}
+    >
+      <button
+        type="button"
+        className="cursor-grab text-muted-foreground active:cursor-grabbing"
+        aria-label="Réordonner"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+      <p className="min-w-0 flex-1 truncate text-sm font-medium">{category.label}</p>
+    </div>
+  );
+}
+
+function CategoriesManager() {
+  const [rows, setRows] = useState<ParcoursCategory[] | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+  );
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("parcours_categories")
+      .select("id,slug,label,display_order")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur de chargement : " + error.message);
+      return;
+    }
+    setRows(data as ParcoursCategory[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id || !rows) return;
+    const oldIndex = rows.findIndex((r) => r.id === active.id);
+    const newIndex = rows.findIndex((r) => r.id === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+    const reordered = arrayMove(rows, oldIndex, newIndex).map((r, i) => ({
+      ...r,
+      display_order: i + 1,
+    }));
+    setRows(reordered);
+    const results = await Promise.all(
+      reordered.map((r) =>
+        supabase
+          .from("parcours_categories")
+          .update({ display_order: r.display_order })
+          .eq("id", r.id),
+      ),
+    );
+    const failed = results.find((res) => res.error);
+    if (failed?.error) {
+      toast.error("Réordonnancement échoué : " + failed.error.message);
+      load();
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="text-lg font-medium">Ordre des catégories</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Glissez pour définir l’ordre des grandes sections sur la page Parcours.
+      </p>
+      {rows === null ? (
+        <p className="mt-4 text-sm text-muted-foreground">Chargement…</p>
+      ) : (
+        <div className="mt-4 rounded-md border">
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={rows.map((r) => r.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              {rows.map((r) => (
+                <SortableCategoryRow key={r.id} category={r} />
+              ))}
+            </SortableContext>
+          </DndContext>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function FactForm({
   initial,
