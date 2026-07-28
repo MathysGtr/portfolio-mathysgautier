@@ -306,9 +306,20 @@ function Parcours() {
         ))}
       </nav>
 
-      {data.categories.map((c) => (
-        <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
-      ))}
+      <div ref={timelineRef} className="relative pl-6 sm:pl-8">
+        <div
+          className="pointer-events-none absolute left-0 top-0 h-full w-px bg-border"
+          aria-hidden
+        >
+          <div
+            data-parcours-line
+            className="h-full w-px origin-top bg-copper-300"
+          />
+        </div>
+        {data.categories.map((c) => (
+          <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
+        ))}
+      </div>
 
 
       <div
