@@ -227,7 +227,7 @@ function Section({
                   href={e.href}
                   className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
                 >
-                  <span className="border-b border-copper-200 transition group-hover:border-copper">
+                  <span className="border-b border-border transition group-hover:border-muted-foreground">
                     {e.role}
                   </span>
                 </a>
