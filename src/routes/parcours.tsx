@@ -145,10 +145,17 @@ function toEntry(r: EntryRow): Entry {
   };
 }
 
+type CategoryRow = {
+  id: string;
+  slug: string;
+  label: string;
+  display_order: number;
+};
+
 const parcoursQueryOptions = queryOptions({
   queryKey: ["parcours"],
   queryFn: async () => {
-    const [entriesRes, factsRes] = await Promise.all([
+    const [entriesRes, factsRes, categoriesRes] = await Promise.all([
       supabase
         .from("parcours_entries")
         .select(
@@ -161,21 +168,23 @@ const parcoursQueryOptions = queryOptions({
         .select("id,category,label,value,display_order")
         .eq("is_published", true)
         .order("display_order", { ascending: true }),
+      supabase
+        .from("parcours_categories")
+        .select("id,slug,label,display_order")
+        .order("display_order", { ascending: true }),
     ]);
     if (entriesRes.error) throw entriesRes.error;
     if (factsRes.error) throw factsRes.error;
+    if (categoriesRes.error) throw categoriesRes.error;
     return {
       entries: (entriesRes.data ?? []) as EntryRow[],
       facts: (factsRes.data ?? []) as FactRow[],
+      categories: (categoriesRes.data ?? []) as CategoryRow[],
     };
   },
 });
 
-const sections = [
-  { id: "journalisme", label: "Expériences journalistiques" },
-  { id: "autres", label: "Autres expériences" },
-  { id: "engagements", label: "Engagements bénévoles dans les médias" },
-  { id: "formations", label: "Formations" },
+const factSections = [
   { id: "competences", label: "Compétences" },
   { id: "langues", label: "Langues" },
 ];
@@ -218,7 +227,7 @@ function Section({
                   href={e.href}
                   className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
                 >
-                  <span className="border-b border-copper-200 transition group-hover:border-copper">
+                  <span className="border-b border-border transition group-hover:border-muted-foreground">
                     {e.role}
                   </span>
                 </a>
@@ -235,13 +244,11 @@ function Section({
               {e.bullets.length > 0 && (
                 <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                   {e.bullets.map((b, i) => (
-                    <li key={i} className="flex gap-3">
-                      <span className="mt-2 h-px w-4 shrink-0 bg-foreground/40" aria-hidden />
+                    <li key={i}>
                       <span
-                        className="[&_a]:border-b [&_a]:border-copper-200 [&_a]:transition hover:[&_a]:border-copper [&_p]:m-0"
+                        className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
                         dangerouslySetInnerHTML={{ __html: b }}
                       />
-
                     </li>
                   ))}
                 </ul>
@@ -262,6 +269,11 @@ function Parcours() {
     data.facts
       .filter((f) => f.category === category)
       .map((f) => ({ k: f.label, v: f.value }));
+
+  const sections = [
+    ...data.categories.map((c) => ({ id: c.slug, label: c.label })),
+    ...factSections,
+  ];
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
@@ -292,10 +304,10 @@ function Parcours() {
         ))}
       </nav>
 
-      <Section id="journalisme" title="Expériences journalistiques" entries={entriesBy("journalisme")} />
-      <Section id="autres" title="Autres expériences" entries={entriesBy("autres")} />
-      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={entriesBy("engagements")} />
-      <Section id="formations" title="Formations" entries={entriesBy("formations")} />
+      {data.categories.map((c) => (
+        <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
+      ))}
+
 
       <div
         id="competences"

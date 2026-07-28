@@ -194,6 +194,33 @@ export type Database = {
         }
         Relationships: []
       }
+      parcours_categories: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          label: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          label: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          label?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       parcours_entries: {
         Row: {
           bullets: Json

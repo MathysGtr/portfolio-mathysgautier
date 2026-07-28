@@ -187,7 +187,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
             <span className="rounded-full border border-border px-2 py-0.5">{a.access}</span>
           </span>
         </div>
-        <h3 className="mt-5 font-serif text-xl leading-snug decoration-copper underline-offset-4 group-hover:underline">
+        <h3 className="mt-5 font-serif text-xl leading-snug decoration-muted-foreground underline-offset-4 group-hover:underline">
           {a.title}
         </h3>
         {a.imageUrl && (
@@ -207,7 +207,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
 
         {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
       </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-copper underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
+      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
         Lire l’article
       </p>
     </a>
@@ -430,7 +430,7 @@ function Portfolio() {
                     aria-label={`Aller à la section ${l.alt}`}
                     className="group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
-                    <span className="border-b border-copper-200 transition group-hover:border-copper">{l.alt}</span>
+                    <span className="border-b border-border transition group-hover:border-muted-foreground">{l.alt}</span>
                   </a>
                   {i < arr.length - 1 && (
                     <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
