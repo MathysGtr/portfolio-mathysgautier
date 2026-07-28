@@ -272,7 +272,7 @@ function Parcours() {
   useEffect(() => {
     const root = timelineRef.current;
     if (!root) return;
-    let mm: { revert: () => void } | undefined;
+    let mm: ReturnType<typeof import("gsap").gsap.matchMedia> | undefined;
     let cancelled = false;
 
     (async () => {
