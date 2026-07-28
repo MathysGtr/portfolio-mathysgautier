@@ -266,6 +266,99 @@ function Section({
 
 function Parcours() {
   const { data } = useSuspenseQuery(parcoursQueryOptions);
+  const timelineRef = useRef<HTMLDivElement>(null);
+
+  // Scrollytelling GSAP + ScrollTrigger (page /parcours uniquement)
+  useEffect(() => {
+    const root = timelineRef.current;
+    if (!root) return;
+    let mm: { revert: () => void } | undefined;
+    let cancelled = false;
+
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      mm = gsap.matchMedia();
+      mm.add(
+        {
+          desktop: "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+          small: "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+          reduced: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { desktop, reduced } = context.conditions as Record<string, boolean>;
+          const line = root.querySelector<HTMLElement>("[data-parcours-line]");
+          const sections = gsap.utils.toArray<HTMLElement>("[data-parcours-section]", root);
+          const allEntries = root.querySelectorAll<HTMLElement>("[data-parcours-entry]");
+
+          if (reduced) {
+            if (line) gsap.set(line, { scaleY: 1 });
+            gsap.set(allEntries, { opacity: 1, y: 0, clearProps: "transform" });
+            return;
+          }
+
+          if (line) {
+            gsap.fromTo(
+              line,
+              { scaleY: 0 },
+              {
+                scaleY: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: root,
+                  start: "top 80%",
+                  end: "bottom bottom",
+                  scrub: true,
+                },
+              },
+            );
+          }
+
+          sections.forEach((section) => {
+            const entries = section.querySelectorAll<HTMLElement>("[data-parcours-entry]");
+            if (!entries.length) return;
+            gsap.set(entries, { opacity: 0, y: 24 });
+
+            gsap.timeline({
+              scrollTrigger: desktop
+                ? {
+                    trigger: section,
+                    start: "top top+=96",
+                    end: "+=60%",
+                    pin: true,
+                    pinSpacing: true,
+                    anticipatePin: 1,
+                    toggleActions: "play none none reverse",
+                  }
+                : {
+                    trigger: section,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse",
+                  },
+            }).to(entries, {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              stagger: 0.12,
+              ease: "power2.out",
+            });
+          });
+        },
+      );
+      ScrollTrigger.refresh();
+    })();
+
+    return () => {
+      cancelled = true;
+      mm?.revert();
+    };
+  }, [data]);
+
   const entriesBy = (category: string) =>
     data.entries.filter((e) => e.category === category).map(toEntry);
   const factsBy = (category: string) =>
