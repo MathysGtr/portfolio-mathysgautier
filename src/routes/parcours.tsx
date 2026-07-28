@@ -145,10 +145,17 @@ function toEntry(r: EntryRow): Entry {
   };
 }
 
+type CategoryRow = {
+  id: string;
+  slug: string;
+  label: string;
+  display_order: number;
+};
+
 const parcoursQueryOptions = queryOptions({
   queryKey: ["parcours"],
   queryFn: async () => {
-    const [entriesRes, factsRes] = await Promise.all([
+    const [entriesRes, factsRes, categoriesRes] = await Promise.all([
       supabase
         .from("parcours_entries")
         .select(
@@ -161,21 +168,23 @@ const parcoursQueryOptions = queryOptions({
         .select("id,category,label,value,display_order")
         .eq("is_published", true)
         .order("display_order", { ascending: true }),
+      supabase
+        .from("parcours_categories")
+        .select("id,slug,label,display_order")
+        .order("display_order", { ascending: true }),
     ]);
     if (entriesRes.error) throw entriesRes.error;
     if (factsRes.error) throw factsRes.error;
+    if (categoriesRes.error) throw categoriesRes.error;
     return {
       entries: (entriesRes.data ?? []) as EntryRow[],
       facts: (factsRes.data ?? []) as FactRow[],
+      categories: (categoriesRes.data ?? []) as CategoryRow[],
     };
   },
 });
 
-const sections = [
-  { id: "journalisme", label: "Expériences journalistiques" },
-  { id: "autres", label: "Autres expériences" },
-  { id: "engagements", label: "Engagements bénévoles dans les médias" },
-  { id: "formations", label: "Formations" },
+const factSections = [
   { id: "competences", label: "Compétences" },
   { id: "langues", label: "Langues" },
 ];
