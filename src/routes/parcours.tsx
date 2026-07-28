@@ -270,6 +270,11 @@ function Parcours() {
       .filter((f) => f.category === category)
       .map((f) => ({ k: f.label, v: f.value }));
 
+  const sections = [
+    ...data.categories.map((c) => ({ id: c.slug, label: c.label })),
+    ...factSections,
+  ];
+
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <header className="mb-10 max-w-3xl">
@@ -299,10 +304,10 @@ function Parcours() {
         ))}
       </nav>
 
-      <Section id="journalisme" title="Expériences journalistiques" entries={entriesBy("journalisme")} />
-      <Section id="autres" title="Autres expériences" entries={entriesBy("autres")} />
-      <Section id="engagements" title="Engagements bénévoles dans les médias" entries={entriesBy("engagements")} />
-      <Section id="formations" title="Formations" entries={entriesBy("formations")} />
+      {data.categories.map((c) => (
+        <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
+      ))}
+
 
       <div
         id="competences"
