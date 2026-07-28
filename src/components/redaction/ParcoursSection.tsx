@@ -108,6 +108,7 @@ function toBullets(raw: unknown): string[] {
 export function ParcoursSection() {
   return (
     <div className="space-y-12">
+      <CategoriesManager />
       <EntriesManager />
       <FactsManager />
     </div>
