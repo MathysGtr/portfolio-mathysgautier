@@ -2436,15 +2436,39 @@ function ProjetForm({
 
           {form.visualization_type === "instagram" ? (
             <div className="space-y-2">
-              <Label htmlFor="p-insta">Lien du post / reel Instagram</Label>
-              <Input
-                id="p-insta"
-                type="url"
-                value={form.instagram_url}
-                onChange={(e) => setForm({ ...form, instagram_url: e.target.value })}
-                placeholder="https://www.instagram.com/reel/…"
+              <Label htmlFor="p-insta-embed">Code d’intégration Instagram</Label>
+              <Textarea
+                id="p-insta-embed"
+                rows={4}
+                className="font-mono text-xs"
+                value={instaRaw}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setInstaRaw(v);
+                  if (!v.trim()) {
+                    setInstaError(null);
+                    return;
+                  }
+                  const url = parseInstagramEmbed(v);
+                  if (url) {
+                    setInstaError(null);
+                    setForm((f) => ({ ...f, instagram_url: url }));
+                  } else {
+                    setInstaError(
+                      "Code d’intégration invalide : attribut data-instgrm-permalink introuvable.",
+                    );
+                  }
+                }}
+                placeholder='<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/…">…</blockquote><script async src="//www.instagram.com/embed.js"></script>'
               />
+              {instaError && <p className="text-xs text-destructive">{instaError}</p>}
+              {form.instagram_url && (
+                <p className="text-xs text-muted-foreground break-all">
+                  URL enregistrée : {form.instagram_url}
+                </p>
+              )}
             </div>
+
           ) : (
             <div className="rounded-md border p-3 space-y-3 bg-muted/30">
               <div className="space-y-1">
