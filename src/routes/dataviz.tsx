@@ -107,17 +107,22 @@ function Dataviz() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
-      <header className="max-w-3xl">
-        <p className="eyebrow text-copper">Dataviz</p>
-        <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Visualisations de <em className="text-copper">données</em>
-        </h1>
-        <p className="mt-6 text-muted-foreground">
-          Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies
-          pour mieux contextualiser et expliquer des phénomènes ... à condition que les données soient publiques et
-          accessibles ! #ViveLOpenData{" "}
-        </p>
-      </header>
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
+        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <header className="max-w-3xl px-8 py-14 sm:px-12 sm:py-16">
+          <p className="eyebrow text-copper">Dataviz</p>
+          <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+            Visualisations de <em className="text-copper">données</em>
+          </h1>
+          <p className="mt-6 text-muted-foreground">
+            Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies
+            pour mieux contextualiser et expliquer des phénomènes ... à condition que les données soient publiques et
+            accessibles ! #ViveLOpenData{" "}
+          </p>
+        </header>
+      </div>
+
 
       {projects.map((project) => {
         const eyebrow = [project.publication_type?.toUpperCase(), project.date_label]

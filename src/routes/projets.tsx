@@ -25,18 +25,23 @@ export const Route = createFileRoute("/projets")({
 function Projets() {
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
-      <header className="max-w-3xl">
-        <p className="eyebrow text-copper">L’envers du décor</p>
-        <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
-          Projets, <em className="text-copper">brouillons</em> &amp; ratures
-        </h1>
-        <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-          Sont rassemblées ici mes productions réalisées en dehors des
-          rédactions&nbsp;: exercices de cours, expérimentations et projets plus
-          personnels — jamais publiés dans un média — mais assez révélatrices de
-          mon ambition et de mon approche !
-        </p>
-      </header>
+      <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
+        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <header className="max-w-3xl px-8 py-14 sm:px-12 sm:py-16">
+          <p className="eyebrow text-copper">L’envers du décor</p>
+          <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+            Projets, <em className="text-copper">brouillons</em> &amp; ratures
+          </h1>
+          <p className="mt-6 text-base leading-relaxed text-muted-foreground">
+            Sont rassemblées ici mes productions réalisées en dehors des
+            rédactions&nbsp;: exercices de cours, expérimentations et projets plus
+            personnels — jamais publiés dans un média — mais assez révélatrices de
+            mon ambition et de mon approche !
+          </p>
+        </header>
+      </div>
+
 
       <div className="mt-16 border-t border-border pt-16">
         <p className="eyebrow">Bientôt en ligne</p>
