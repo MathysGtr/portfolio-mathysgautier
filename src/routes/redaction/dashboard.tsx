@@ -1682,16 +1682,39 @@ function InstagramForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="i-url">Lien du post / reel Instagram<Req /></Label>
-            <Input
-              id="i-url"
-              type="url"
-              required
-              value={form.reel_url}
-              onChange={(e) => setForm({ ...form, reel_url: e.target.value })}
-              placeholder="https://www.instagram.com/reel/…"
+            <Label htmlFor="i-embed">Code d’intégration Instagram<Req /></Label>
+            <Textarea
+              id="i-embed"
+              rows={4}
+              className="font-mono text-xs"
+              value={embedRaw}
+              onChange={(e) => {
+                const v = e.target.value;
+                setEmbedRaw(v);
+                if (!v.trim()) {
+                  setEmbedError(null);
+                  return;
+                }
+                const url = parseInstagramEmbed(v);
+                if (url) {
+                  setEmbedError(null);
+                  setForm((f) => ({ ...f, reel_url: url }));
+                } else {
+                  setEmbedError(
+                    "Code d’intégration invalide : attribut data-instgrm-permalink introuvable.",
+                  );
+                }
+              }}
+              placeholder='<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/…">…</blockquote><script async src="//www.instagram.com/embed.js"></script>'
             />
+            {embedError && <p className="text-xs text-destructive">{embedError}</p>}
+            {form.reel_url && (
+              <p className="text-xs text-muted-foreground break-all">
+                URL enregistrée : {form.reel_url}
+              </p>
+            )}
           </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
