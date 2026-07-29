@@ -6,6 +6,8 @@ import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
+import { useImageProtection } from "@/hooks/use-image-protection";
+
 
 function NotFoundComponent() {
   return (
@@ -277,6 +279,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hideChrome = pathname.startsWith("/redaction");
+  useImageProtection();
+
+
 
   return (
     <QueryClientProvider client={queryClient}>
