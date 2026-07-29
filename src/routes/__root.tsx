@@ -277,6 +277,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hideChrome = pathname.startsWith("/redaction");
+  useImageProtection();
+
+
 
   return (
     <QueryClientProvider client={queryClient}>
