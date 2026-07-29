@@ -2325,6 +2325,8 @@ function ProjetForm({
     };
   });
   const [saving, setSaving] = useState(false);
+  const [instaRaw, setInstaRaw] = useState("");
+  const [instaError, setInstaError] = useState<string | null>(null);
 
   function handleEmbedBlur() {
     if (!form.chart_embed.trim()) return;
