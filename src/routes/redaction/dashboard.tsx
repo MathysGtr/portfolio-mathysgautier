@@ -1627,9 +1627,16 @@ function InstagramForm({
       : { ...emptyInstagram },
   );
   const [saving, setSaving] = useState(false);
+  const [embedRaw, setEmbedRaw] = useState("");
+  const [embedError, setEmbedError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.reel_url) {
+      setEmbedError("Colle le code d’intégration Instagram pour extraire l’URL du post.");
+      toast.error("Code d’intégration Instagram manquant ou invalide.");
+      return;
+    }
     if (!form.date) {
       toast.error("La date de publication est obligatoire.");
       return;
