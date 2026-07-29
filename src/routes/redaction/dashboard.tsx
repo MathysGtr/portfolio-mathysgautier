@@ -969,6 +969,21 @@ function ArticleForm({
   );
 }
 
+/* ---------------- Instagram embed parsing ---------------- */
+
+export function parseInstagramEmbed(raw: string): string | null {
+  if (!raw) return null;
+  const m = raw.match(/data-instgrm-permalink\s*=\s*["']([^"']+)["']/i);
+  if (!m) return null;
+  try {
+    const u = new URL(m[1]);
+    if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return null;
+    return `https://www.instagram.com${u.pathname.replace(/\/+$/, "")}/`;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------------- Dataviz ---------------- */
 
 function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
@@ -1612,9 +1627,16 @@ function InstagramForm({
       : { ...emptyInstagram },
   );
   const [saving, setSaving] = useState(false);
+  const [embedRaw, setEmbedRaw] = useState("");
+  const [embedError, setEmbedError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.reel_url) {
+      setEmbedError("Colle le code d’intégration Instagram pour extraire l’URL du post.");
+      toast.error("Code d’intégration Instagram manquant ou invalide.");
+      return;
+    }
     if (!form.date) {
       toast.error("La date de publication est obligatoire.");
       return;
@@ -1667,16 +1689,39 @@ function InstagramForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="i-url">Lien du post / reel Instagram<Req /></Label>
-            <Input
-              id="i-url"
-              type="url"
-              required
-              value={form.reel_url}
-              onChange={(e) => setForm({ ...form, reel_url: e.target.value })}
-              placeholder="https://www.instagram.com/reel/…"
+            <Label htmlFor="i-embed">Code d’intégration Instagram<Req /></Label>
+            <Textarea
+              id="i-embed"
+              rows={4}
+              className="font-mono text-xs"
+              value={embedRaw}
+              onChange={(e) => {
+                const v = e.target.value;
+                setEmbedRaw(v);
+                if (!v.trim()) {
+                  setEmbedError(null);
+                  return;
+                }
+                const url = parseInstagramEmbed(v);
+                if (url) {
+                  setEmbedError(null);
+                  setForm((f) => ({ ...f, reel_url: url }));
+                } else {
+                  setEmbedError(
+                    "Code d’intégration invalide : attribut data-instgrm-permalink introuvable.",
+                  );
+                }
+              }}
+              placeholder='<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/…">…</blockquote><script async src="//www.instagram.com/embed.js"></script>'
             />
+            {embedError && <p className="text-xs text-destructive">{embedError}</p>}
+            {form.reel_url && (
+              <p className="text-xs text-muted-foreground break-all">
+                URL enregistrée : {form.reel_url}
+              </p>
+            )}
           </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
@@ -2280,6 +2325,8 @@ function ProjetForm({
     };
   });
   const [saving, setSaving] = useState(false);
+  const [instaRaw, setInstaRaw] = useState("");
+  const [instaError, setInstaError] = useState<string | null>(null);
 
   function handleEmbedBlur() {
     if (!form.chart_embed.trim()) return;
@@ -2391,15 +2438,39 @@ function ProjetForm({
 
           {form.visualization_type === "instagram" ? (
             <div className="space-y-2">
-              <Label htmlFor="p-insta">Lien du post / reel Instagram</Label>
-              <Input
-                id="p-insta"
-                type="url"
-                value={form.instagram_url}
-                onChange={(e) => setForm({ ...form, instagram_url: e.target.value })}
-                placeholder="https://www.instagram.com/reel/…"
+              <Label htmlFor="p-insta-embed">Code d’intégration Instagram</Label>
+              <Textarea
+                id="p-insta-embed"
+                rows={4}
+                className="font-mono text-xs"
+                value={instaRaw}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setInstaRaw(v);
+                  if (!v.trim()) {
+                    setInstaError(null);
+                    return;
+                  }
+                  const url = parseInstagramEmbed(v);
+                  if (url) {
+                    setInstaError(null);
+                    setForm((f) => ({ ...f, instagram_url: url }));
+                  } else {
+                    setInstaError(
+                      "Code d’intégration invalide : attribut data-instgrm-permalink introuvable.",
+                    );
+                  }
+                }}
+                placeholder='<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/…">…</blockquote><script async src="//www.instagram.com/embed.js"></script>'
               />
+              {instaError && <p className="text-xs text-destructive">{instaError}</p>}
+              {form.instagram_url && (
+                <p className="text-xs text-muted-foreground break-all">
+                  URL enregistrée : {form.instagram_url}
+                </p>
+              )}
             </div>
+
           ) : (
             <div className="rounded-md border p-3 space-y-3 bg-muted/30">
               <div className="space-y-1">

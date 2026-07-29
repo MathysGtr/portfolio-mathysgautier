@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/components/CommandPalette";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -610,17 +611,48 @@ function Portfolio() {
                         i !== list.length - 1 ? "border-b border-border" : ""
                       }`}
                     >
-                      <a
-                        href={ep.apple}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
-                        aria-label={`Écouter ${ep.title} sur Apple Podcasts`}
-                      >
-                        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      </a>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <button
+                            type="button"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
+                            aria-label={`Écouter ${ep.title}`}
+                          >
+                            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start" className="w-56 p-2">
+                          <div className="flex flex-col">
+                            {ep.apple && (
+                              <a
+                                href={ep.apple}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                              >
+                                Écouter sur Apple Podcasts
+                              </a>
+                            )}
+                            {ep.spotify && (
+                              <a
+                                href={ep.spotify}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                              >
+                                Écouter sur Spotify
+                              </a>
+                            )}
+                            {!ep.apple && !ep.spotify && (
+                              <p className="px-3 py-2 text-sm text-muted-foreground">
+                                Lien d’écoute bientôt disponible.
+                              </p>
+                            )}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                       <div className="min-w-0">
                         <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
                           {ep.n}
@@ -641,26 +673,9 @@ function Portfolio() {
                       </div>
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                         <span>{ep.duration}</span>
-                        <div className="flex items-center gap-3">
-                          <a
-                            href={ep.spotify}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
-                          >
-                            Spotify
-                          </a>
-                          <a
-                            href={ep.apple}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="border-b border-muted-foreground hover:border-foreground hover:text-foreground"
-                          >
-                            Apple Podcasts
-                          </a>
-                        </div>
                       </div>
                     </li>
+
                   ))}
                 </ol>
               </div>
