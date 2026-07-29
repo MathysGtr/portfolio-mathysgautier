@@ -969,6 +969,21 @@ function ArticleForm({
   );
 }
 
+/* ---------------- Instagram embed parsing ---------------- */
+
+export function parseInstagramEmbed(raw: string): string | null {
+  if (!raw) return null;
+  const m = raw.match(/data-instgrm-permalink\s*=\s*["']([^"']+)["']/i);
+  if (!m) return null;
+  try {
+    const u = new URL(m[1]);
+    if (!/(^|\.)instagram\.com$/i.test(u.hostname)) return null;
+    return `https://www.instagram.com${u.pathname.replace(/\/+$/, "")}/`;
+  } catch {
+    return null;
+  }
+}
+
 /* ---------------- Dataviz ---------------- */
 
 function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
