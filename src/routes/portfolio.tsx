@@ -583,15 +583,25 @@ function Portfolio() {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length === 0) return null;
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               <div className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
-                  <article key={v.reelUrl} className="flex flex-col gap-4">
-                    <div className="flex justify-center">
-                      <InstagramEmbed url={v.reelUrl} title={v.title} />
-                    </div>
-                  </article>
+                  <Reveal key={v.reelUrl}>
+                    <article className="flex flex-col gap-4">
+                      <div className="flex justify-center">
+                        <InstagramEmbed url={v.reelUrl} title={v.title} />
+                      </div>
+                    </article>
+                  </Reveal>
                 ))}
               </div>
               {footer && (
