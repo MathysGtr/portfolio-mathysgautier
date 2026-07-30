@@ -719,7 +719,7 @@ function Portfolio() {
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                         <span>{ep.duration}</span>
                       </div>
-                    </li>
+                    </RevealLi>
 
                   ))}
                 </ol>
