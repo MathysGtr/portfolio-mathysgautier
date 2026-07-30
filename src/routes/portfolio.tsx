@@ -1,9 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/components/CommandPalette";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
+
+/** <li> avec fondu à l'entrée dans le viewport (désactivé si prefers-reduced-motion). */
+function RevealLi({
+  id,
+  className = "",
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const { ref, className: revealClass } = useReveal<HTMLLIElement>();
+  return (
+    <li ref={ref} id={id} className={`${className} ${revealClass}`}>
+      {children}
+    </li>
+  );
+}
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
