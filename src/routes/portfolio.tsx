@@ -650,7 +650,7 @@ function Portfolio() {
                 </div>
                 <ol>
                   {list.map((ep, i) => (
-                    <li
+                    <RevealLi
                       key={ep.n}
                       className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-secondary/50 sm:gap-6 ${
                         i !== list.length - 1 ? "border-b border-border" : ""
@@ -737,7 +737,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
