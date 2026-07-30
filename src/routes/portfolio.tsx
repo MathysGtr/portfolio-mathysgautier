@@ -1,9 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/components/CommandPalette";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
+
+/** <li> avec fondu à l'entrée dans le viewport (désactivé si prefers-reduced-motion). */
+function RevealLi({
+  id,
+  className = "",
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const { ref, className: revealClass } = useReveal<HTMLLIElement>();
+  return (
+    <li ref={ref} id={id} className={`${className} ${revealClass}`}>
+      {children}
+    </li>
+  );
+}
 
 export const Route = createFileRoute("/portfolio")({
   head: () => ({
@@ -131,31 +150,6 @@ function formatDateLabel(iso: string): string {
   return `${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-function SectionHeader({
-  eyebrow,
-  title,
-  place,
-  period,
-  intro,
-}: {
-  eyebrow: string;
-  title: string;
-  place?: string;
-  period: string;
-  intro?: string;
-}) {
-  return (
-    <header className="border-t border-border pt-12">
-      <p className="eyebrow">{eyebrow}</p>
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4">
-        <h2 className="font-serif text-4xl leading-tight sm:text-5xl">{title}</h2>
-        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">{period}</p>
-      </div>
-      {place && <p className="mt-2 text-sm italic text-muted-foreground">{place}</p>}
-      {intro && <p className="mt-6 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>}
-    </header>
-  );
-}
 
 function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
   return (
@@ -474,8 +468,16 @@ function Portfolio() {
           const inSection = (name: "Articles" | "Dossiers") =>
             applyFilter(sortDesc(list.filter((a) => a.section === name)));
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               {hasSections ? (
                 <>
                   <div className="mt-10">
@@ -489,9 +491,9 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                          </li>
+                          </RevealLi>
                         ))}
                       </ul>
                     )}
@@ -507,9 +509,9 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                          </li>
+                          </RevealLi>
                         ))}
                       </ul>
                     )}
@@ -525,9 +527,9 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                        <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                        </li>
+                        </RevealLi>
                       ))}
                     </ul>
                   )}
@@ -546,7 +548,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
@@ -556,15 +558,25 @@ function Portfolio() {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length === 0) return null;
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               <div className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
-                  <article key={v.reelUrl} className="flex flex-col gap-4">
-                    <div className="flex justify-center">
-                      <InstagramEmbed url={v.reelUrl} title={v.title} />
-                    </div>
-                  </article>
+                  <Reveal key={v.reelUrl}>
+                    <article className="flex flex-col gap-4">
+                      <div className="flex justify-center">
+                        <InstagramEmbed url={v.reelUrl} title={v.title} />
+                      </div>
+                    </article>
+                  </Reveal>
                 ))}
               </div>
               {footer && (
@@ -580,7 +592,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
@@ -589,8 +601,16 @@ function Portfolio() {
           const list = applyEpisodeFilter(allEpisodes.filter((e) => e.outlet === o.slug));
           if (list.length === 0) return null;
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               <div className="mt-10 overflow-hidden border border-border">
                 <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
                   <div>
@@ -605,7 +625,7 @@ function Portfolio() {
                 </div>
                 <ol>
                   {list.map((ep, i) => (
-                    <li
+                    <RevealLi
                       key={ep.n}
                       className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-secondary/50 sm:gap-6 ${
                         i !== list.length - 1 ? "border-b border-border" : ""
@@ -674,7 +694,7 @@ function Portfolio() {
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                         <span>{ep.duration}</span>
                       </div>
-                    </li>
+                    </RevealLi>
 
                   ))}
                 </ol>
@@ -692,7 +712,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
