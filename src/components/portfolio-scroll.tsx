@@ -170,3 +170,39 @@ export function MediaSection({
     </div>
   );
 }
+
+/** Variante hook du fondu, pour les éléments qui ne peuvent pas être enveloppés (ex: <li> d'une grille). */
+export function useReveal<T extends HTMLElement>() {
+  const reduced = useReducedMotion();
+  const ref = useRef<T | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (reduced) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduced]);
+
+  const className = reduced
+    ? ""
+    : `transition-opacity duration-500 ease-out ${visible ? "opacity-100" : "opacity-0"}`;
+
+  return { ref, className };
+}
