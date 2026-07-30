@@ -516,9 +516,9 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                          </li>
+                          </RevealLi>
                         ))}
                       </ul>
                     )}
@@ -534,9 +534,9 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                          </li>
+                          </RevealLi>
                         ))}
                       </ul>
                     )}
@@ -552,9 +552,9 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <li key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                        <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                        </li>
+                        </RevealLi>
                       ))}
                     </ul>
                   )}
@@ -573,7 +573,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
