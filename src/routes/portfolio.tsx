@@ -626,8 +626,16 @@ function Portfolio() {
           const list = applyEpisodeFilter(allEpisodes.filter((e) => e.outlet === o.slug));
           if (list.length === 0) return null;
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               <div className="mt-10 overflow-hidden border border-border">
                 <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
                   <div>
