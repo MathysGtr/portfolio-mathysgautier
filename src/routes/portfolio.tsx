@@ -617,7 +617,7 @@ function Portfolio() {
                   </a>
                 </p>
               )}
-            </div>
+            </MediaSection>
           );
         }
 
