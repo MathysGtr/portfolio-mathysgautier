@@ -109,10 +109,16 @@
     color: var(--color-foreground);
     font-feature-settings: "ss01", "kern";
   }
-  h1, h2, h3, h4 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  p, blockquote, li {
+    font-family: var(--font-body);
+  }
+  nav, button, label, input, select, textarea, .eyebrow {
+    font-family: var(--font-sans);
   }
   ::selection {
     background: var(--ink);
