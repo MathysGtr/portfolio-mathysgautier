@@ -493,8 +493,16 @@ function Portfolio() {
           const inSection = (name: "Articles" | "Dossiers") =>
             applyFilter(sortDesc(list.filter((a) => a.section === name)));
           return (
-            <div key={o.slug} id={`section-${o.slug}`} className={wrapperClass}>
-              <SectionHeader eyebrow={o.eyebrow} title={o.title} place={o.place ?? undefined} period={o.period} />
+            <MediaSection
+              key={o.slug}
+              id={`section-${o.slug}`}
+              className={wrapperClass}
+              accentIndex={idx}
+              eyebrow={o.eyebrow}
+              title={o.title}
+              place={o.place ?? undefined}
+              period={o.period}
+            >
               {hasSections ? (
                 <>
                   <div className="mt-10">
