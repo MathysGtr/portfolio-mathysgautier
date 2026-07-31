@@ -532,20 +532,7 @@ function Portfolio() {
                   )}
                 </div>
               )}
-              {footer && (
-                <p className="mt-6 text-xs text-muted-foreground">
-                  {footer.prefix}{" "}
-                  <a
-                    href={footer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-foreground hover:opacity-70"
-                  >
-                    {footer.label}
-                  </a>
-                </p>
-              )}
-            </MediaSection>
+            </div>,
           );
         }
 
