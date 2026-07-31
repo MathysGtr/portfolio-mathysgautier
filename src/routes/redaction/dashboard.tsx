@@ -122,6 +122,7 @@ type MediaOutlet = {
   title: string;
   place: string | null;
   period: string;
+  content_type: string[];
   display_order: number;
   is_published: boolean;
   created_at: string;
@@ -182,8 +183,9 @@ function Dashboard() {
         </Button>
       </div>
 
-      <Tabs defaultValue="articles" className="mt-8">
+      <Tabs defaultValue="medias" className="mt-8">
         <TabsList>
+          <TabsTrigger value="medias">Médias</TabsTrigger>
           <TabsTrigger value="articles">Articles</TabsTrigger>
           <TabsTrigger value="instagram">Instagram</TabsTrigger>
           <TabsTrigger value="podcast">Podcast</TabsTrigger>
@@ -191,6 +193,9 @@ function Dashboard() {
           <TabsTrigger value="projets">Projets</TabsTrigger>
           <TabsTrigger value="parcours">Parcours</TabsTrigger>
         </TabsList>
+        <TabsContent value="medias" className="mt-6">
+          <MediasSection />
+        </TabsContent>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
         </TabsContent>
@@ -244,6 +249,7 @@ function ArticlesSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
+      .contains("content_type", ["articles"])
       .order("display_order", { ascending: true });
     if (error) {
       toast.error("Erreur médias : " + error.message);
@@ -356,8 +362,6 @@ function ArticlesSection() {
         </Table>
       </div>
 
-      <MediaOutletsManager outlets={outlets} onChanged={loadOutlets} />
-
       {(creating || editing) && (
         <ArticleForm
           initial={editing ?? null}
@@ -392,15 +396,46 @@ function ArticlesSection() {
   );
 }
 
+const CONTENT_TYPES: { value: string; label: string }[] = [
+  { value: "articles", label: "Articles" },
+  { value: "instagram", label: "Instagram" },
+  { value: "podcast", label: "Podcast" },
+];
+
 const emptyOutlet = {
   slug: "",
   eyebrow: "",
   title: "",
   place: "",
   period: "",
+  content_type: ["articles"] as string[],
   display_order: 0,
   is_published: true,
 };
+
+/* ---------------- Médias (onglet) ---------------- */
+
+function MediasSection() {
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return <MediaOutletsManager outlets={outlets} onChanged={load} />;
+}
 
 function MediaOutletsManager({
   outlets,
@@ -413,7 +448,7 @@ function MediaOutletsManager({
   const [creating, setCreating] = useState(false);
 
   return (
-    <div className="mt-10">
+    <div>
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium">
           Médias <span className="text-muted-foreground text-sm">({outlets.length})</span>
@@ -429,6 +464,7 @@ function MediaOutletsManager({
               <TableHead>Titre</TableHead>
               <TableHead>Slug</TableHead>
               <TableHead>Eyebrow</TableHead>
+              <TableHead>Formats</TableHead>
               <TableHead>Période</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -436,7 +472,7 @@ function MediaOutletsManager({
           <TableBody>
             {outlets.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-6">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
                   Aucun média.
                 </TableCell>
               </TableRow>
@@ -446,6 +482,11 @@ function MediaOutletsManager({
                   <TableCell className="font-medium">{o.title}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.slug}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.eyebrow}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {(o.content_type ?? [])
+                      .map((t) => CONTENT_TYPES.find((c) => c.value === t)?.label ?? t)
+                      .join(", ")}
+                  </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.period}</TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="outline" onClick={() => setEditing(o)}>
@@ -494,6 +535,7 @@ function MediaOutletForm({
           title: initial.title,
           place: initial.place ?? "",
           period: initial.period,
+          content_type: (initial.content_type ?? []) as string[],
           display_order: initial.display_order,
           is_published: initial.is_published,
         }
@@ -506,6 +548,10 @@ function MediaOutletForm({
       toast.error("Slug et titre sont requis");
       return;
     }
+    if (form.content_type.length === 0) {
+      toast.error("Sélectionnez au moins un format de contenu");
+      return;
+    }
     setSaving(true);
     const payload = {
       slug: form.slug.trim(),
@@ -513,6 +559,7 @@ function MediaOutletForm({
       title: form.title,
       place: form.place.trim() || null,
       period: form.period,
+      content_type: form.content_type,
       display_order: Number(form.display_order) || 0,
       is_published: form.is_published,
     };
@@ -588,6 +635,32 @@ function MediaOutletForm({
               onChange={(e) => setForm({ ...form, period: e.target.value })}
               placeholder="MAI 2026 — JUILLET 2026"
             />
+          </div>
+          <div className="space-y-2">
+            <Label>Formats de contenu<Req /></Label>
+            <div className="flex flex-wrap gap-4">
+              {CONTENT_TYPES.map((c) => {
+                const checked = form.content_type.includes(c.value);
+                return (
+                  <label key={c.value} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[var(--copper)]"
+                      checked={checked}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          content_type: e.target.checked
+                            ? [...form.content_type, c.value]
+                            : form.content_type.filter((t) => t !== c.value),
+                        })
+                      }
+                    />
+                    {c.label}
+                  </label>
+                );
+              })}
+            </div>
           </div>
           <label className="flex items-center gap-2">
             <Switch
@@ -1470,7 +1543,7 @@ function InstagramSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .eq("content_type", "instagram")
+      .contains("content_type", ["instagram"])
       .order("display_order", { ascending: true });
     if (error) {
       toast.error("Erreur médias : " + error.message);
@@ -1818,7 +1891,7 @@ function PodcastSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .eq("content_type", "podcast")
+      .contains("content_type", ["podcast"])
       .order("display_order", { ascending: true });
     if (error) {
       toast.error("Erreur médias : " + error.message);

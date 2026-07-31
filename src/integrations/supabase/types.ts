@@ -154,7 +154,7 @@ export type Database = {
       }
       media_outlets: {
         Row: {
-          content_type: string
+          content_type: string[]
           created_at: string
           display_order: number | null
           eyebrow: string
@@ -167,7 +167,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          content_type?: string
+          content_type?: string[]
           created_at?: string
           display_order?: number | null
           eyebrow: string
@@ -180,7 +180,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          content_type?: string
+          content_type?: string[]
           created_at?: string
           display_order?: number | null
           eyebrow?: string

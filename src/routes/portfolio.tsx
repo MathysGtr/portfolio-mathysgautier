@@ -82,7 +82,7 @@ interface MediaOutlet {
   place: string | null;
   period: string;
   display_order: number;
-  content_type: "articles" | "instagram" | "podcast";
+  content_type: string[];
 }
 
 type OutletArticle = Article & { outlet: string };
@@ -352,21 +352,18 @@ function Portfolio() {
   // Un média sans contenu publié est retiré.
   const sortedOutlets = useMemo(() => {
     const maxDate = (o: MediaOutlet): string => {
-      const dates: string[] =
-        o.content_type === "articles"
-          ? allArticles
-              .filter((a) => a.outlet === o.slug)
-              .map((a) => a.date)
-              .filter(Boolean)
-          : o.content_type === "instagram"
-            ? allChroniques
-                .filter((c) => c.outlet === o.slug)
-                .map((c) => c.date)
-                .filter(Boolean)
-            : allEpisodes
-                .filter((e) => e.outlet === o.slug)
-                .map((e) => e.date)
-                .filter(Boolean);
+      const types = o.content_type ?? [];
+      const dates: string[] = [
+        ...(types.includes("articles")
+          ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date)
+          : []),
+        ...(types.includes("instagram")
+          ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date)
+          : []),
+        ...(types.includes("podcast")
+          ? allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date)
+          : []),
+      ].filter(Boolean);
       if (dates.length === 0) return "";
       return dates.reduce((a, b) => (a > b ? a : b));
     };
@@ -440,7 +437,7 @@ function Portfolio() {
       </div>
 
       {/* ------- FILTRES ------- */}
-      <div className="sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="relative sm:sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
         {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
         {filterBtn(
@@ -460,24 +457,18 @@ function Portfolio() {
         const wrapperClass = `${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`;
         const footer = OUTLET_FOOTER[o.slug];
 
+        const types = o.content_type ?? [];
+        const blocks: React.ReactNode[] = [];
+
         // ---- ARTICLES ----
-        if (o.content_type === "articles") {
+        if (types.includes("articles")) {
           const list = allArticles.filter((a) => a.outlet === o.slug);
           const listSorted = applyFilter(sortDesc(list));
           const hasSections = list.some((a) => a.section);
           const inSection = (name: "Articles" | "Dossiers") =>
             applyFilter(sortDesc(list.filter((a) => a.section === name)));
-          return (
-            <MediaSection
-              key={o.slug}
-              id={`section-${o.slug}`}
-              className={wrapperClass}
-              accentIndex={idx}
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            >
+          blocks.push(
+            <div key="articles">
               {hasSections ? (
                 <>
                   <div className="mt-10">
@@ -535,40 +526,20 @@ function Portfolio() {
                   )}
                 </div>
               )}
-              {footer && (
-                <p className="mt-6 text-xs text-muted-foreground">
-                  {footer.prefix}{" "}
-                  <a
-                    href={footer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-foreground hover:opacity-70"
-                  >
-                    {footer.label}
-                  </a>
-                </p>
-              )}
-            </MediaSection>
+            </div>,
           );
         }
 
         // ---- INSTAGRAM ----
-        if (o.content_type === "instagram") {
-          if (filter === "fav" || filter === "abonnes") return null;
+        if (
+          types.includes("instagram") &&
+          filter !== "fav" &&
+          filter !== "abonnes"
+        ) {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
-          if (list.length === 0) return null;
-          return (
-            <MediaSection
-              key={o.slug}
-              id={`section-${o.slug}`}
-              className={wrapperClass}
-              accentIndex={idx}
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            >
-              <div className="mt-10 grid gap-10 lg:grid-cols-2">
+          if (list.length > 0) {
+            blocks.push(
+              <div key="instagram" className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
                   <Reveal key={v.reelUrl}>
                     <article className="flex flex-col gap-4">
@@ -578,40 +549,17 @@ function Portfolio() {
                     </article>
                   </Reveal>
                 ))}
-              </div>
-              {footer && (
-                <p className="mt-6 text-xs text-muted-foreground">
-                  {footer.prefix}{" "}
-                  <a
-                    href={footer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-foreground hover:opacity-70"
-                  >
-                    {footer.label}
-                  </a>
-                </p>
-              )}
-            </MediaSection>
-          );
+              </div>,
+            );
+          }
         }
 
         // ---- PODCAST ----
-        if (o.content_type === "podcast") {
+        if (types.includes("podcast")) {
           const list = applyEpisodeFilter(allEpisodes.filter((e) => e.outlet === o.slug));
-          if (list.length === 0) return null;
-          return (
-            <MediaSection
-              key={o.slug}
-              id={`section-${o.slug}`}
-              className={wrapperClass}
-              accentIndex={idx}
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            >
-              <div className="mt-10 overflow-hidden border border-border">
+          if (list.length > 0) {
+            blocks.push(
+              <div key="podcast" className="mt-10 overflow-hidden border border-border">
                 <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
                   <div>
                     <p className="font-serif text-xl">Playlist</p>
@@ -698,25 +646,39 @@ function Portfolio() {
 
                   ))}
                 </ol>
-              </div>
-              {footer && (
-                <p className="mt-6 text-xs text-muted-foreground">
-                  {footer.prefix}{" "}
-                  <a
-                    href={footer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-foreground hover:opacity-70"
-                  >
-                    {footer.label}
-                  </a>
-                </p>
-              )}
-            </MediaSection>
-          );
+              </div>,
+            );
+          }
         }
 
-        return null;
+        if (blocks.length === 0) return null;
+        return (
+          <MediaSection
+            key={o.slug}
+            id={`section-${o.slug}`}
+            className={wrapperClass}
+            accentIndex={idx}
+            eyebrow={o.eyebrow}
+            title={o.title}
+            place={o.place ?? undefined}
+            period={o.period}
+          >
+            {blocks}
+            {footer && (
+              <p className="mt-6 text-xs text-muted-foreground">
+                {footer.prefix}{" "}
+                <a
+                  href={footer.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-foreground hover:opacity-70"
+                >
+                  {footer.label}
+                </a>
+              </p>
+            )}
+          </MediaSection>
+        );
       })}
 
       {/* ------- ANCIENS BLOCS (conservés en commentaire — filet de sécurité) -------
