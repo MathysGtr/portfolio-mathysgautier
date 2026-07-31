@@ -626,6 +626,32 @@ function MediaOutletForm({
               placeholder="MAI 2026 — JUILLET 2026"
             />
           </div>
+          <div className="space-y-2">
+            <Label>Formats de contenu<Req /></Label>
+            <div className="flex flex-wrap gap-4">
+              {CONTENT_TYPES.map((c) => {
+                const checked = form.content_type.includes(c.value);
+                return (
+                  <label key={c.value} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[var(--copper)]"
+                      checked={checked}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          content_type: e.target.checked
+                            ? [...form.content_type, c.value]
+                            : form.content_type.filter((t) => t !== c.value),
+                        })
+                      }
+                    />
+                    {c.label}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
           <label className="flex items-center gap-2">
             <Switch
               checked={form.is_published}
