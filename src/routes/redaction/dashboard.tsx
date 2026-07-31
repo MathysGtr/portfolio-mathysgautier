@@ -1361,7 +1361,7 @@ function DatavizForm({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`d-embed-${idx}`} className="text-xs">
-                    Code d'intégration Datawrapper (iframe + script)
+                    Code d'intégration Datawrapper (iframe + script)<Req />
                   </Label>
                   <Textarea
                     id={`d-embed-${idx}`}
