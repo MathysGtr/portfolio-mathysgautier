@@ -122,6 +122,7 @@ type MediaOutlet = {
   title: string;
   place: string | null;
   period: string;
+  content_type: string[];
   display_order: number;
   is_published: boolean;
   created_at: string;
