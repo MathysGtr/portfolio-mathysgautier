@@ -2353,6 +2353,14 @@ function ProjetForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const isInsta = form.visualization_type === "instagram";
+    if (isInsta && !form.instagram_url.trim()) {
+      toast.error("Collez un code d’intégration Instagram valide.");
+      return;
+    }
+    if (!isInsta && !form.chart_url.trim()) {
+      toast.error("Collez un code d’intégration Datawrapper valide.");
+      return;
+    }
     let chart: { url: string; title: string; aria_label?: string; height?: number } | null = null;
     if (!isInsta && form.chart_url) {
       const safeUrl = normalizeDatawrapperUrl(form.chart_url);
