@@ -2480,7 +2480,7 @@ function ProjetForm({
             <div className="rounded-md border p-3 space-y-3 bg-muted/30">
               <div className="space-y-1">
                 <Label htmlFor="p-embed" className="text-xs">
-                  Code d'intégration Datawrapper (iframe + script)
+                  Code d'intégration Datawrapper (iframe + script)<Req />
                 </Label>
                 <Textarea
                   id="p-embed"
