@@ -245,6 +245,7 @@ function ArticlesSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
+      .contains("content_type", ["articles"])
       .order("display_order", { ascending: true });
     if (error) {
       toast.error("Erreur médias : " + error.message);
