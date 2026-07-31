@@ -45,11 +45,11 @@
   --color-copper-800: var(--copper-800);
   --color-copper-900: var(--copper-900);
   --color-stone: var(--stone);
-  /* Titres, navigation, boutons, libellés : Manrope (sans serif) */
-  --font-serif: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Titres et titres de section : EB Garamond (serif) */
+  --font-serif: "EB Garamond Variable", "EB Garamond", "Times New Roman", serif;
+  /* Texte courant, paragraphes et interface : Manrope (sans serif) */
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  /* Texte courant et paragraphes longs : EB Garamond (serif) */
-  --font-body: "EB Garamond Variable", "EB Garamond", "Times New Roman", serif;
+  --font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
