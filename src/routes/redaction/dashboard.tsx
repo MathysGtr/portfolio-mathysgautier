@@ -392,15 +392,46 @@ function ArticlesSection() {
   );
 }
 
+const CONTENT_TYPES: { value: string; label: string }[] = [
+  { value: "articles", label: "Articles" },
+  { value: "instagram", label: "Instagram" },
+  { value: "podcast", label: "Podcast" },
+];
+
 const emptyOutlet = {
   slug: "",
   eyebrow: "",
   title: "",
   place: "",
   period: "",
+  content_type: ["articles"] as string[],
   display_order: 0,
   is_published: true,
 };
+
+/* ---------------- Médias (onglet) ---------------- */
+
+function MediasSection() {
+  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
+
+  async function load() {
+    const { data, error } = await supabase
+      .from("media_outlets")
+      .select("*")
+      .order("display_order", { ascending: true });
+    if (error) {
+      toast.error("Erreur médias : " + error.message);
+      return;
+    }
+    setOutlets(data as MediaOutlet[]);
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return <MediaOutletsManager outlets={outlets} onChanged={load} />;
+}
 
 function MediaOutletsManager({
   outlets,
