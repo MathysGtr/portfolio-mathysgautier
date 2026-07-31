@@ -444,7 +444,7 @@ function MediaOutletsManager({
   const [creating, setCreating] = useState(false);
 
   return (
-    <div className="mt-10">
+    <div>
       <div className="flex items-center justify-between">
         <h3 className="text-base font-medium">
           Médias <span className="text-muted-foreground text-sm">({outlets.length})</span>
@@ -460,6 +460,7 @@ function MediaOutletsManager({
               <TableHead>Titre</TableHead>
               <TableHead>Slug</TableHead>
               <TableHead>Eyebrow</TableHead>
+              <TableHead>Formats</TableHead>
               <TableHead>Période</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -467,7 +468,7 @@ function MediaOutletsManager({
           <TableBody>
             {outlets.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-6">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-6">
                   Aucun média.
                 </TableCell>
               </TableRow>
@@ -477,6 +478,11 @@ function MediaOutletsManager({
                   <TableCell className="font-medium">{o.title}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.slug}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.eyebrow}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {(o.content_type ?? [])
+                      .map((t) => CONTENT_TYPES.find((c) => c.value === t)?.label ?? t)
+                      .join(", ")}
+                  </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{o.period}</TableCell>
                   <TableCell className="text-right">
                     <Button size="sm" variant="outline" onClick={() => setEditing(o)}>
