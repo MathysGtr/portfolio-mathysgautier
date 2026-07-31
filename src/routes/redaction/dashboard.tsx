@@ -2443,7 +2443,7 @@ function ProjetForm({
 
           {form.visualization_type === "instagram" ? (
             <div className="space-y-2">
-              <Label htmlFor="p-insta-embed">Code d’intégration Instagram</Label>
+              <Label htmlFor="p-insta-embed">Code d’intégration Instagram<Req /></Label>
               <Textarea
                 id="p-insta-embed"
                 rows={4}
