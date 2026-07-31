@@ -1224,7 +1224,12 @@ function DatavizForm({
     e.preventDefault();
     const charts: Chart[] = [];
     for (const c of form.charts) {
-      if (!c.url) continue;
+      if (!c.url) {
+        toast.error(
+          "Chaque graphique doit contenir un code d'intégration Datawrapper valide.",
+        );
+        return;
+      }
       const safeUrl = normalizeDatawrapperUrl(c.url);
       if (!safeUrl) {
         toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
@@ -1361,7 +1366,7 @@ function DatavizForm({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`d-embed-${idx}`} className="text-xs">
-                    Code d'intégration Datawrapper (iframe + script)
+                    Code d'intégration Datawrapper (iframe + script)<Req />
                   </Label>
                   <Textarea
                     id={`d-embed-${idx}`}
@@ -2348,6 +2353,14 @@ function ProjetForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const isInsta = form.visualization_type === "instagram";
+    if (isInsta && !form.instagram_url.trim()) {
+      toast.error("Collez un code d’intégration Instagram valide.");
+      return;
+    }
+    if (!isInsta && !form.chart_url.trim()) {
+      toast.error("Collez un code d’intégration Datawrapper valide.");
+      return;
+    }
     let chart: { url: string; title: string; aria_label?: string; height?: number } | null = null;
     if (!isInsta && form.chart_url) {
       const safeUrl = normalizeDatawrapperUrl(form.chart_url);
@@ -2438,7 +2451,7 @@ function ProjetForm({
 
           {form.visualization_type === "instagram" ? (
             <div className="space-y-2">
-              <Label htmlFor="p-insta-embed">Code d’intégration Instagram</Label>
+              <Label htmlFor="p-insta-embed">Code d’intégration Instagram<Req /></Label>
               <Textarea
                 id="p-insta-embed"
                 rows={4}
@@ -2475,7 +2488,7 @@ function ProjetForm({
             <div className="rounded-md border p-3 space-y-3 bg-muted/30">
               <div className="space-y-1">
                 <Label htmlFor="p-embed" className="text-xs">
-                  Code d'intégration Datawrapper (iframe + script)
+                  Code d'intégration Datawrapper (iframe + script)<Req />
                 </Label>
                 <Textarea
                   id="p-embed"
