@@ -457,24 +457,18 @@ function Portfolio() {
         const wrapperClass = `${idx === 0 ? "mt-20" : "mt-24"} scroll-mt-24`;
         const footer = OUTLET_FOOTER[o.slug];
 
+        const types = o.content_type ?? [];
+        const blocks: React.ReactNode[] = [];
+
         // ---- ARTICLES ----
-        if (o.content_type === "articles") {
+        if (types.includes("articles")) {
           const list = allArticles.filter((a) => a.outlet === o.slug);
           const listSorted = applyFilter(sortDesc(list));
           const hasSections = list.some((a) => a.section);
           const inSection = (name: "Articles" | "Dossiers") =>
             applyFilter(sortDesc(list.filter((a) => a.section === name)));
-          return (
-            <MediaSection
-              key={o.slug}
-              id={`section-${o.slug}`}
-              className={wrapperClass}
-              accentIndex={idx}
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            >
+          blocks.push(
+            <div key="articles">
               {hasSections ? (
                 <>
                   <div className="mt-10">
