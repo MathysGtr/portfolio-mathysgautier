@@ -1470,7 +1470,7 @@ function InstagramSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .eq("content_type", "instagram")
+      .contains("content_type", ["instagram"])
       .order("display_order", { ascending: true });
     if (error) {
       toast.error("Erreur médias : " + error.message);
