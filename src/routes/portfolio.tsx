@@ -352,21 +352,18 @@ function Portfolio() {
   // Un média sans contenu publié est retiré.
   const sortedOutlets = useMemo(() => {
     const maxDate = (o: MediaOutlet): string => {
-      const dates: string[] =
-        o.content_type === "articles"
-          ? allArticles
-              .filter((a) => a.outlet === o.slug)
-              .map((a) => a.date)
-              .filter(Boolean)
-          : o.content_type === "instagram"
-            ? allChroniques
-                .filter((c) => c.outlet === o.slug)
-                .map((c) => c.date)
-                .filter(Boolean)
-            : allEpisodes
-                .filter((e) => e.outlet === o.slug)
-                .map((e) => e.date)
-                .filter(Boolean);
+      const types = o.content_type ?? [];
+      const dates: string[] = [
+        ...(types.includes("articles")
+          ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date)
+          : []),
+        ...(types.includes("instagram")
+          ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date)
+          : []),
+        ...(types.includes("podcast")
+          ? allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date)
+          : []),
+      ].filter(Boolean);
       if (dates.length === 0) return "";
       return dates.reduce((a, b) => (a > b ? a : b));
     };
