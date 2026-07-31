@@ -183,8 +183,9 @@ function Dashboard() {
         </Button>
       </div>
 
-      <Tabs defaultValue="articles" className="mt-8">
+      <Tabs defaultValue="medias" className="mt-8">
         <TabsList>
+          <TabsTrigger value="medias">Médias</TabsTrigger>
           <TabsTrigger value="articles">Articles</TabsTrigger>
           <TabsTrigger value="instagram">Instagram</TabsTrigger>
           <TabsTrigger value="podcast">Podcast</TabsTrigger>
@@ -192,6 +193,9 @@ function Dashboard() {
           <TabsTrigger value="projets">Projets</TabsTrigger>
           <TabsTrigger value="parcours">Parcours</TabsTrigger>
         </TabsList>
+        <TabsContent value="medias" className="mt-6">
+          <MediasSection />
+        </TabsContent>
         <TabsContent value="articles" className="mt-6">
           <ArticlesSection />
         </TabsContent>
