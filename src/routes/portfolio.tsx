@@ -696,24 +696,39 @@ function Portfolio() {
                   ))}
                 </ol>
               </div>
-              {footer && (
-                <p className="mt-6 text-xs text-muted-foreground">
-                  {footer.prefix}{" "}
-                  <a
-                    href={footer.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-foreground hover:opacity-70"
-                  >
-                    {footer.label}
-                  </a>
-                </p>
-              )}
-            </MediaSection>
-          );
+              </div>,
+            );
+          }
         }
 
-        return null;
+        if (blocks.length === 0) return null;
+        return (
+          <MediaSection
+            key={o.slug}
+            id={`section-${o.slug}`}
+            className={wrapperClass}
+            accentIndex={idx}
+            eyebrow={o.eyebrow}
+            title={o.title}
+            place={o.place ?? undefined}
+            period={o.period}
+          >
+            {blocks}
+            {footer && (
+              <p className="mt-6 text-xs text-muted-foreground">
+                {footer.prefix}{" "}
+                <a
+                  href={footer.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-b border-foreground hover:opacity-70"
+                >
+                  {footer.label}
+                </a>
+              </p>
+            )}
+          </MediaSection>
+        );
       })}
 
       {/* ------- ANCIENS BLOCS (conservés en commentaire — filet de sécurité) -------
