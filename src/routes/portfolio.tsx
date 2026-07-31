@@ -594,21 +594,11 @@ function Portfolio() {
         }
 
         // ---- PODCAST ----
-        if (o.content_type === "podcast") {
+        if (types.includes("podcast")) {
           const list = applyEpisodeFilter(allEpisodes.filter((e) => e.outlet === o.slug));
-          if (list.length === 0) return null;
-          return (
-            <MediaSection
-              key={o.slug}
-              id={`section-${o.slug}`}
-              className={wrapperClass}
-              accentIndex={idx}
-              eyebrow={o.eyebrow}
-              title={o.title}
-              place={o.place ?? undefined}
-              period={o.period}
-            >
-              <div className="mt-10 overflow-hidden border border-border">
+          if (list.length > 0) {
+            blocks.push(
+              <div key="podcast" className="mt-10 overflow-hidden border border-border">
                 <div className="flex items-center justify-between border-b border-border bg-secondary/40 px-6 py-4">
                   <div>
                     <p className="font-serif text-xl">Playlist</p>
