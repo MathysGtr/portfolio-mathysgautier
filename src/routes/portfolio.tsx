@@ -646,7 +646,6 @@ function Portfolio() {
 
                   ))}
                 </ol>
-              </div>
               </div>,
             );
           }
