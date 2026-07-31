@@ -82,7 +82,7 @@ interface MediaOutlet {
   place: string | null;
   period: string;
   display_order: number;
-  content_type: "articles" | "instagram" | "podcast";
+  content_type: string[];
 }
 
 type OutletArticle = Article & { outlet: string };
