@@ -357,8 +357,6 @@ function ArticlesSection() {
         </Table>
       </div>
 
-      <MediaOutletsManager outlets={outlets} onChanged={loadOutlets} />
-
       {(creating || editing) && (
         <ArticleForm
           initial={editing ?? null}
