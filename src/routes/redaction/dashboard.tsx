@@ -1224,7 +1224,12 @@ function DatavizForm({
     e.preventDefault();
     const charts: Chart[] = [];
     for (const c of form.charts) {
-      if (!c.url) continue;
+      if (!c.url) {
+        toast.error(
+          "Chaque graphique doit contenir un code d'intégration Datawrapper valide.",
+        );
+        return;
+      }
       const safeUrl = normalizeDatawrapperUrl(c.url);
       if (!safeUrl) {
         toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
