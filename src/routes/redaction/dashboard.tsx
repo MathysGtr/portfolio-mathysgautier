@@ -531,6 +531,7 @@ function MediaOutletForm({
           title: initial.title,
           place: initial.place ?? "",
           period: initial.period,
+          content_type: (initial.content_type ?? []) as string[],
           display_order: initial.display_order,
           is_published: initial.is_published,
         }
@@ -543,6 +544,10 @@ function MediaOutletForm({
       toast.error("Slug et titre sont requis");
       return;
     }
+    if (form.content_type.length === 0) {
+      toast.error("Sélectionnez au moins un format de contenu");
+      return;
+    }
     setSaving(true);
     const payload = {
       slug: form.slug.trim(),
@@ -550,6 +555,7 @@ function MediaOutletForm({
       title: form.title,
       place: form.place.trim() || null,
       period: form.period,
+      content_type: form.content_type,
       display_order: Number(form.display_order) || 0,
       is_published: form.is_published,
     };
