@@ -30,7 +30,7 @@ function Projets() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 py-14 sm:px-12 sm:py-16">
           <p className="eyebrow text-copper">L’envers du décor</p>
-          <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-6 font-display text-5xl leading-[1.05] sm:text-6xl">
             Projets, <em className="text-copper">brouillons</em> &amp; ratures
           </h1>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground">

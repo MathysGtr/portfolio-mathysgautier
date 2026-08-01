@@ -112,7 +112,7 @@ function Dataviz() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 py-14 sm:px-12 sm:py-16">
           <p className="eyebrow text-copper">Dataviz</p>
-          <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-6 font-display text-5xl leading-[1.05] sm:text-6xl">
             Visualisations de <em className="text-copper">données</em>
           </h1>
           <p className="mt-6 text-muted-foreground">
