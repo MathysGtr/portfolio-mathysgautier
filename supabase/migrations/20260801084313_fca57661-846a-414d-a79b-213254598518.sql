@@ -1,0 +1,2 @@
+ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS media_type text NOT NULL DEFAULT 'image';
+ALTER TABLE public.articles ADD CONSTRAINT articles_media_type_check CHECK (media_type IN ('image','video'));

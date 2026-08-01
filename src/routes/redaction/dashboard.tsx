@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
-import { uploadArticleImage, validateImageFile } from "@/lib/article-image";
+import {
+  uploadArticleMedia,
+  validateImageFile,
+  ACCEPTED_UPLOAD_ACCEPT,
+  type ArticleMediaKind,
+} from "@/lib/article-image";
 
 import { Loader2 } from "lucide-react";
 
@@ -110,6 +115,7 @@ type Article = {
   image_url: string | null;
   image_credit: string | null;
   image_alt: string | null;
+  media_type: string;
   created_at: string;
   updated_at: string;
 };
@@ -235,6 +241,7 @@ const emptyArticle = {
   image_url: "",
   image_credit: "",
   image_alt: "",
+  media_type: "image" as ArticleMediaKind,
 };
 
 
@@ -710,6 +717,7 @@ function ArticleForm({
           image_url: initial.image_url ?? "",
           image_credit: initial.image_credit ?? "",
           image_alt: initial.image_alt ?? "",
+          media_type: ((initial.media_type as ArticleMediaKind) ?? "image"),
         }
       : { ...emptyArticle },
   );
@@ -734,8 +742,8 @@ function ArticleForm({
     setImageError(null);
     setUploading(true);
     try {
-      const url = await uploadArticleImage(file);
-      setForm((f) => ({ ...f, image_url: url }));
+      const { url, mediaType } = await uploadArticleMedia(file);
+      setForm((f) => ({ ...f, image_url: url, media_type: mediaType }));
     } catch (err) {
       setImageError(
         "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
@@ -746,7 +754,7 @@ function ArticleForm({
   }
 
   function removeImage() {
-    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "" }));
+    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
     setImageError(null);
   }
 
@@ -795,8 +803,12 @@ function ArticleForm({
       return;
     }
 
-    if (form.image_url && (!form.image_credit.trim() || !form.image_alt.trim())) {
-      toast.error("Crédit photo et texte alternatif sont obligatoires avec une image.");
+    if (form.image_url && !form.image_credit.trim()) {
+      toast.error("Le crédit est obligatoire avec un média.");
+      return;
+    }
+    if (form.image_url && form.media_type === "image" && !form.image_alt.trim()) {
+      toast.error("Le texte alternatif est obligatoire avec une image.");
       return;
     }
 
@@ -814,7 +826,8 @@ function ArticleForm({
       is_published: form.is_published,
       image_url: form.image_url || null,
       image_credit: form.image_url ? form.image_credit.trim() : null,
-      image_alt: form.image_url ? form.image_alt.trim() : null,
+      image_alt: form.image_url ? form.image_alt.trim() || null : null,
+      media_type: form.image_url ? form.media_type : "image",
     };
 
     const req = initial
@@ -944,22 +957,36 @@ function ArticleForm({
           </div>
 
           <div className="space-y-3 rounded-md border border-border p-4">
-            <Label htmlFor="a-image">Image (PNG, JPG — 5 Mo max, convertie en WebP)</Label>
+            <Label htmlFor="a-image">
+              Média (PNG, JPG, GIF — 5 Mo max, convertis en WebP ; MP4, MOV, WebM — compressés,
+              50 Mo max)
+            </Label>
             <input
               ref={fileInputRef}
               id="a-image"
               type="file"
-              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+              accept={ACCEPTED_UPLOAD_ACCEPT}
               className="hidden"
               onChange={handleImagePick}
             />
             {form.image_url ? (
               <div className="flex items-start gap-4">
-                <img
-                  src={form.image_url}
-                  alt={form.image_alt || "Aperçu de l'image"}
-                  className="h-24 w-32 rounded-md border border-border object-cover"
-                />
+                {form.media_type === "video" ? (
+                  <video
+                    src={form.image_url}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="h-24 w-32 rounded-md border border-border object-cover"
+                  />
+                ) : (
+                  <img
+                    src={form.image_url}
+                    alt={form.image_alt || "Aperçu du média"}
+                    className="h-24 w-32 rounded-md border border-border object-cover"
+                  />
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -968,7 +995,7 @@ function ArticleForm({
                     disabled={uploading}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    {uploading ? "Envoi…" : "Remplacer"}
+                    {uploading ? "Traitement…" : "Remplacer"}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={removeImage}>
                     Retirer
@@ -983,15 +1010,20 @@ function ArticleForm({
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {uploading ? "Envoi…" : "Choisir une image"}
+                {uploading ? "Traitement…" : "Choisir un média"}
               </Button>
+            )}
+            {uploading && (
+              <p className="text-xs text-muted-foreground">
+                Conversion et envoi en cours — la compression vidéo se fait en temps réel.
+              </p>
             )}
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="a-image-credit">Crédit photo<Req /></Label>
+                  <Label htmlFor="a-image-credit">Crédit<Req /></Label>
                   <Input
                     id="a-image-credit"
                     required
@@ -1000,10 +1032,13 @@ function ArticleForm({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="a-image-alt">Texte alternatif<Req /></Label>
+                  <Label htmlFor="a-image-alt">
+                    Texte alternatif
+                    {form.media_type === "image" ? <Req /> : " (optionnel)"}
+                  </Label>
                   <Input
                     id="a-image-alt"
-                    required
+                    required={form.media_type === "image"}
                     value={form.image_alt}
                     onChange={(e) => setForm({ ...form, image_alt: e.target.value })}
                   />

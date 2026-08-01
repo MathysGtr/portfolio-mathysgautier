@@ -73,6 +73,7 @@ interface Article {
   imageUrl?: string;
   imageCredit?: string;
   imageAlt?: string;
+  mediaType?: "image" | "video";
 }
 
 interface MediaOutlet {
@@ -187,12 +188,24 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         </h3>
         {a.imageUrl && (
           <figure className="mt-4">
-            <img
-              src={a.imageUrl}
-              alt={a.imageAlt ?? ""}
-              loading="lazy"
-              className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
-            />
+            {a.mediaType === "video" ? (
+              <video
+                src={a.imageUrl}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
+              />
+            ) : (
+              <img
+                src={a.imageUrl}
+                alt={a.imageAlt ?? ""}
+                loading="lazy"
+                className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
+              />
+            )}
             {a.imageCredit && (
               <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">{a.imageCredit}</figcaption>
             )}
@@ -233,7 +246,7 @@ function Portfolio() {
       const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
         supabase
           .from("articles")
-          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt")
+          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
           .eq("is_published", true),
         supabase
           .from("instagram_posts")
@@ -271,6 +284,7 @@ function Portfolio() {
         imageUrl: r.image_url ?? undefined,
         imageCredit: r.image_credit ?? undefined,
         imageAlt: r.image_alt ?? undefined,
+        mediaType: (r.media_type as "image" | "video" | null) ?? "image",
       });
 
       setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));

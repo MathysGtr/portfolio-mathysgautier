@@ -28,6 +28,7 @@ export type Database = {
           image_credit: string | null
           image_url: string | null
           is_published: boolean
+          media_type: string
           outlet: string
           section: string | null
           title: string
@@ -46,6 +47,7 @@ export type Database = {
           image_credit?: string | null
           image_url?: string | null
           is_published?: boolean
+          media_type?: string
           outlet: string
           section?: string | null
           title: string
@@ -64,6 +66,7 @@ export type Database = {
           image_credit?: string | null
           image_url?: string | null
           is_published?: boolean
+          media_type?: string
           outlet?: string
           section?: string | null
           title?: string
