@@ -13,8 +13,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
       {
         property: "og:description",
-        content:
-          "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
+        content: "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -63,11 +62,9 @@ function Home() {
             pour décrypter le réel.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Actuellement en master à l’École de Journalisme de Sciences Po Paris,
-            doublement diplômé en sciences sociales (Sciences Po) et en
-            mathématiques (Université Paris Cité), je me spécialise progressivement
-            dans le datajournalisme en me formant à l’investigation, l’OSINT et
-            l’analyse de données.
+            Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé en sciences
+            sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me spécialise progressivement dans le
+            datajournalisme en me formant à l’investigation, l’OSINT et l’analyse de données.
           </p>
 
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
@@ -94,11 +91,10 @@ function Home() {
             </Link>
           </div>
 
-
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8">
             {[
               { k: "5", v: "expériences dans les médias", to: "/parcours" as const },
-              { k: "18", v: "podcasts réalisés", to: "/portfolio" as const },
+              { k: "18", v: "podcasts réalisés et en ligne", to: "/portfolio" as const },
               { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
               <Link
@@ -106,9 +102,7 @@ function Home() {
                 to={s.to}
                 className="group block transition-transform duration-300 hover:-translate-y-0.5"
               >
-                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">
-                  {s.k}
-                </dt>
+                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">{s.k}</dt>
                 <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
                   {s.v}
                 </dd>
@@ -128,8 +122,7 @@ function Home() {
           />
           <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <span>
-              Crédits :{" "}
-              <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+              Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
             </span>
             <span>Paris — 2025</span>
           </figcaption>
