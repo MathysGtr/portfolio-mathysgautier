@@ -957,22 +957,36 @@ function ArticleForm({
           </div>
 
           <div className="space-y-3 rounded-md border border-border p-4">
-            <Label htmlFor="a-image">Image (PNG, JPG — 5 Mo max, convertie en WebP)</Label>
+            <Label htmlFor="a-image">
+              Média (PNG, JPG, GIF — 5 Mo max, convertis en WebP ; MP4, MOV, WebM — compressés,
+              50 Mo max)
+            </Label>
             <input
               ref={fileInputRef}
               id="a-image"
               type="file"
-              accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+              accept={ACCEPTED_UPLOAD_ACCEPT}
               className="hidden"
               onChange={handleImagePick}
             />
             {form.image_url ? (
               <div className="flex items-start gap-4">
-                <img
-                  src={form.image_url}
-                  alt={form.image_alt || "Aperçu de l'image"}
-                  className="h-24 w-32 rounded-md border border-border object-cover"
-                />
+                {form.media_type === "video" ? (
+                  <video
+                    src={form.image_url}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="h-24 w-32 rounded-md border border-border object-cover"
+                  />
+                ) : (
+                  <img
+                    src={form.image_url}
+                    alt={form.image_alt || "Aperçu du média"}
+                    className="h-24 w-32 rounded-md border border-border object-cover"
+                  />
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -981,7 +995,7 @@ function ArticleForm({
                     disabled={uploading}
                     onClick={() => fileInputRef.current?.click()}
                   >
-                    {uploading ? "Envoi…" : "Remplacer"}
+                    {uploading ? "Traitement…" : "Remplacer"}
                   </Button>
                   <Button type="button" variant="outline" size="sm" onClick={removeImage}>
                     Retirer
@@ -996,15 +1010,20 @@ function ArticleForm({
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
               >
-                {uploading ? "Envoi…" : "Choisir une image"}
+                {uploading ? "Traitement…" : "Choisir un média"}
               </Button>
+            )}
+            {uploading && (
+              <p className="text-xs text-muted-foreground">
+                Conversion et envoi en cours — la compression vidéo se fait en temps réel.
+              </p>
             )}
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="a-image-credit">Crédit photo<Req /></Label>
+                  <Label htmlFor="a-image-credit">Crédit<Req /></Label>
                   <Input
                     id="a-image-credit"
                     required
@@ -1013,10 +1032,13 @@ function ArticleForm({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="a-image-alt">Texte alternatif<Req /></Label>
+                  <Label htmlFor="a-image-alt">
+                    Texte alternatif
+                    {form.media_type === "image" ? <Req /> : " (optionnel)"}
+                  </Label>
                   <Input
                     id="a-image-alt"
-                    required
+                    required={form.media_type === "image"}
                     value={form.image_alt}
                     onChange={(e) => setForm({ ...form, image_alt: e.target.value })}
                   />
