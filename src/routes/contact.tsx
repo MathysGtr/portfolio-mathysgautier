@@ -61,7 +61,7 @@ function Contact() {
 
         <div>
           <p className="eyebrow text-copper">Contact</p>
-          <h1 className="mt-6 font-serif text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-6 font-display text-5xl leading-[1.05] sm:text-6xl">
             Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
           <p className="mt-6 max-w-md text-muted-foreground">

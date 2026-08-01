@@ -82,6 +82,19 @@ export function accentForIndex(index: number): string {
 /** Décalage sous la barre de filtres collante (top-0, ~3.5rem de haut). */
 const STICKY_OFFSET_PX = 56;
 
+/** Sur mobile (< sm), le bandeau de filtres n'est plus collant : le header colle en haut. */
+function useStickyOffset(): number {
+  const [offset, setOffset] = useState(STICKY_OFFSET_PX);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const update = () => setOffset(mq.matches ? STICKY_OFFSET_PX : 0);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return offset;
+}
+
 /**
  * Section d'un média : en-tête collant sous la nav pendant que son contenu défile,
  * avec une fine barre de progression et un filet d'accent propre à sa position.
@@ -110,6 +123,7 @@ export function MediaSection({
   const reduced = useReducedMotion();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
+  const stickyOffset = useStickyOffset();
   const accent = accentForIndex(accentIndex);
 
   useEffect(() => {
@@ -119,7 +133,7 @@ export function MediaSection({
       const el = contentRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const anchor = STICKY_OFFSET_PX + 120; // sous l'en-tête collant
+      const anchor = stickyOffset + 120; // sous l'en-tête collant
       const scrolled = anchor - rect.top;
       const total = Math.max(rect.height - (window.innerHeight - anchor), 1);
       const next = Math.min(1, Math.max(0, scrolled / total));
@@ -137,13 +151,13 @@ export function MediaSection({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [children]);
+  }, [children, stickyOffset]);
 
   return (
     <div id={id} className={className}>
       <header
         className="sticky z-20 border-t border-border bg-background pt-8 pb-3 backdrop-blur supports-[backdrop-filter]:bg-background/95"
-        style={{ top: `${STICKY_OFFSET_PX}px` }}
+        style={{ top: `${stickyOffset}px` }}
       >
         <p className="eyebrow">{eyebrow}</p>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
