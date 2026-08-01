@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
-import { uploadArticleImage, validateImageFile } from "@/lib/article-image";
+import {
+  uploadArticleMedia,
+  validateImageFile,
+  ACCEPTED_UPLOAD_ACCEPT,
+  type ArticleMediaKind,
+} from "@/lib/article-image";
 
 import { Loader2 } from "lucide-react";
 
@@ -110,6 +115,7 @@ type Article = {
   image_url: string | null;
   image_credit: string | null;
   image_alt: string | null;
+  media_type: string;
   created_at: string;
   updated_at: string;
 };
@@ -235,6 +241,7 @@ const emptyArticle = {
   image_url: "",
   image_credit: "",
   image_alt: "",
+  media_type: "image" as ArticleMediaKind,
 };
 
 
@@ -710,6 +717,7 @@ function ArticleForm({
           image_url: initial.image_url ?? "",
           image_credit: initial.image_credit ?? "",
           image_alt: initial.image_alt ?? "",
+          media_type: ((initial.media_type as ArticleMediaKind) ?? "image"),
         }
       : { ...emptyArticle },
   );
@@ -734,8 +742,8 @@ function ArticleForm({
     setImageError(null);
     setUploading(true);
     try {
-      const url = await uploadArticleImage(file);
-      setForm((f) => ({ ...f, image_url: url }));
+      const { url, mediaType } = await uploadArticleMedia(file);
+      setForm((f) => ({ ...f, image_url: url, media_type: mediaType }));
     } catch (err) {
       setImageError(
         "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
@@ -746,7 +754,7 @@ function ArticleForm({
   }
 
   function removeImage() {
-    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "" }));
+    setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
     setImageError(null);
   }
 
@@ -795,8 +803,12 @@ function ArticleForm({
       return;
     }
 
-    if (form.image_url && (!form.image_credit.trim() || !form.image_alt.trim())) {
-      toast.error("Crédit photo et texte alternatif sont obligatoires avec une image.");
+    if (form.image_url && !form.image_credit.trim()) {
+      toast.error("Le crédit est obligatoire avec un média.");
+      return;
+    }
+    if (form.image_url && form.media_type === "image" && !form.image_alt.trim()) {
+      toast.error("Le texte alternatif est obligatoire avec une image.");
       return;
     }
 
@@ -814,7 +826,8 @@ function ArticleForm({
       is_published: form.is_published,
       image_url: form.image_url || null,
       image_credit: form.image_url ? form.image_credit.trim() : null,
-      image_alt: form.image_url ? form.image_alt.trim() : null,
+      image_alt: form.image_url ? form.image_alt.trim() || null : null,
+      media_type: form.image_url ? form.media_type : "image",
     };
 
     const req = initial
