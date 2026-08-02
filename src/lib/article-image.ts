@@ -24,7 +24,8 @@ export type UploadedArticleMedia = {
 
 export function detectMediaKind(file: File): ArticleMediaKind | null {
   const name = file.name.toLowerCase();
-  if (/\.(png|jpe?g|gif)$/.test(name) && ACCEPTED_IMAGE_TYPES.includes(file.type)) return "image";
+  if (/\.gif$/.test(name) || file.type === "image/gif") return "video";
+  if (/\.(png|jpe?g)$/.test(name) && ACCEPTED_IMAGE_TYPES.includes(file.type)) return "image";
   if (/\.(mp4|mov|webm)$/.test(name) && ACCEPTED_VIDEO_TYPES.includes(file.type)) return "video";
   return null;
 }
@@ -401,7 +402,9 @@ export async function uploadArticleMedia(file: File): Promise<UploadedArticleMed
     return { url, mediaType: "image" };
   }
 
-  const encoded = isGif(file) ? await encodeGifToVideo(file) : await compressVideo(file);
+  const encoded: EncodedMedia = isGif(file)
+    ? await encodeGifToVideo(file)
+    : { mediaType: "video", ...(await compressVideo(file)) };
   if (encoded.mediaType === "image") {
     const url = await uploadBlob(encoded.blob, `${crypto.randomUUID()}.webp`, "image/webp");
     return { url, mediaType: "image" };
