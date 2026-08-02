@@ -1,4 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { InstagramEmbed } from "@/components/InstagramEmbed";
+
 
 export const Route = createFileRoute("/projets")({
   head: () => ({
