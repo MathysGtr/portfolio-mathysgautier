@@ -126,7 +126,7 @@ export function ArticleViewsCell({
                     labelFormatter={(l) => `Le ${l}`}
                     formatter={(v: number) => [v, "vues"]}
                   />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--copper)" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

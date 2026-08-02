@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ParcoursSection } from "@/components/redaction/ParcoursSection";
+import { ArticleViewsCell } from "@/components/redaction/ArticleViews";
 
 /** Small red asterisk marking a required field label. */
 function Req() {
@@ -317,19 +318,20 @@ function ArticlesSection() {
               <TableHead>Média</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead>Date</TableHead>
+              <TableHead>Vues</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Aucun article pour le moment.
                 </TableCell>
               </TableRow>
@@ -349,6 +351,9 @@ function ArticlesSection() {
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {r.date ?? "—"}
+                  </TableCell>
+                  <TableCell>
+                    <ArticleViewsCell articleId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
