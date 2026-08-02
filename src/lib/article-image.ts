@@ -288,6 +288,88 @@ export async function compressVideo(
   }
 }
 
+export function isGif(file: File): boolean {
+  return file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
+}
+
+type EncodedMedia =
+  | { mediaType: "video"; blob: Blob; extension: string; contentType: string }
+  | { mediaType: "image"; blob: Blob };
+
+/** Encode un GIF animé en vidéo (WebM si possible, sinon MP4) côté navigateur. */
+export async function encodeGifToVideo(file: File): Promise<EncodedMedia> {
+  const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
+  const mimeType = pickVideoMimeType();
+
+  if (!Decoder || !mimeType) {
+    // Repli : WebP animé (ou image fixe) comme avant.
+    return { mediaType: "image", blob: await convertGifToAnimatedWebp(file) };
+  }
+
+  try {
+    const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+    await decoder.completed;
+    const track = decoder.tracks.selectedTrack;
+    const count: number = track?.frameCount ?? 1;
+
+    const first = await decoder.decode({ frameIndex: 0 });
+    const scale = Math.min(1, MAX_VIDEO_WIDTH / (first.image.displayWidth || MAX_VIDEO_WIDTH));
+    const width = Math.max(2, Math.round((first.image.displayWidth * scale) / 2) * 2);
+    const height = Math.max(2, Math.round((first.image.displayHeight * scale) / 2) * 2);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || typeof canvas.captureStream !== "function") {
+      decoder.close?.();
+      return { mediaType: "image", blob: await convertGifToAnimatedWebp(file) };
+    }
+
+    const stream = canvas.captureStream(30);
+    const recorder = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
+    });
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) parts.push(e.data);
+    };
+    const done = new Promise<void>((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+
+    recorder.start(1000);
+    // Deux boucles pour obtenir une vidéo lisible même sur un GIF très court.
+    for (let loop = 0; loop < 2; loop++) {
+      for (let i = 0; i < count; i++) {
+        const { image } = loop === 0 && i === 0 ? first : await decoder.decode({ frameIndex: i });
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(image, 0, 0, width, height);
+        const durationMs = Math.min(1000, Math.max(40, (image.duration ?? 100000) / 1000));
+        if (!(loop === 0 && i === 0)) image.close?.();
+        await new Promise((r) => setTimeout(r, durationMs));
+      }
+    }
+    first.image.close?.();
+    recorder.stop();
+    await done;
+    stream.getTracks().forEach((t) => t.stop());
+    decoder.close?.();
+
+    const isWebm = mimeType.startsWith("video/webm");
+    return {
+      mediaType: "video",
+      blob: new Blob(parts, { type: mimeType }),
+      extension: isWebm ? "webm" : "mp4",
+      contentType: isWebm ? "video/webm" : "video/mp4",
+    };
+  } catch {
+    return { mediaType: "image", blob: await convertGifToAnimatedWebp(file) };
+  }
+}
+
+
 /* ------------------------------------------------------------------ */
 /* Upload                                                              */
 /* ------------------------------------------------------------------ */
