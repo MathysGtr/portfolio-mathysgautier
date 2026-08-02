@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/components/CommandPalette";
+import { recordArticleView } from "@/lib/article-views";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 
@@ -61,6 +62,7 @@ export const Route = createFileRoute("/portfolio")({
 type Access = "Abonnés" | "Gratuit";
 
 interface Article {
+  id?: string;
   title: string;
   excerpt: string;
   href: string;
@@ -158,6 +160,10 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       href={a.href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => recordArticleView(a.id)}
+      onAuxClick={(e) => {
+        if (e.button === 1) recordArticleView(a.id);
+      }}
       className="group flex h-full flex-col justify-between border border-border bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
     >
       <div>
@@ -246,7 +252,7 @@ function Portfolio() {
       const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
         supabase
           .from("articles")
-          .select("title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
+          .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
           .eq("is_published", true),
         supabase
           .from("instagram_posts")
@@ -272,6 +278,7 @@ function Portfolio() {
 
       const rows = articlesRes.data ?? [];
       const mapArticle = (r: (typeof rows)[number]): Article => ({
+        id: r.id,
         title: r.title,
         excerpt: r.excerpt ?? "",
         href: r.href ?? "",
