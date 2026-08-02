@@ -314,20 +314,29 @@ export async function uploadArticleMedia(file: File): Promise<UploadedArticleMed
   if (!kind) throw new Error("Format non accepté.");
 
   if (kind === "image") {
-    const blob = file.type === "image/gif" ? await convertGifToAnimatedWebp(file) : await convertToWebp(file);
+    const blob = await convertToWebp(file);
     const url = await uploadBlob(blob, `${crypto.randomUUID()}.webp`, "image/webp");
     return { url, mediaType: "image" };
   }
 
-  const { blob, extension, contentType } = await compressVideo(file);
-  if (blob.size > MAX_VIDEO_BYTES) {
+  const encoded = isGif(file) ? await encodeGifToVideo(file) : await compressVideo(file);
+  if (encoded.mediaType === "image") {
+    const url = await uploadBlob(encoded.blob, `${crypto.randomUUID()}.webp`, "image/webp");
+    return { url, mediaType: "image" };
+  }
+  if (encoded.blob.size > MAX_VIDEO_BYTES) {
     throw new Error(
-      `Vidéo trop lourde après compression (${(blob.size / 1024 / 1024).toFixed(1)} Mo) : 50 Mo maximum.`,
+      `Vidéo trop lourde après compression (${(encoded.blob.size / 1024 / 1024).toFixed(1)} Mo) : 50 Mo maximum.`,
     );
   }
-  const url = await uploadBlob(blob, `${crypto.randomUUID()}.${extension}`, contentType);
+  const url = await uploadBlob(
+    encoded.blob,
+    `${crypto.randomUUID()}.${encoded.extension}`,
+    encoded.contentType,
+  );
   return { url, mediaType: "video" };
 }
+
 
 /** Compat : upload d'une image seule. */
 export async function uploadArticleImage(file: File): Promise<string> {
