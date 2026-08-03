@@ -6,9 +6,11 @@ import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
 import {
   uploadArticleMedia,
   validateImageFile,
+  detectMediaKind,
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
 } from "@/lib/article-image";
+import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
 
 import { Loader2 } from "lucide-react";
 
@@ -729,21 +731,14 @@ function ArticleForm({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fetchingMeta, setFetchingMeta] = useState(false);
   const [metaMessage, setMetaMessage] = useState<string | null>(null);
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
 
-  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const invalid = validateImageFile(file);
-    if (invalid) {
-      setImageError(invalid);
-      return;
-    }
+  async function uploadPicked(file: File) {
     setImageError(null);
     setUploading(true);
     try {
@@ -757,6 +752,25 @@ function ArticleForm({
       setUploading(false);
     }
   }
+
+  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      setImageError(invalid);
+      return;
+    }
+    setImageError(null);
+    // Les images fixes passent d'abord par l'éditeur de recadrage.
+    if (detectMediaKind(file) === "image") {
+      setCropFile(file);
+      return;
+    }
+    await uploadPicked(file);
+  }
+
 
   function removeImage() {
     setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
@@ -1024,6 +1038,15 @@ function ArticleForm({
               </p>
             )}
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
+
+            <ImageCropDialog
+              file={cropFile}
+              onCancel={() => setCropFile(null)}
+              onCropped={async (cropped) => {
+                setCropFile(null);
+                await uploadPicked(cropped);
+              }}
+            />
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
