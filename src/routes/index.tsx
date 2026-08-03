@@ -111,7 +111,7 @@ function Home() {
           </dl>
         </div>
 
-        <figure className="relative">
+        <figure className="relative lg:self-start lg:sticky lg:top-24">
           <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
           <img
             src={identiteAsset.url}
