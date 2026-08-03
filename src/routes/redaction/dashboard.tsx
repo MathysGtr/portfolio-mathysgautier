@@ -731,6 +731,7 @@ function ArticleForm({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fetchingMeta, setFetchingMeta] = useState(false);
   const [metaMessage, setMetaMessage] = useState<string | null>(null);
