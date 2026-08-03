@@ -1039,6 +1039,15 @@ function ArticleForm({
             )}
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
 
+            <ImageCropDialog
+              file={cropFile}
+              onCancel={() => setCropFile(null)}
+              onCropped={async (cropped) => {
+                setCropFile(null);
+                await uploadPicked(cropped);
+              }}
+            />
+
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
