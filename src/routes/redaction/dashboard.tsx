@@ -735,15 +735,7 @@ function ArticleForm({
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
 
-  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    const invalid = validateImageFile(file);
-    if (invalid) {
-      setImageError(invalid);
-      return;
-    }
+  async function uploadPicked(file: File) {
     setImageError(null);
     setUploading(true);
     try {
@@ -757,6 +749,25 @@ function ArticleForm({
       setUploading(false);
     }
   }
+
+  async function handleImagePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      setImageError(invalid);
+      return;
+    }
+    setImageError(null);
+    // Les images fixes passent d'abord par l'éditeur de recadrage.
+    if (detectMediaKind(file) === "image") {
+      setCropFile(file);
+      return;
+    }
+    await uploadPicked(file);
+  }
+
 
   function removeImage() {
     setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
