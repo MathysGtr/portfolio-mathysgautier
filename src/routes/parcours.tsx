@@ -184,10 +184,34 @@ const parcoursQueryOptions = queryOptions({
   },
 });
 
-const factSections = [
-  { id: "competences", label: "Compétences" },
-  { id: "langues", label: "Langues" },
-];
+const FACT_SLUGS = new Set(["competences", "langues"]);
+
+function FactBlock({
+  id,
+  title,
+  facts,
+}: {
+  id: string;
+  title: string;
+  facts: { k: string; v: string }[];
+}) {
+  return (
+    <div
+      id={id}
+      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+    >
+      <h2 className="font-serif text-3xl leading-tight">{title}</h2>
+      <dl className="grid gap-8 sm:grid-cols-2">
+        {facts.map((c) => (
+          <div key={c.k}>
+            <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
+            <dd className="mt-2 font-serif text-lg">{c.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 function Section({
   id,
@@ -270,10 +294,7 @@ function Parcours() {
       .filter((f) => f.category === category)
       .map((f) => ({ k: f.label, v: f.value }));
 
-  const sections = [
-    ...data.categories.map((c) => ({ id: c.slug, label: c.label })),
-    ...factSections,
-  ];
+  const sections = data.categories.map((c) => ({ id: c.slug, label: c.label }));
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
@@ -308,44 +329,14 @@ function Parcours() {
         ))}
       </nav>
 
-      {data.categories.map((c) => (
-        <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
-      ))}
+      {data.categories.map((c) =>
+        FACT_SLUGS.has(c.slug) ? (
+          <FactBlock key={c.slug} id={c.slug} title={c.label} facts={factsBy(c.slug)} />
+        ) : (
+          <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
+        ),
+      )}
 
-
-      <div
-        id="competences"
-        className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
-      >
-        <h2 className="font-serif text-3xl leading-tight">Compétences</h2>
-        <dl className="grid gap-8 sm:grid-cols-2">
-          {factsBy("competences").map((c) => (
-            <div key={c.k}>
-              <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                {c.k}
-              </dt>
-              <dd className="mt-2 font-serif text-lg">{c.v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div
-        id="langues"
-        className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
-      >
-        <h2 className="font-serif text-3xl leading-tight">Langues</h2>
-        <dl className="grid gap-8 sm:grid-cols-2">
-          {factsBy("langues").map((c) => (
-            <div key={c.k}>
-              <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                {c.k}
-              </dt>
-              <dd className="mt-2 font-serif text-lg">{c.v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
 
     </section>
   );
