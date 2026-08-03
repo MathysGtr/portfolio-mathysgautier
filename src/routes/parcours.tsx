@@ -184,10 +184,34 @@ const parcoursQueryOptions = queryOptions({
   },
 });
 
-const factSections = [
-  { id: "competences", label: "Compétences" },
-  { id: "langues", label: "Langues" },
-];
+const FACT_SLUGS = new Set(["competences", "langues"]);
+
+function FactBlock({
+  id,
+  title,
+  facts,
+}: {
+  id: string;
+  title: string;
+  facts: { k: string; v: string }[];
+}) {
+  return (
+    <div
+      id={id}
+      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+    >
+      <h2 className="font-serif text-3xl leading-tight">{title}</h2>
+      <dl className="grid gap-8 sm:grid-cols-2">
+        {facts.map((c) => (
+          <div key={c.k}>
+            <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
+            <dd className="mt-2 font-serif text-lg">{c.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
 
 function Section({
   id,
