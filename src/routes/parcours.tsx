@@ -294,10 +294,7 @@ function Parcours() {
       .filter((f) => f.category === category)
       .map((f) => ({ k: f.label, v: f.value }));
 
-  const sections = [
-    ...data.categories.map((c) => ({ id: c.slug, label: c.label })),
-    ...factSections,
-  ];
+  const sections = data.categories.map((c) => ({ id: c.slug, label: c.label }));
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
