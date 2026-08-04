@@ -1,0 +1,44 @@
+import { supabase } from "@/integrations/supabase/client";
+
+const STORAGE_KEY = "content-views-session";
+
+export type ContentType = "article" | "instagram" | "podcast";
+
+function seen(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function persist(ids: Set<string>) {
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* stockage indisponible : on ignore */
+  }
+}
+
+/** Enregistre une vue de contenu, une seule fois par contenu et par session. */
+export function recordContentView(contentType: ContentType, contentId: string | undefined) {
+  if (!contentId || typeof window === "undefined") return;
+  const key = `${contentType}:${contentId}`;
+  const ids = seen();
+  if (ids.has(key)) return;
+  ids.add(key);
+  persist(ids);
+  void supabase
+    .from("content_views")
+    .insert({ content_id: contentId, content_type: contentType })
+    .then(({ error }) => {
+      if (error) {
+        // Échec : on autorise une nouvelle tentative plus tard dans la session.
+        const current = seen();
+        current.delete(key);
+        persist(current);
+      }
+    });
+}
