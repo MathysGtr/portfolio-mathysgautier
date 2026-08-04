@@ -1697,7 +1697,7 @@ function InstagramSection() {
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
                   </TableCell>
                   <TableCell>
-                    <ContentViewsCell contentType={VIEWS_TYPE} contentId={r.id} title={r.title} />
+                    <ContentViewsCell contentType="instagram" contentId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -2028,13 +2028,13 @@ function PodcastSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   Aucun épisode pour le moment.
                 </TableCell>
               </TableRow>
@@ -2051,7 +2051,7 @@ function PodcastSection() {
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
                   </TableCell>
                   <TableCell>
-                    <ContentViewsCell contentType={VIEWS_TYPE} contentId={r.id} title={r.title} />
+                    <ContentViewsCell contentType="podcast" contentId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -2377,13 +2377,13 @@ function ProjetsSection() {
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
                   Aucun projet pour le moment.
                 </TableCell>
               </TableRow>
