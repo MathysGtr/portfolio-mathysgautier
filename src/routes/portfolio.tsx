@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/components/CommandPalette";
-import { recordArticleView } from "@/lib/article-views";
+import { recordContentView } from "@/lib/content-views";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 
@@ -116,12 +116,14 @@ const OUTLET_FOOTER: Record<string, { prefix: string; href: string; label: strin
 };
 
 interface ChroniqueItem {
+  id: string;
   title: string;
   excerpt: string;
   reelUrl: string;
 }
 
 interface Episode {
+  id: string;
   n: string;
   title: string;
   excerpt: string;
@@ -160,9 +162,9 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       href={a.href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => recordArticleView(a.id)}
+      onClick={() => recordContentView("article", a.id)}
       onAuxClick={(e) => {
-        if (e.button === 1) recordArticleView(a.id);
+        if (e.button === 1) recordContentView("article", a.id);
       }}
       className="group flex h-full flex-col justify-between border border-border bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
     >
@@ -256,14 +258,14 @@ function Portfolio() {
           .eq("is_published", true),
         supabase
           .from("instagram_posts")
-          .select("title,excerpt,reel_url,outlet,date,display_order,created_at")
+          .select("id,title,excerpt,reel_url,outlet,date,display_order,created_at")
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
           .order("created_at", { ascending: true }),
         supabase
           .from("podcast_episodes")
           .select(
-            "episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at",
+            "id,episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at",
           )
           .eq("is_published", true)
           .order("display_order", { ascending: true, nullsFirst: false })
@@ -301,6 +303,7 @@ function Portfolio() {
 
       setAllChroniques(
         (igRes.data ?? []).map((r) => ({
+          id: r.id,
           title: r.title,
           excerpt: r.excerpt ?? "",
           reelUrl: r.reel_url ?? "",
@@ -311,6 +314,7 @@ function Portfolio() {
 
       setAllEpisodes(
         (podcastRes.data ?? []).map((r) => ({
+          id: r.id,
           n: r.episode_label,
           title: r.title,
           excerpt: r.excerpt ?? "",
@@ -563,7 +567,10 @@ function Portfolio() {
               <div key="instagram" className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
                   <Reveal key={v.reelUrl}>
-                    <article className="flex flex-col gap-4">
+                    <article
+                      className="flex flex-col gap-4"
+                      onPointerDown={() => recordContentView("instagram", v.id)}
+                    >
                       <div className="flex justify-center">
                         <InstagramEmbed url={v.reelUrl} title={v.title} />
                       </div>
@@ -606,6 +613,7 @@ function Portfolio() {
                             type="button"
                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
                             aria-label={`Écouter ${ep.title}`}
+                            onClick={() => recordContentView("podcast", ep.id)}
                           >
                             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
                               <path d="M8 5v14l11-7z" />

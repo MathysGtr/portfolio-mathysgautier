@@ -55,7 +55,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ParcoursSection } from "@/components/redaction/ParcoursSection";
-import { ArticleViewsCell } from "@/components/redaction/ArticleViews";
+import { ContentViewsCell } from "@/components/redaction/ContentViews";
 
 /** Small red asterisk marking a required field label. */
 function Req() {
@@ -355,7 +355,7 @@ function ArticlesSection() {
                     {r.date ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <ArticleViewsCell articleId={r.id} title={r.title} />
+                    <ContentViewsCell contentType="article" contentId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -1668,19 +1668,20 @@ function InstagramSection() {
               <TableHead>Média</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
+              <TableHead>Vues</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                   Aucun post pour le moment.
                 </TableCell>
               </TableRow>
@@ -1694,6 +1695,9 @@ function InstagramSection() {
                   </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                  </TableCell>
+                  <TableCell>
+                    <ContentViewsCell contentType="instagram" contentId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
@@ -2017,19 +2021,20 @@ function PodcastSection() {
               <TableHead>Média</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Statut</TableHead>
+              <TableHead>Vues</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows === null ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   Chargement…
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
                   Aucun épisode pour le moment.
                 </TableCell>
               </TableRow>
@@ -2044,6 +2049,9 @@ function PodcastSection() {
                   </TableCell>
                   <TableCell>
                     {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                  </TableCell>
+                  <TableCell>
+                    <ContentViewsCell contentType="podcast" contentId={r.id} title={r.title} />
                   </TableCell>
                   <TableCell className="text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>

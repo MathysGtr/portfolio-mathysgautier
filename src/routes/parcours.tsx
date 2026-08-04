@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Download } from "lucide-react";
+import cvAsset from "@/assets/cv.pdf.asset.json";
 
 
 export const Route = createFileRoute("/parcours")({
@@ -307,6 +309,14 @@ function Parcours() {
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>
+          <a
+            href={cvAsset.url}
+            download="CV-Mathys-Gautier.pdf"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-copper px-6 py-3 text-xs uppercase tracking-[0.18em] text-paper transition hover:opacity-90"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            Télécharger le CV
+          </a>
         </header>
       </div>
 

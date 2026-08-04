@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const STORAGE_KEY = "article-views-session";
+const STORAGE_KEY = "content-views-session";
+
+export type ContentType = "article" | "instagram" | "podcast";
 
 function seen(): Set<string> {
   if (typeof window === "undefined") return new Set();
@@ -20,21 +22,22 @@ function persist(ids: Set<string>) {
   }
 }
 
-/** Enregistre une vue d'article, une seule fois par article et par session. */
-export function recordArticleView(articleId: string | undefined) {
-  if (!articleId || typeof window === "undefined") return;
+/** Enregistre une vue de contenu, une seule fois par contenu et par session. */
+export function recordContentView(contentType: ContentType, contentId: string | undefined) {
+  if (!contentId || typeof window === "undefined") return;
+  const key = `${contentType}:${contentId}`;
   const ids = seen();
-  if (ids.has(articleId)) return;
-  ids.add(articleId);
+  if (ids.has(key)) return;
+  ids.add(key);
   persist(ids);
   void supabase
-    .from("article_views")
-    .insert({ article_id: articleId })
+    .from("content_views")
+    .insert({ content_id: contentId, content_type: contentType })
     .then(({ error }) => {
       if (error) {
         // Échec : on autorise une nouvelle tentative plus tard dans la session.
         const current = seen();
-        current.delete(articleId);
+        current.delete(key);
         persist(current);
       }
     });
