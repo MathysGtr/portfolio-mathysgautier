@@ -359,16 +359,31 @@ export async function encodeGifToVideo(file: File): Promise<EncodedMedia> {
     decoder.close?.();
 
     const isWebm = mimeType.startsWith("video/webm");
+    const blob = new Blob(parts, { type: mimeType });
+
+    // Une vidéo de quelques Ko à peine = enregistrement quasiment vide : on retombe sur le WebP animé.
+    if (blob.size < MIN_ENCODED_VIDEO_BYTES) {
+      console.warn(
+        `[article-image] encodeGifToVideo : vidéo anormalement petite (${blob.size} octets, seuil ${MIN_ENCODED_VIDEO_BYTES}) — enregistrement probablement vide. Repli sur convertGifToAnimatedWebp.`,
+      );
+      return { mediaType: "image", blob: await convertGifToAnimatedWebp(file) };
+    }
+
     return {
       mediaType: "video",
-      blob: new Blob(parts, { type: mimeType }),
+      blob,
       extension: isWebm ? "webm" : "mp4",
       contentType: isWebm ? "video/webm" : "video/mp4",
     };
-  } catch {
+  } catch (err) {
+    console.error(
+      "[article-image] encodeGifToVideo a échoué (encodage GIF → vidéo) — repli sur convertGifToAnimatedWebp.",
+      err,
+    );
     return { mediaType: "image", blob: await convertGifToAnimatedWebp(file) };
   }
 }
+
 
 
 /* ------------------------------------------------------------------ */
