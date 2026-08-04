@@ -204,16 +204,17 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
                 loop
                 playsInline
                 preload="metadata"
-                className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
+                className="max-h-72 w-full rounded-md border border-border bg-muted object-contain"
               />
             ) : (
               <img
                 src={a.imageUrl}
                 alt={a.imageAlt ?? ""}
                 loading="lazy"
-                className="h-32 w-full rounded-md border border-border object-cover sm:h-40"
+                className="max-h-72 w-full rounded-md border border-border bg-muted object-contain"
               />
             )}
+
             {a.imageCredit && (
               <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">{a.imageCredit}</figcaption>
             )}
