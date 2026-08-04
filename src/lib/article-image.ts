@@ -15,6 +15,9 @@ export const ACCEPTED_UPLOAD_ACCEPT =
 /** ~100 ans : l'URL reste stable pour un affichage public. */
 const SIGNED_URL_TTL = 60 * 60 * 24 * 365 * 100;
 
+/** En dessous, la vidéo encodée est considérée comme quasiment vide. */
+const MIN_ENCODED_VIDEO_BYTES = 8 * 1024;
+
 export type ArticleMediaKind = "image" | "video";
 
 export type UploadedArticleMedia = {
