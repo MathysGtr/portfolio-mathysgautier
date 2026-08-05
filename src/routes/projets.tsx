@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 
@@ -23,6 +24,15 @@ export const Route = createFileRoute("/projets")({
     ],
     links: [{ rel: "canonical", href: "/projets" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(projetsQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Projets,
 });
 
@@ -45,8 +55,30 @@ interface Projet {
   chart: Chart | null;
 }
 
+const projetsQueryOptions = queryOptions({
+  queryKey: ["projets"],
+  queryFn: async (): Promise<Projet[]> => {
+    const { data, error } = await supabase
+      .from("projets")
+      .select("id,title,theme,description,visualization_type,instagram_url,chart")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      theme: r.theme,
+      description: r.description,
+      visualization_type: r.visualization_type,
+      instagram_url: r.instagram_url,
+      chart: (r.chart ?? null) as unknown as Chart | null,
+    }));
+  },
+});
+
 function Projets() {
-  const [projets, setProjets] = useState<Projet[]>([]);
+  const { data: projets } = useSuspenseQuery(projetsQueryOptions);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {
@@ -67,28 +99,6 @@ function Projets() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
-  useEffect(() => {
-    supabase
-      .from("projets")
-      .select("id,title,theme,description,visualization_type,instagram_url,chart")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        if (!data) return;
-        setProjets(
-          data.map((r) => ({
-            id: r.id,
-            title: r.title,
-            theme: r.theme,
-            description: r.description,
-            visualization_type: r.visualization_type,
-            instagram_url: r.instagram_url,
-            chart: (r.chart ?? null) as unknown as Chart | null,
-          })),
-        );
-      });
-  }, []);
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">

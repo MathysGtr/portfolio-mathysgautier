@@ -180,7 +180,6 @@ export type Database = {
         Row: {
           content_type: string[]
           created_at: string
-          display_order: number | null
           eyebrow: string
           id: string
           is_published: boolean
@@ -193,7 +192,6 @@ export type Database = {
         Insert: {
           content_type?: string[]
           created_at?: string
-          display_order?: number | null
           eyebrow: string
           id?: string
           is_published?: boolean
@@ -206,7 +204,6 @@ export type Database = {
         Update: {
           content_type?: string[]
           created_at?: string
-          display_order?: number | null
           eyebrow?: string
           id?: string
           is_published?: boolean

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/dataviz")({
@@ -20,6 +21,15 @@ export const Route = createFileRoute("/dataviz")({
     ],
     links: [{ rel: "canonical", href: "/dataviz" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-6xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Dataviz,
 });
 
@@ -60,8 +70,30 @@ interface DatavizProject {
   charts: Chart[];
 }
 
+const datavizQueryOptions = queryOptions({
+  queryKey: ["dataviz-projects"],
+  queryFn: async (): Promise<DatavizProject[]> => {
+    const { data, error } = await supabase
+      .from("dataviz_projects")
+      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      publication_type: r.publication_type,
+      date_label: r.date_label,
+      description: r.description,
+      tools: (r.tools ?? []) as string[],
+      charts: (Array.isArray(r.charts) ? r.charts : []) as unknown as Chart[],
+    }));
+  },
+});
+
 function Dataviz() {
-  const [projects, setProjects] = useState<DatavizProject[]>([]);
+  const { data: projects } = useSuspenseQuery(datavizQueryOptions);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {
@@ -82,28 +114,6 @@ function Dataviz() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
-  useEffect(() => {
-    supabase
-      .from("dataviz_projects")
-      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        if (!data) return;
-        setProjects(
-          data.map((r) => ({
-            id: r.id,
-            title: r.title,
-            publication_type: r.publication_type,
-            date_label: r.date_label,
-            description: r.description,
-            tools: (r.tools ?? []) as string[],
-            charts: (Array.isArray(r.charts) ? r.charts : []) as unknown as Chart[],
-          })),
-        );
-      });
-  }, []);
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
@@ -169,54 +179,6 @@ function Dataviz() {
           </div>
         );
       })}
-
-      {/*
-      // Ancien bloc codé en dur — conservé comme filet de sécurité.
-      <div className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]">
-        <p className="eyebrow text-copper">PROJET ACADÉMIQUE&nbsp;— MAI 2026</p>
-        <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
-          L'algorithme de <em className="text-copper">Parcoursup</em> et l'appariement des bacheliers.
-        </h2>
-        <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">
-          L'algorithme de Parcoursup, dont les paramètres sont constamment modifiés par des textes de loi, a des effets
-          cruciaux sur l'appariement final des bacheliers dans l'enseignement supérieur.
-          {"\n"}Ces visualisations montrent qu'en agissant sur le paramètre des quotas de filières, on peut modifier
-          clairement l'accès à certaines formations : ici, l'accès des bacheliers technologiques aux BUT.
-        </p>
-        <div className="mt-8">
-          <ToolsRow tools={["RStudio", "Datawrapper"]} />
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <figure className="rounded-2xl border border-border bg-background p-3">
-            <iframe
-              title="Répartition des admis en DUT/BUT « Service », par filière"
-              aria-label="Line chart"
-              id="datawrapper-chart-TLURu"
-              src="https://datawrapper.dwcdn.net/TLURu/2/"
-              scrolling="no"
-              frameBorder="0"
-              style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={420}
-              data-external="1"
-            />
-          </figure>
-          <figure className="rounded-2xl border border-border bg-background p-3">
-            <iframe
-              title="Répartition des admis en DUT/BUT « Production », par filière"
-              aria-label="Lignes"
-              id="datawrapper-chart-FrauA"
-              src="https://datawrapper.dwcdn.net/FrauA/2/"
-              scrolling="no"
-              frameBorder="0"
-              style={{ width: 0, minWidth: "100%", border: "none" }}
-              height={420}
-              data-external="1"
-            />
-          </figure>
-        </div>
-      </div>
-      */}
-
       <p className="mt-10 text-center text-sm italic text-muted-foreground">
         D’autres visualisations arriveront prochainement…
       </p>

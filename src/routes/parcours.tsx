@@ -48,64 +48,6 @@ interface Entry {
   href?: string;
 }
 
-/* ------------------------------------------------------------------
-   Ancien contenu codé en dur (conservé pour référence) :
-
-const journalisme: Entry[] = [
-  {
-    period: "Mai 2026 — Juillet 2026",
-    duration: "3 mois",
-    role: "Datajournaliste",
-    place: "Le Parisien",
-    type: "stage",
-    city: "Paris, 75015",
-    href: "/portfolio#section-parisien",
-    bullets: [
-      "Veille, recherche de sujets et de jeux de données traités ensuite sur R.",
-      "Rédaction d’articles (décryptages, récit-molette, module interactif) parus en ligne.",
-    ],
-  },
-  {
-    period: "Juin 2025 — Juillet 2025",
-    duration: "2 mois",
-    role: "Journaliste PQR",
-    place: "Citoyens.com",
-    type: "stage",
-    city: "Nogent-sur-Marne, 94130",
-    href: "/portfolio#section-citoyens",
-    bullets: [
-      "Réalisation d’une quinzaine de reportages dans le Val-de-Marne et en Seine-Saint-Denis (santé, initiatives, culture, sécurité).",
-      "Recherche et vérification d’informations, interviews, reportages, photographies, enquêtes, rédaction, participation aux conférences de rédaction.",
-    ],
-  },
-  {
-    period: "Janvier 2019",
-    duration: "1 semaine",
-    role: "Observation en milieu professionnel",
-    place: "France Télévisions",
-    type: "stage",
-    city: "Paris, 75015",
-    bullets: [
-      "Suivi de deux journalistes : Justine Weyl (reportage sur le prélèvement à la source) et Linh-Lan Dao (reportage sous forme de dessins).",
-    ],
-  },
-];
-
-const autres: Entry[] = [ … Université Paris Cité, e-Enfance / 3018 … ];
-const engagements: Entry[] = [ … Sciences Po TV, Radio Germaine … ];
-const formations: Entry[] = [ … Sciences Po, University of Helsinki … ];
-
-Les compétences et langues étaient également codées en dur :
-  { k: "Programmation", v: "R · Python · SQL" },
-  { k: "Montage", v: "Adobe Premiere Pro · Audacity" },
-  { k: "Autre", v: "Permis B (en cours d’obtention)" },
-  { k: "Français", v: "Langue maternelle" },
-  { k: "Anglais", v: "Avancé — B2+ / C1" },
-  { k: "Italien", v: "Intermédiaire — B1+" },
-
-Ces données proviennent désormais de parcours_entries et parcours_facts.
------------------------------------------------------------------- */
-
 type EntryRow = {
   id: string;
   category: string;
@@ -312,10 +254,13 @@ function Parcours() {
           <a
             href={cvAsset.url}
             download="CV-Mathys-Gautier.pdf"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-copper px-6 py-3 text-xs uppercase tracking-[0.18em] text-paper transition hover:opacity-90"
+            className="group mt-8 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
           >
-            <Download className="h-4 w-4" aria-hidden />
-            Télécharger le CV
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            <span className="relative">
+              Télécharger le CV
+              <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+            </span>
           </a>
         </header>
       </div>
