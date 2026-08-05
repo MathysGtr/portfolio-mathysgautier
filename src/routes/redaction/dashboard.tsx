@@ -1037,9 +1037,21 @@ function ArticleForm({
                   >
                     {uploading ? "Traitement…" : "Remplacer"}
                   </Button>
+                  {form.media_type === "image" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={uploading}
+                      onClick={editCurrentImage}
+                    >
+                      Modifier
+                    </Button>
+                  )}
                   <Button type="button" variant="outline" size="sm" onClick={removeImage}>
                     Retirer
                   </Button>
+
                 </div>
               </div>
             ) : (
