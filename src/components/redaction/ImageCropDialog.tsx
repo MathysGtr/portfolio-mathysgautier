@@ -115,6 +115,25 @@ export function ImageCropDialog({
   const previewScale = area ? previewWidth / area.width : 1;
   const previewHeight = (previewWidth * format.height) / format.width;
 
+  // Zoom max : jamais au-delà de la résolution native de la zone recadrée.
+  const targetRatio = format.width / format.height;
+  const baseCropWidth = naturalSize
+    ? naturalSize.w / naturalSize.h > targetRatio
+      ? naturalSize.h * targetRatio
+      : naturalSize.w
+    : 0;
+  const maxZoom = naturalSize
+    ? Math.min(5, Math.max(1, baseCropWidth / format.width))
+    : 1;
+
+  // Résolution finale réelle (jamais d'agrandissement).
+  const outScale = area
+    ? Math.min(1, area.width / format.width, area.height / format.height)
+    : 1;
+  const outW = Math.max(1, Math.round(format.width * outScale));
+  const outH = Math.max(1, Math.round(format.height * outScale));
+
+
   return (
     <Dialog open={!!file} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-w-2xl">
