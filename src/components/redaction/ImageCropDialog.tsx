@@ -126,6 +126,11 @@ export function ImageCropDialog({
     ? Math.min(5, Math.max(1, baseCropWidth / format.width))
     : 1;
 
+  useEffect(() => {
+    setZoom((z) => Math.min(z, maxZoom));
+  }, [maxZoom]);
+
+
   // Résolution finale réelle (jamais d'agrandissement).
   const outScale = area
     ? Math.min(1, area.width / format.width, area.height / format.height)
