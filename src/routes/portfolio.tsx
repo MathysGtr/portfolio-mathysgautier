@@ -241,98 +241,90 @@ function sortDesc(list: Article[]) {
 
 type Filter = "all" | "fav" | "gratuit" | "abonnes";
 
-function Portfolio() {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
-  const [allArticles, setAllArticles] = useState<OutletArticle[]>([]);
-  const [parisien, setParisien] = useState<Article[]>([]);
-  const [citoyens, setCitoyens] = useState<Article[]>([]);
-  const [allChroniques, setAllChroniques] = useState<OutletChronique[]>([]);
-  const [allEpisodes, setAllEpisodes] = useState<OutletEpisode[]>([]);
+const portfolioQueryOptions = queryOptions({
+  queryKey: ["portfolio"],
+  queryFn: async () => {
+    const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
+      supabase
+        .from("articles")
+        .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
+        .eq("is_published", true),
+      supabase
+        .from("instagram_posts")
+        .select("id,title,excerpt,reel_url,outlet,date,display_order,created_at")
+        .eq("is_published", true)
+        .order("display_order", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("podcast_episodes")
+        .select(
+          "id,episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at",
+        )
+        .eq("is_published", true)
+        .order("display_order", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("media_outlets")
+        .select("slug,eyebrow,title,place,period,content_type")
+        .eq("is_published", true),
+    ]);
+    if (articlesRes.error) throw articlesRes.error;
+    if (igRes.error) throw igRes.error;
+    if (podcastRes.error) throw podcastRes.error;
+    if (outletsRes.error) throw outletsRes.error;
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
-        supabase
-          .from("articles")
-          .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
-          .eq("is_published", true),
-        supabase
-          .from("instagram_posts")
-          .select("id,title,excerpt,reel_url,outlet,date,display_order,created_at")
-          .eq("is_published", true)
-          .order("display_order", { ascending: true, nullsFirst: false })
-          .order("created_at", { ascending: true }),
-        supabase
-          .from("podcast_episodes")
-          .select(
-            "id,episode_label,title,excerpt,apple_url,spotify_url,duration,favorite,outlet,date,display_order,created_at",
-          )
-          .eq("is_published", true)
-          .order("display_order", { ascending: true, nullsFirst: false })
-          .order("created_at", { ascending: true }),
-        supabase
-          .from("media_outlets")
-          .select("slug,eyebrow,title,place,period,display_order,content_type")
-          .eq("is_published", true)
-          .order("display_order", { ascending: true, nullsFirst: false }),
-      ]);
-      if (cancelled) return;
+    const rows = articlesRes.data ?? [];
+    const mapArticle = (r: (typeof rows)[number]): Article => ({
+      id: r.id,
+      title: r.title,
+      excerpt: r.excerpt ?? "",
+      href: r.href ?? "",
+      date: r.date ?? "",
+      dateLabel: formatDateLabel(r.date ?? ""),
+      access: (r.access as Access | null) ?? "Gratuit",
+      favorite: r.favorite ?? undefined,
+      coauthor: r.coauthor ?? undefined,
+      section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
+      imageUrl: r.image_url ?? undefined,
+      imageCredit: r.image_credit ?? undefined,
+      imageAlt: r.image_alt ?? undefined,
+      mediaType: (r.media_type as "image" | "video" | null) ?? "image",
+    });
 
-      const rows = articlesRes.data ?? [];
-      const mapArticle = (r: (typeof rows)[number]): Article => ({
+    return {
+      outlets: (outletsRes.data ?? []) as MediaOutlet[],
+      parisien: rows.filter((r) => r.outlet === "parisien").map(mapArticle),
+      citoyens: rows.filter((r) => r.outlet === "citoyens").map(mapArticle),
+      allArticles: rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })) as OutletArticle[],
+      allChroniques: (igRes.data ?? []).map((r) => ({
         id: r.id,
         title: r.title,
         excerpt: r.excerpt ?? "",
-        href: r.href ?? "",
+        reelUrl: r.reel_url ?? "",
+        outlet: r.outlet ?? "",
         date: r.date ?? "",
-        dateLabel: formatDateLabel(r.date ?? ""),
-        access: (r.access as Access | null) ?? "Gratuit",
+      })) as OutletChronique[],
+      allEpisodes: (podcastRes.data ?? []).map((r) => ({
+        id: r.id,
+        n: r.episode_label,
+        title: r.title,
+        excerpt: r.excerpt ?? "",
+        apple: r.apple_url ?? "",
+        spotify: r.spotify_url ?? "",
+        duration: r.duration ?? "",
         favorite: r.favorite ?? undefined,
-        coauthor: r.coauthor ?? undefined,
-        section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
-        imageUrl: r.image_url ?? undefined,
-        imageCredit: r.image_credit ?? undefined,
-        imageAlt: r.image_alt ?? undefined,
-        mediaType: (r.media_type as "image" | "video" | null) ?? "image",
-      });
-
-      setParisien(rows.filter((r) => r.outlet === "parisien").map(mapArticle));
-      setCitoyens(rows.filter((r) => r.outlet === "citoyens").map(mapArticle));
-      setAllArticles(rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })));
-      setOutlets((outletsRes.data ?? []) as MediaOutlet[]);
-
-      setAllChroniques(
-        (igRes.data ?? []).map((r) => ({
-          id: r.id,
-          title: r.title,
-          excerpt: r.excerpt ?? "",
-          reelUrl: r.reel_url ?? "",
-          outlet: r.outlet ?? "",
-          date: r.date ?? "",
-        })),
-      );
-
-      setAllEpisodes(
-        (podcastRes.data ?? []).map((r) => ({
-          id: r.id,
-          n: r.episode_label,
-          title: r.title,
-          excerpt: r.excerpt ?? "",
-          apple: r.apple_url ?? "",
-          spotify: r.spotify_url ?? "",
-          duration: r.duration ?? "",
-          favorite: r.favorite ?? undefined,
-          outlet: r.outlet ?? "",
-          date: r.date ?? "",
-        })),
-      );
-    })();
-    return () => {
-      cancelled = true;
+        outlet: r.outlet ?? "",
+        date: r.date ?? "",
+      })) as OutletEpisode[],
     };
-  }, []);
+  },
+});
+
+function Portfolio() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const { data } = useSuspenseQuery(portfolioQueryOptions);
+  const { outlets, allArticles, parisien, citoyens, allChroniques, allEpisodes } = data;
+
 
   const newestHrefs = useMemo(() => {
     const all = [...parisien, ...citoyens];
