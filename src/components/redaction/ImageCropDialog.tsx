@@ -173,7 +173,7 @@ export function ImageCropDialog({
                 onZoomChange={setZoom}
                 onCropAreaChange={handleAreaChange}
                 minZoom={1}
-                maxZoom={5}
+                maxZoom={maxZoom}
                 zoomWithScroll
                 restrictPosition
               />
