@@ -712,14 +712,6 @@ function Portfolio() {
         );
       })}
 
-      {/* ------- ANCIENS BLOCS (conservés en commentaire — filet de sécurité) -------
-      // Ancien bloc Le Parisien : rendu maintenant automatiquement dans la boucle ci-dessus.
-      // Ancien bloc Citoyens.com : idem.
-      // Ancien bloc Chronique 2027 (Sciences Po TV / Instagram) : idem.
-      // Ancien bloc Abroad (Radio Germaine / Podcast) : idem.
-      // L'ordre des sections est désormais dérivé de la date la plus récente du contenu publié
-      // de chaque média (articles.date / instagram_posts.date / podcast_episodes.date).
-      ------- FIN ANCIENS BLOCS ------- */}
     </section>
   );
 }
