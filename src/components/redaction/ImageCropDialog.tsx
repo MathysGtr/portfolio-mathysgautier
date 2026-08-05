@@ -202,7 +202,8 @@ export function ImageCropDialog({
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              {format.width}×{format.height}
+              {outW}×{outH}
+              {outScale < 1 && " (résolution native)"}
             </p>
           </div>
         </div>
