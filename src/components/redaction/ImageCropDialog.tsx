@@ -45,28 +45,23 @@ async function exportCrop(
   format: CropFormat,
 ): Promise<File> {
   const img = await loadImage(src);
+  // Jamais d'agrandissement : on plafonne la sortie à la résolution native recadrée.
+  const scale = Math.min(1, area.width / format.width, area.height / format.height);
+  const outW = Math.max(1, Math.round(format.width * scale));
+  const outH = Math.max(1, Math.round(format.height * scale));
   const canvas = document.createElement("canvas");
-  canvas.width = format.width;
-  canvas.height = format.height;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Recadrage impossible.");
-  ctx.drawImage(
-    img,
-    area.x,
-    area.y,
-    area.width,
-    area.height,
-    0,
-    0,
-    format.width,
-    format.height,
-  );
+  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, outW, outH);
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
   if (!blob) throw new Error("Recadrage impossible.");
   return new File([blob], "recadrage.png", { type: "image/png" });
 }
+
 
 export function ImageCropDialog({
   file,
@@ -120,6 +115,30 @@ export function ImageCropDialog({
   const previewScale = area ? previewWidth / area.width : 1;
   const previewHeight = (previewWidth * format.height) / format.width;
 
+  // Zoom max : jamais au-delà de la résolution native de la zone recadrée.
+  const targetRatio = format.width / format.height;
+  const baseCropWidth = naturalSize
+    ? naturalSize.w / naturalSize.h > targetRatio
+      ? naturalSize.h * targetRatio
+      : naturalSize.w
+    : 0;
+  const maxZoom = naturalSize
+    ? Math.min(5, Math.max(1, baseCropWidth / format.width))
+    : 1;
+
+  useEffect(() => {
+    setZoom((z) => Math.min(z, maxZoom));
+  }, [maxZoom]);
+
+
+  // Résolution finale réelle (jamais d'agrandissement).
+  const outScale = area
+    ? Math.min(1, area.width / format.width, area.height / format.height)
+    : 1;
+  const outW = Math.max(1, Math.round(format.width * outScale));
+  const outH = Math.max(1, Math.round(format.height * outScale));
+
+
   return (
     <Dialog open={!!file} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-w-2xl">
@@ -159,7 +178,7 @@ export function ImageCropDialog({
                 onZoomChange={setZoom}
                 onCropAreaChange={handleAreaChange}
                 minZoom={1}
-                maxZoom={5}
+                maxZoom={maxZoom}
                 zoomWithScroll
                 restrictPosition
               />
@@ -188,7 +207,8 @@ export function ImageCropDialog({
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              {format.width}×{format.height}
+              {outW}×{outH}
+              {outScale < 1 && " (résolution native)"}
             </p>
           </div>
         </div>
@@ -196,9 +216,9 @@ export function ImageCropDialog({
         <div className="space-y-2">
           <Label className="text-xs">Zoom</Label>
           <Slider
-            value={[zoom]}
+            value={[Math.min(zoom, maxZoom)]}
             min={1}
-            max={5}
+            max={maxZoom}
             step={0.01}
             onValueChange={(v) => setZoom(v[0] ?? 1)}
           />
