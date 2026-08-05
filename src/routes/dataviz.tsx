@@ -21,6 +21,15 @@ export const Route = createFileRoute("/dataviz")({
     ],
     links: [{ rel: "canonical", href: "/dataviz" }],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-6xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Dataviz,
 });
 
