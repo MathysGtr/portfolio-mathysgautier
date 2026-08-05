@@ -60,8 +60,30 @@ interface DatavizProject {
   charts: Chart[];
 }
 
+const datavizQueryOptions = queryOptions({
+  queryKey: ["dataviz-projects"],
+  queryFn: async (): Promise<DatavizProject[]> => {
+    const { data, error } = await supabase
+      .from("dataviz_projects")
+      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      publication_type: r.publication_type,
+      date_label: r.date_label,
+      description: r.description,
+      tools: (r.tools ?? []) as string[],
+      charts: (Array.isArray(r.charts) ? r.charts : []) as unknown as Chart[],
+    }));
+  },
+});
+
 function Dataviz() {
-  const [projects, setProjects] = useState<DatavizProject[]>([]);
+  const { data: projects } = useSuspenseQuery(datavizQueryOptions);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {
@@ -82,28 +104,6 @@ function Dataviz() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
-  useEffect(() => {
-    supabase
-      .from("dataviz_projects")
-      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true, nullsFirst: false })
-      .order("created_at", { ascending: true })
-      .then(({ data }) => {
-        if (!data) return;
-        setProjects(
-          data.map((r) => ({
-            id: r.id,
-            title: r.title,
-            publication_type: r.publication_type,
-            date_label: r.date_label,
-            description: r.description,
-            tools: (r.tools ?? []) as string[],
-            charts: (Array.isArray(r.charts) ? r.charts : []) as unknown as Chart[],
-          })),
-        );
-      });
-  }, []);
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
