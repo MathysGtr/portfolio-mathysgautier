@@ -254,10 +254,13 @@ function Parcours() {
           <a
             href={cvAsset.url}
             download="CV-Mathys-Gautier.pdf"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-copper px-6 py-3 text-xs uppercase tracking-[0.18em] text-paper transition hover:opacity-90"
+            className="group mt-8 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
           >
-            <Download className="h-4 w-4" aria-hidden />
-            Télécharger le CV
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            <span className="relative">
+              Télécharger le CV
+              <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+            </span>
           </a>
         </header>
       </div>
