@@ -259,8 +259,7 @@ function ArticlesSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .contains("content_type", ["articles"])
-      .order("display_order", { ascending: true });
+      .contains("content_type", ["articles"]);
     if (error) {
       toast.error("Erreur médias : " + error.message);
       return;
@@ -423,7 +422,6 @@ const emptyOutlet = {
   place: "",
   period: "",
   content_type: ["articles"] as string[],
-  display_order: 0,
   is_published: true,
 };
 
@@ -435,8 +433,7 @@ function MediasSection() {
   async function load() {
     const { data, error } = await supabase
       .from("media_outlets")
-      .select("*")
-      .order("display_order", { ascending: true });
+      .select("*");
     if (error) {
       toast.error("Erreur médias : " + error.message);
       return;
@@ -550,7 +547,6 @@ function MediaOutletForm({
           place: initial.place ?? "",
           period: initial.period,
           content_type: (initial.content_type ?? []) as string[],
-          display_order: initial.display_order,
           is_published: initial.is_published,
         }
       : emptyOutlet,
@@ -574,7 +570,6 @@ function MediaOutletForm({
       place: form.place.trim() || null,
       period: form.period,
       content_type: form.content_type,
-      display_order: Number(form.display_order) || 0,
       is_published: form.is_published,
     };
     const { error } = initial
@@ -604,15 +599,6 @@ function MediaOutletForm({
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 placeholder="parisien"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="m-order">Ordre</Label>
-              <Input
-                id="m-order"
-                type="number"
-                value={form.display_order}
-                onChange={(e) => setForm({ ...form, display_order: Number(e.target.value) })}
               />
             </div>
           </div>
@@ -1639,8 +1625,7 @@ function InstagramSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .contains("content_type", ["instagram"])
-      .order("display_order", { ascending: true });
+      .contains("content_type", ["instagram"]);
     if (error) {
       toast.error("Erreur médias : " + error.message);
       return;
@@ -1991,8 +1976,7 @@ function PodcastSection() {
     const { data, error } = await supabase
       .from("media_outlets")
       .select("*")
-      .contains("content_type", ["podcast"])
-      .order("display_order", { ascending: true });
+      .contains("content_type", ["podcast"]);
     if (error) {
       toast.error("Erreur médias : " + error.message);
       return;
