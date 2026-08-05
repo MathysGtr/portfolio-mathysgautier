@@ -45,28 +45,23 @@ async function exportCrop(
   format: CropFormat,
 ): Promise<File> {
   const img = await loadImage(src);
+  // Jamais d'agrandissement : on plafonne la sortie à la résolution native recadrée.
+  const scale = Math.min(1, area.width / format.width, area.height / format.height);
+  const outW = Math.max(1, Math.round(format.width * scale));
+  const outH = Math.max(1, Math.round(format.height * scale));
   const canvas = document.createElement("canvas");
-  canvas.width = format.width;
-  canvas.height = format.height;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Recadrage impossible.");
-  ctx.drawImage(
-    img,
-    area.x,
-    area.y,
-    area.width,
-    area.height,
-    0,
-    0,
-    format.width,
-    format.height,
-  );
+  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, outW, outH);
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
   if (!blob) throw new Error("Recadrage impossible.");
   return new File([blob], "recadrage.png", { type: "image/png" });
 }
+
 
 export function ImageCropDialog({
   file,
