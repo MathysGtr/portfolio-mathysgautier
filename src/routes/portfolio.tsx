@@ -85,7 +85,7 @@ interface MediaOutlet {
   title: string;
   place: string | null;
   period: string;
-  display_order: number;
+  
   content_type: string[];
 }
 
