@@ -1,0 +1,1 @@
+ALTER TABLE public.media_outlets DROP COLUMN IF EXISTS display_order;
