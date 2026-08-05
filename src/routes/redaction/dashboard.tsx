@@ -777,6 +777,27 @@ function ArticleForm({
     setImageError(null);
   }
 
+  /** Rouvre l'éditeur de recadrage sur l'image déjà enregistrée. */
+  async function editCurrentImage() {
+    if (!form.image_url) return;
+    setImageError(null);
+    setUploading(true);
+    try {
+      const res = await fetch(form.image_url);
+      if (!res.ok) throw new Error("Image inaccessible.");
+      const blob = await res.blob();
+      setCropFile(new File([blob], "image-actuelle", { type: blob.type || "image/png" }));
+    } catch (err) {
+      setImageError(
+        "Modification impossible" +
+          (err instanceof Error && err.message ? ` : ${err.message}` : "."),
+      );
+    } finally {
+      setUploading(false);
+    }
+  }
+
+
 
 
   async function handleHrefBlur() {
