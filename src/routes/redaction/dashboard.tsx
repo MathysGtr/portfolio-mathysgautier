@@ -6,11 +6,12 @@ import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
 import {
   uploadArticleMedia,
   validateImageFile,
-  detectMediaKind,
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
+  type CropSpec,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
+
 
 import { Loader2 } from "lucide-react";
 
@@ -724,11 +725,11 @@ function ArticleForm({
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
 
-  async function uploadPicked(file: File) {
+  async function uploadPicked(file: File, crop?: CropSpec | null) {
     setImageError(null);
     setUploading(true);
     try {
-      const { url, mediaType } = await uploadArticleMedia(file);
+      const { url, mediaType } = await uploadArticleMedia(file, crop);
       setForm((f) => ({ ...f, image_url: url, media_type: mediaType }));
     } catch (err) {
       setImageError(
@@ -749,13 +750,10 @@ function ArticleForm({
       return;
     }
     setImageError(null);
-    // Les images fixes passent d'abord par l'éditeur de recadrage.
-    if (detectMediaKind(file) === "image") {
-      setCropFile(file);
-      return;
-    }
-    await uploadPicked(file);
+    // Images, GIF et vidéos passent tous par l'éditeur de recadrage.
+    setCropFile(file);
   }
+
 
 
   function removeImage() {
@@ -763,16 +761,26 @@ function ArticleForm({
     setImageError(null);
   }
 
-  /** Rouvre l'éditeur de recadrage sur l'image déjà enregistrée. */
+  /** Rouvre l'éditeur de recadrage sur le média déjà enregistré. */
   async function editCurrentImage() {
     if (!form.image_url) return;
     setImageError(null);
     setUploading(true);
     try {
       const res = await fetch(form.image_url);
-      if (!res.ok) throw new Error("Image inaccessible.");
+      if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
-      setCropFile(new File([blob], "image-actuelle", { type: blob.type || "image/png" }));
+      const type = blob.type || "image/png";
+      const ext =
+        type === "video/webm"
+          ? "webm"
+          : type === "video/mp4"
+            ? "mp4"
+            : type === "image/jpeg"
+              ? "jpg"
+              : "png";
+      setCropFile(new File([blob], `media-actuel.${ext}`, { type }));
+
     } catch (err) {
       setImageError(
         "Modification impossible" +
@@ -1061,11 +1069,15 @@ function ArticleForm({
             <ImageCropDialog
               file={cropFile}
               onCancel={() => setCropFile(null)}
-              onCropped={async (cropped) => {
+              onCropped={async (result) => {
                 setCropFile(null);
-                await uploadPicked(cropped);
+                await uploadPicked(
+                  result.file,
+                  result.kind === "media" ? result.crop : null,
+                );
               }}
             />
+
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">

@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { CropSpec } from "@/lib/media-encode";
 
 export type CropFormat = {
   id: "square" | "landscape" | "portrait";
@@ -25,11 +26,24 @@ export const CROP_FORMATS: CropFormat[] = [
   { id: "portrait", label: "Verticale · 320×480", width: 320, height: 480 },
 ];
 
+/** Résultat validé : image déjà recadrée, ou fichier animé + zone à appliquer à l'encodage. */
+export type CropResult =
+  | { kind: "image"; file: File }
+  | { kind: "media"; file: File; crop: CropSpec };
+
 /** Format présélectionné selon l'orientation du fichier. */
 function pickFormat(ratio: number): CropFormat {
   if (ratio > 1.1) return CROP_FORMATS[1]!;
   if (ratio < 0.9) return CROP_FORMATS[2]!;
   return CROP_FORMATS[0]!;
+}
+
+function isGifFile(file: File): boolean {
+  return file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
+}
+
+function isVideoFile(file: File): boolean {
+  return file.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(file.name);
 }
 
 async function loadImage(src: string): Promise<HTMLImageElement> {
@@ -39,11 +53,73 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   return img;
 }
 
-async function exportCrop(
-  src: string,
-  area: Area,
-  format: CropFormat,
-): Promise<File> {
+function canvasToUrl(canvas: HTMLCanvasElement): Promise<string> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Aperçu impossible."))),
+      "image/png",
+    ),
+  );
+}
+
+/** Première frame d'un GIF, en image fixe (aperçu non animé dans l'éditeur). */
+async function gifPoster(file: File): Promise<string | null> {
+  const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
+  if (!Decoder) return null;
+  try {
+    const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+    await decoder.tracks.ready;
+    await decoder.completed;
+    const { image } = await decoder.decode({ frameIndex: 0 });
+    const canvas = document.createElement("canvas");
+    canvas.width = image.displayWidth;
+    canvas.height = image.displayHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(image, 0, 0);
+    image.close?.();
+    decoder.close?.();
+    return await canvasToUrl(canvas);
+  } catch {
+    return null;
+  }
+}
+
+/** Frame représentative d'une vidéo (début de séquence). */
+async function videoPoster(file: File): Promise<string | null> {
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.src = objectUrl;
+  video.muted = true;
+  video.playsInline = true;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadeddata = () => resolve();
+      video.onerror = () => reject(new Error("Vidéo illisible."));
+    });
+    await new Promise<void>((resolve) => {
+      video.onseeked = () => resolve();
+      video.currentTime = Math.min(0.2, (video.duration || 1) / 4);
+      // Certaines vidéos n'émettent pas onseeked : on n'attend pas indéfiniment.
+      setTimeout(resolve, 800);
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !canvas.width) return null;
+    ctx.drawImage(video, 0, 0);
+    return await canvasToUrl(canvas);
+  } catch {
+    return null;
+  } finally {
+    video.pause();
+    video.removeAttribute("src");
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function exportCrop(src: string, area: Area, format: CropFormat): Promise<File> {
   const img = await loadImage(src);
   // Jamais d'agrandissement : on plafonne la sortie à la résolution native recadrée.
   const scale = Math.min(1, area.width / format.width, area.height / format.height);
@@ -55,13 +131,10 @@ async function exportCrop(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Recadrage impossible.");
   ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, outW, outH);
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/png"),
-  );
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Recadrage impossible.");
   return new File([blob], "recadrage.png", { type: "image/png" });
 }
-
 
 export function ImageCropDialog({
   file,
@@ -70,7 +143,7 @@ export function ImageCropDialog({
 }: {
   file: File | null;
   onCancel: () => void;
-  onCropped: (cropped: File) => void;
+  onCropped: (result: CropResult) => void;
 }) {
   const [src, setSrc] = useState<string | null>(null);
   const [format, setFormat] = useState<CropFormat>(CROP_FORMATS[0]!);
@@ -81,30 +154,77 @@ export function ImageCropDialog({
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
+  const animated = !!file && (isGifFile(file) || isVideoFile(file));
+
   useEffect(() => {
     if (!file) {
       setSrc(null);
+      setNaturalSize(null);
       return;
     }
-    const url = URL.createObjectURL(file);
-    setSrc(url);
+    let cancelled = false;
+    let url: string | null = null;
+    setSrc(null);
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setArea(null);
-    loadImage(url).then((img) => {
+    setNaturalSize(null);
+
+    (async () => {
+      const poster = isGifFile(file)
+        ? await gifPoster(file)
+        : isVideoFile(file)
+          ? await videoPoster(file)
+          : null;
+      url = poster ?? URL.createObjectURL(file);
+      if (cancelled) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      setSrc(url);
+      const img = await loadImage(url);
+      if (cancelled) return;
       setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
       setFormat(pickFormat(img.naturalWidth / img.naturalHeight));
-    });
-    return () => URL.revokeObjectURL(url);
+    })();
+
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [file]);
 
   const handleAreaChange = useCallback((_: Area, pixels: Area) => setArea(pixels), []);
 
+  // Résolution finale réelle (jamais d'agrandissement).
+  const outScale = area
+    ? Math.min(1, area.width / format.width, area.height / format.height)
+    : 1;
+  const outW = Math.max(1, Math.round(format.width * outScale));
+  const outH = Math.max(1, Math.round(format.height * outScale));
+
   async function handleValidate() {
-    if (!src || !area) return;
+    if (!src || !area || !file) return;
     setBusy(true);
     try {
-      onCropped(await exportCrop(src, area, format));
+      if (animated) {
+        onCropped({
+          kind: "media",
+          file,
+          crop: {
+            rect: {
+              x: Math.round(area.x),
+              y: Math.round(area.y),
+              width: Math.round(area.width),
+              height: Math.round(area.height),
+            },
+            outWidth: outW,
+            outHeight: outH,
+          },
+        });
+      } else {
+        onCropped({ kind: "image", file: await exportCrop(src, area, format) });
+      }
     } finally {
       setBusy(false);
     }
@@ -122,30 +242,20 @@ export function ImageCropDialog({
       ? naturalSize.h * targetRatio
       : naturalSize.w
     : 0;
-  const maxZoom = naturalSize
-    ? Math.min(5, Math.max(1, baseCropWidth / format.width))
-    : 1;
+  const maxZoom = naturalSize ? Math.min(5, Math.max(1, baseCropWidth / format.width)) : 1;
 
   useEffect(() => {
     setZoom((z) => Math.min(z, maxZoom));
   }, [maxZoom]);
 
-
-  // Résolution finale réelle (jamais d'agrandissement).
-  const outScale = area
-    ? Math.min(1, area.width / format.width, area.height / format.height)
-    : 1;
-  const outW = Math.max(1, Math.round(format.width * outScale));
-  const outH = Math.max(1, Math.round(format.height * outScale));
-
-
   return (
     <Dialog open={!!file} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Recadrer l’image</DialogTitle>
+          <DialogTitle>{animated ? "Recadrer la vidéo" : "Recadrer l’image"}</DialogTitle>
           <DialogDescription>
             Glissez pour repositionner, utilisez la molette ou le curseur pour zoomer.
+            {animated && " L’aperçu est figé sur une frame ; le recadrage s’applique à toute la séquence."}
           </DialogDescription>
         </DialogHeader>
 
@@ -168,7 +278,7 @@ export function ImageCropDialog({
 
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
           <div className="relative h-[320px] w-full overflow-hidden rounded-md bg-muted">
-            {src && (
+            {src ? (
               <Cropper
                 image={src}
                 crop={crop}
@@ -182,6 +292,10 @@ export function ImageCropDialog({
                 zoomWithScroll
                 restrictPosition
               />
+            ) : (
+              <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
+                Préparation de l’aperçu…
+              </p>
             )}
           </div>
 
