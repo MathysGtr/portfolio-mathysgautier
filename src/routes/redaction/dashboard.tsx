@@ -6,11 +6,12 @@ import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
 import {
   uploadArticleMedia,
   validateImageFile,
-  detectMediaKind,
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
+  type CropSpec,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
+
 
 import { Loader2 } from "lucide-react";
 
