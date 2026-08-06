@@ -161,6 +161,7 @@ export async function encodeGifWithWebCodecs(
   }
   const Decoder = (globalThis as unknown as { ImageDecoder: any }).ImageDecoder;
   const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+  await decoder.tracks.ready;
   await decoder.completed;
   const track = decoder.tracks.selectedTrack;
   const count: number = Math.max(1, track?.frameCount ?? 1);
