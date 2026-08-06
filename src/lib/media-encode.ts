@@ -1,0 +1,265 @@
+/**
+ * Encodage vidéo déterministe via WebCodecs (VideoEncoder) + muxage WebM.
+ *
+ * L'ancienne approche (canvas.captureStream + MediaRecorder) dépendait du
+ * compositeur du navigateur : un canvas hors DOM n'est pas peint, donc le flux
+ * capturé restait quasiment vide (quelques Ko). Ici chaque frame est encodée
+ * explicitement, sans dépendre du timing réel de lecture.
+ */
+
+export const MAX_VIDEO_WIDTH = 1280;
+export const VIDEO_BITS_PER_SECOND = 1_500_000;
+
+/** Zone de recadrage exprimée en pixels de la source. */
+export type CropRect = { x: number; y: number; width: number; height: number };
+
+/** Recadrage validé dans l'éditeur : zone source + résolution de sortie. */
+export type CropSpec = {
+  rect: CropRect;
+  outWidth: number;
+  outHeight: number;
+};
+
+export type EncodedVideo = { blob: Blob; extension: string; contentType: string };
+
+const VP9_CODEC = "vp09.00.10.08";
+const VP8_CODEC = "vp8";
+
+export function webCodecsAvailable(): boolean {
+  const g = globalThis as unknown as { VideoEncoder?: unknown; VideoFrame?: unknown };
+  return typeof g.VideoEncoder !== "undefined" && typeof g.VideoFrame !== "undefined";
+}
+
+export function imageDecoderAvailable(): boolean {
+  return typeof (globalThis as unknown as { ImageDecoder?: unknown }).ImageDecoder !== "undefined";
+}
+
+function even(n: number): number {
+  return Math.max(2, Math.round(n / 2) * 2);
+}
+
+/** Dimensions de sortie : recadrage validé, sinon mise à l'échelle ≤ 1280px. Jamais d'agrandissement. */
+export function resolveOutputSize(
+  srcWidth: number,
+  srcHeight: number,
+  crop?: CropSpec | null,
+): { width: number; height: number; rect: CropRect } {
+  if (crop) {
+    return {
+      width: even(Math.min(crop.outWidth, crop.rect.width)),
+      height: even(Math.min(crop.outHeight, crop.rect.height)),
+      rect: crop.rect,
+    };
+  }
+  const scale = Math.min(1, MAX_VIDEO_WIDTH / (srcWidth || MAX_VIDEO_WIDTH));
+  return {
+    width: even((srcWidth || MAX_VIDEO_WIDTH) * scale),
+    height: even((srcHeight || 720) * scale),
+    rect: { x: 0, y: 0, width: srcWidth, height: srcHeight },
+  };
+}
+
+async function pickCodec(width: number, height: number): Promise<string> {
+  const Enc = (globalThis as unknown as { VideoEncoder: typeof VideoEncoder }).VideoEncoder;
+  for (const codec of [VP9_CODEC, VP8_CODEC]) {
+    try {
+      const support = await Enc.isConfigSupported({
+        codec,
+        width,
+        height,
+        bitrate: VIDEO_BITS_PER_SECOND,
+      });
+      if (support.supported) return codec;
+    } catch {
+      /* codec suivant */
+    }
+  }
+  throw new Error("Aucun codec vidéo disponible.");
+}
+
+type FrameSink = {
+  add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => void;
+  finish: () => Promise<EncodedVideo>;
+};
+
+/** Prépare un encodeur VP9/VP8 muxé en WebM pour la taille donnée. */
+async function createWebmSink(width: number, height: number): Promise<FrameSink> {
+  const { Muxer, ArrayBufferTarget } = await import("webm-muxer");
+  const codec = await pickCodec(width, height);
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target,
+    video: {
+      codec: codec === VP9_CODEC ? "V_VP9" : "V_VP8",
+      width,
+      height,
+    },
+  });
+
+  let error: unknown = null;
+  let frameCount = 0;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => {
+      error = e;
+    },
+  });
+  encoder.configure({
+    codec,
+    width,
+    height,
+    bitrate: VIDEO_BITS_PER_SECOND,
+    latencyMode: "quality",
+  });
+
+  return {
+    add(source, timestampUs, durationUs) {
+      if (error) throw error;
+      const frame = new VideoFrame(source, {
+        timestamp: Math.round(timestampUs),
+        duration: Math.max(1, Math.round(durationUs)),
+      });
+      encoder.encode(frame, { keyFrame: frameCount % 60 === 0 });
+      frame.close();
+      frameCount += 1;
+    },
+    async finish() {
+      await encoder.flush();
+      encoder.close();
+      if (error) throw error;
+      if (frameCount === 0) throw new Error("Aucune frame encodée.");
+      muxer.finalize();
+      return {
+        blob: new Blob([target.buffer as ArrayBuffer], { type: "video/webm" }),
+        extension: "webm",
+        contentType: "video/webm",
+      };
+    },
+  };
+}
+
+function makeCanvas(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("Canvas indisponible.");
+  return { canvas, ctx };
+}
+
+/* ------------------------------------------------------------------ */
+/* GIF → WebM                                                          */
+/* ------------------------------------------------------------------ */
+
+/** Encode un GIF animé en WebM, frame par frame, avec recadrage optionnel. */
+export async function encodeGifWithWebCodecs(
+  file: File,
+  crop?: CropSpec | null,
+): Promise<EncodedVideo> {
+  if (!webCodecsAvailable() || !imageDecoderAvailable()) {
+    throw new Error("WebCodecs indisponible.");
+  }
+  const Decoder = (globalThis as unknown as { ImageDecoder: any }).ImageDecoder;
+  const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+  await decoder.completed;
+  const track = decoder.tracks.selectedTrack;
+  const count: number = Math.max(1, track?.frameCount ?? 1);
+
+  const first = await decoder.decode({ frameIndex: 0 });
+  const srcW = first.image.displayWidth;
+  const srcH = first.image.displayHeight;
+  const { width, height, rect } = resolveOutputSize(srcW, srcH, crop);
+
+  const { canvas, ctx } = makeCanvas(width, height);
+  const sink = await createWebmSink(width, height);
+
+  let timestampUs = 0;
+  try {
+    for (let i = 0; i < count; i++) {
+      const { image } = i === 0 ? first : await decoder.decode({ frameIndex: i });
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
+      const durationUs = Math.min(2_000_000, Math.max(20_000, image.duration ?? 100_000));
+      sink.add(canvas, timestampUs, durationUs);
+      timestampUs += durationUs;
+      image.close?.();
+    }
+  } finally {
+    decoder.close?.();
+  }
+  return sink.finish();
+}
+
+/* ------------------------------------------------------------------ */
+/* Vidéo → WebM                                                        */
+/* ------------------------------------------------------------------ */
+
+function trackProcessorAvailable(): boolean {
+  return typeof (globalThis as unknown as { MediaStreamTrackProcessor?: unknown })
+    .MediaStreamTrackProcessor !== "undefined";
+}
+
+/**
+ * Recompresse une vidéo en WebM : les frames sont lues via
+ * MediaStreamTrackProcessor (aucune dépendance au compositeur) puis encodées
+ * une à une, avec recadrage optionnel.
+ */
+export async function encodeVideoWithWebCodecs(
+  file: File,
+  crop?: CropSpec | null,
+): Promise<EncodedVideo> {
+  if (!webCodecsAvailable() || !trackProcessorAvailable()) {
+    throw new Error("WebCodecs indisponible.");
+  }
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  video.src = objectUrl;
+  video.muted = true;
+  video.playsInline = true;
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadedmetadata = () => resolve();
+      video.onerror = () => reject(new Error("Vidéo illisible."));
+    });
+
+    const { width, height, rect } = resolveOutputSize(
+      video.videoWidth,
+      video.videoHeight,
+      crop,
+    );
+    const { canvas, ctx } = makeCanvas(width, height);
+    const sink = await createWebmSink(width, height);
+
+    const stream = (video as HTMLVideoElement & { captureStream: () => MediaStream })
+      .captureStream();
+    const [track] = stream.getVideoTracks();
+    if (!track) throw new Error("Flux vidéo indisponible.");
+    const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
+      .MediaStreamTrackProcessor;
+    const reader = new Processor({ track }).readable.getReader();
+
+    const ended = new Promise<void>((resolve) => {
+      video.onended = () => resolve();
+    });
+    await video.play();
+    void ended.then(() => track.stop());
+
+    let base: number | null = null;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done || !value) break;
+      const frame = value as VideoFrame;
+      if (base === null) base = frame.timestamp;
+      ctx.drawImage(frame, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
+      sink.add(canvas, frame.timestamp - base, frame.duration ?? 33_333);
+      frame.close();
+    }
+    stream.getTracks().forEach((t) => t.stop());
+    return sink.finish();
+  } finally {
+    video.pause();
+    video.removeAttribute("src");
+    URL.revokeObjectURL(objectUrl);
+  }
+}
