@@ -1059,11 +1059,15 @@ function ArticleForm({
             <ImageCropDialog
               file={cropFile}
               onCancel={() => setCropFile(null)}
-              onCropped={async (cropped) => {
+              onCropped={async (result) => {
                 setCropFile(null);
-                await uploadPicked(cropped);
+                await uploadPicked(
+                  result.file,
+                  result.kind === "media" ? result.crop : null,
+                );
               }}
             />
+
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
