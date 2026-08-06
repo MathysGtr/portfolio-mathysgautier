@@ -724,11 +724,11 @@ function ArticleForm({
   const lastFetchedUrl = useRef<string | null>(null);
   const fetchMeta = useServerFn(fetchArticleMetadata);
 
-  async function uploadPicked(file: File) {
+  async function uploadPicked(file: File, crop?: CropSpec | null) {
     setImageError(null);
     setUploading(true);
     try {
-      const { url, mediaType } = await uploadArticleMedia(file);
+      const { url, mediaType } = await uploadArticleMedia(file, crop);
       setForm((f) => ({ ...f, image_url: url, media_type: mediaType }));
     } catch (err) {
       setImageError(
@@ -749,13 +749,10 @@ function ArticleForm({
       return;
     }
     setImageError(null);
-    // Les images fixes passent d'abord par l'éditeur de recadrage.
-    if (detectMediaKind(file) === "image") {
-      setCropFile(file);
-      return;
-    }
-    await uploadPicked(file);
+    // Images, GIF et vidéos passent tous par l'éditeur de recadrage.
+    setCropFile(file);
   }
+
 
 
   function removeImage() {
