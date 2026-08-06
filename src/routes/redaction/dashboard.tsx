@@ -761,16 +761,26 @@ function ArticleForm({
     setImageError(null);
   }
 
-  /** Rouvre l'éditeur de recadrage sur l'image déjà enregistrée. */
+  /** Rouvre l'éditeur de recadrage sur le média déjà enregistré. */
   async function editCurrentImage() {
     if (!form.image_url) return;
     setImageError(null);
     setUploading(true);
     try {
       const res = await fetch(form.image_url);
-      if (!res.ok) throw new Error("Image inaccessible.");
+      if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
-      setCropFile(new File([blob], "image-actuelle", { type: blob.type || "image/png" }));
+      const type = blob.type || "image/png";
+      const ext =
+        type === "video/webm"
+          ? "webm"
+          : type === "video/mp4"
+            ? "mp4"
+            : type === "image/jpeg"
+              ? "jpg"
+              : "png";
+      setCropFile(new File([blob], `media-actuel.${ext}`, { type }));
+
     } catch (err) {
       setImageError(
         "Modification impossible" +
