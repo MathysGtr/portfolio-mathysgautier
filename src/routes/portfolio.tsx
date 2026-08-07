@@ -337,10 +337,16 @@ function Portfolio() {
 
 
   const newestHrefs = useMemo(() => {
-    const all = [...parisien, ...citoyens];
-    const sorted = [...all].sort((a, b) => (a.date < b.date ? 1 : -1));
-    return new Set(sorted.slice(0, 3).map((a) => a.href));
-  }, [parisien, citoyens]);
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    return new Set(
+      allArticles
+        .filter((a) => {
+          const t = new Date(a.date).getTime();
+          return Number.isFinite(t) && t >= cutoff;
+        })
+        .map((a) => a.href),
+    );
+  }, [allArticles]);
 
   const applyFilter = (list: Article[]) => {
     if (filter === "fav") return list.filter((a) => a.favorite);
