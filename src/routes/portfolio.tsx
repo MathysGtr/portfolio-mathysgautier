@@ -62,7 +62,7 @@ export const Route = createFileRoute("/portfolio")({
           about: "Datajournalisme, PQR, vidéo et podcast",
           mainEntity: {
             "@type": "ItemList",
-            itemListElement: (loaderData?.allArticles ?? []).map((a, i) => ({
+            itemListElement: (data?.allArticles ?? []).map((a, i) => ({
               "@type": "ListItem",
               position: i + 1,
               item: {
@@ -74,8 +74,7 @@ export const Route = createFileRoute("/portfolio")({
                 author: { "@type": "Person", name: "Mathys Gautier" },
                 publisher: {
                   "@type": "Organization",
-                  name:
-                    (loaderData?.outlets ?? []).find((o) => o.slug === a.outlet)?.title ?? a.outlet,
+                  name: (data?.outlets ?? []).find((o) => o.slug === a.outlet)?.title ?? a.outlet,
                 },
                 isAccessibleForFree: a.access === "Gratuit",
               },
@@ -84,7 +83,9 @@ export const Route = createFileRoute("/portfolio")({
         }),
       },
     ],
-  }),
+    };
+  },
+
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions),
 
   errorComponent: ({ error }) => (
