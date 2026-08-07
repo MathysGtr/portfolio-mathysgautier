@@ -339,12 +339,13 @@ export function ImageCropDialog({
         <div className="space-y-2">
           <Label className="text-xs">Zoom</Label>
           <Slider
-            value={[Math.min(zoom, maxZoom)]}
-            min={1}
+            value={[Math.min(Math.max(zoom, minZoom), maxZoom)]}
+            min={minZoom}
             max={maxZoom}
             step={0.01}
-            onValueChange={(v) => setZoom(v[0] ?? 1)}
+            onValueChange={(v) => setZoom(v[0] ?? minZoom)}
           />
+
         </div>
 
         <DialogFooter>
