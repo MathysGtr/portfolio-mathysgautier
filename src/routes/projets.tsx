@@ -12,9 +12,11 @@ export const Route = createFileRoute("/projets")({
       {
         name: "description",
         content:
-          "Brouillons, ratures et projets personnels de Mathys Gautier : travaux d’école et expérimentations, jamais publiés dans un média.",
+          "Brouillons, ratures et projets personnels de Mathys Gautier : travaux d’école, exercices de datajournalisme et expérimentations jamais publiés dans un média.",
       },
+      { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Projets — Mathys Gautier" },
+
       {
         property: "og:description",
         content:

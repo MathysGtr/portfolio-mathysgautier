@@ -27,7 +27,13 @@ function RevealLi({
 }
 
 export const Route = createFileRoute("/portfolio")({
-  head: () => ({
+  head: ({ loaderData }) => {
+    // Le typage du loader n'est pas encore résolu ici (référence circulaire) : on le décrit.
+    const data = loaderData as unknown as
+      | { allArticles: OutletArticle[]; outlets: MediaOutlet[] }
+      | undefined;
+    return {
+
     meta: [
       { title: "Mes réalisations — Mathys Gautier" },
       {
@@ -35,6 +41,7 @@ export const Route = createFileRoute("/portfolio")({
         content:
           "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
       },
+      { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Mes réalisations — Mathys Gautier" },
       {
         property: "og:description",
@@ -53,11 +60,34 @@ export const Route = createFileRoute("/portfolio")({
           url: "/portfolio",
           author: { "@type": "Person", name: "Mathys Gautier" },
           about: "Datajournalisme, PQR, vidéo et podcast",
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: (data?.allArticles ?? []).map((a, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: {
+                "@type": "NewsArticle",
+                name: a.title,
+                url: a.href,
+                datePublished: a.date,
+                description: a.excerpt,
+                author: { "@type": "Person", name: "Mathys Gautier" },
+                publisher: {
+                  "@type": "Organization",
+                  name: (data?.outlets ?? []).find((o) => o.slug === a.outlet)?.title ?? a.outlet,
+                },
+                isAccessibleForFree: a.access === "Gratuit",
+              },
+            })),
+          },
         }),
       },
     ],
-  }),
+    };
+  },
+
   loader: ({ context }) => context.queryClient.ensureQueryData(portfolioQueryOptions),
+
   errorComponent: ({ error }) => (
     <div role="alert" className="mx-auto max-w-6xl px-6 py-24 text-sm">
       {error.message}

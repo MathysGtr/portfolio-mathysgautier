@@ -44,12 +44,32 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/** Assets versionnés (build hashés, polices, images) : cache long et immuable. */
+const IMMUTABLE_ASSET = /\.(js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm)$/i;
+
+function withCacheHeaders(request: Request, response: Response): Response {
+  if (response.status >= 400 || response.headers.has("cache-control")) return response;
+  const { pathname } = new URL(request.url);
+  const contentType = response.headers.get("content-type") ?? "";
+
+  const cacheControl = IMMUTABLE_ASSET.test(pathname)
+    ? "public, max-age=31536000, immutable"
+    : contentType.includes("text/html")
+      ? "public, max-age=0, s-maxage=600, must-revalidate"
+      : null;
+
+  if (!cacheControl) return response;
+  const headers = new Headers(response.headers);
+  headers.set("cache-control", cacheControl);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withCacheHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
@@ -59,3 +79,4 @@ export default {
     }
   },
 };
+

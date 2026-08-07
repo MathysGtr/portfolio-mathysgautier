@@ -9,9 +9,11 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Écrire à Mathys Gautier, journaliste : propositions de reportage, collaborations, interviews et questions.",
+          "Contacter Mathys Gautier, journaliste et datajournaliste : idées de reportage, propositions de pige, collaborations data, interviews, questions et remarques.",
       },
+      { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Contact — Mathys Gautier, journaliste" },
+
       {
         property: "og:description",
         content: "Prendre contact pour un reportage ou une collaboration.",
