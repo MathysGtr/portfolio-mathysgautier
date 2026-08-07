@@ -294,11 +294,13 @@ export function ImageCropDialog({
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropAreaChange={handleAreaChange}
-                minZoom={1}
+                objectFit="cover"
+                minZoom={minZoom}
                 maxZoom={maxZoom}
                 zoomWithScroll
                 restrictPosition
               />
+
             ) : (
               <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
                 Préparation de l’aperçu…
