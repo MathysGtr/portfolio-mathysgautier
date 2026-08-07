@@ -235,18 +235,25 @@ export function ImageCropDialog({
   const previewScale = area ? previewWidth / area.width : 1;
   const previewHeight = (previewWidth * format.height) / format.width;
 
-  // Zoom max : jamais au-delà de la résolution native de la zone recadrée.
+  // Zoom : `objectFit="cover"` fait remplir le cadre dès le zoom minimum (plus de bandes).
+  // Le minimum est donc le facteur « cover » (1 avec ce mode) et le maximum garde toujours
+  // une plage utilisable, même quand la frame source est plus petite que le format visé.
   const targetRatio = format.width / format.height;
   const baseCropWidth = naturalSize
     ? naturalSize.w / naturalSize.h > targetRatio
       ? naturalSize.h * targetRatio
       : naturalSize.w
     : 0;
-  const maxZoom = naturalSize ? Math.min(5, Math.max(1, baseCropWidth / format.width)) : 1;
+  const minZoom = 1; // « cover » : la frame remplit déjà entièrement le cadre
+  const nativeZoom = naturalSize ? baseCropWidth / format.width : minZoom;
+  // Zoomer réduit la zone recadrée : l'export plafonne déjà la sortie à la résolution native,
+  // donc une plage confortable ne crée jamais d'agrandissement.
+  const maxZoom = Math.min(6, Math.max(minZoom * 3, nativeZoom));
 
   useEffect(() => {
-    setZoom((z) => Math.min(z, maxZoom));
-  }, [maxZoom]);
+    setZoom((z) => Math.min(Math.max(z, minZoom), maxZoom));
+  }, [minZoom, maxZoom]);
+
 
   return (
     <Dialog open={!!file} onOpenChange={(o) => !o && onCancel()}>
@@ -287,11 +294,13 @@ export function ImageCropDialog({
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropAreaChange={handleAreaChange}
-                minZoom={1}
+                objectFit="cover"
+                minZoom={minZoom}
                 maxZoom={maxZoom}
                 zoomWithScroll
                 restrictPosition
               />
+
             ) : (
               <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
                 Préparation de l’aperçu…
@@ -330,12 +339,13 @@ export function ImageCropDialog({
         <div className="space-y-2">
           <Label className="text-xs">Zoom</Label>
           <Slider
-            value={[Math.min(zoom, maxZoom)]}
-            min={1}
+            value={[Math.min(Math.max(zoom, minZoom), maxZoom)]}
+            min={minZoom}
             max={maxZoom}
             step={0.01}
-            onValueChange={(v) => setZoom(v[0] ?? 1)}
+            onValueChange={(v) => setZoom(v[0] ?? minZoom)}
           />
+
         </div>
 
         <DialogFooter>
