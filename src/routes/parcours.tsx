@@ -191,14 +191,16 @@ function Section({
 
             <div>
               {e.href ? (
-                <a
-                  href={e.href}
-                  className="group inline-flex items-baseline font-serif text-xl leading-snug transition hover:text-copper"
-                >
-                  <span className="border-b border-border transition group-hover:border-muted-foreground">
-                    {e.role}
-                  </span>
-                </a>
+                <h3 className="font-serif text-xl leading-snug">
+                  <a
+                    href={e.href}
+                    className="group inline-flex items-baseline font-serif text-xl font-[inherit] leading-snug transition hover:text-copper"
+                  >
+                    <span className="border-b border-border transition group-hover:border-muted-foreground">
+                      {e.role}
+                    </span>
+                  </a>
+                </h3>
               ) : (
                 <h3 className="font-serif text-xl leading-snug">{e.role}</h3>
               )}
