@@ -27,7 +27,13 @@ function RevealLi({
 }
 
 export const Route = createFileRoute("/portfolio")({
-  head: ({ loaderData }) => ({
+  head: ({ loaderData }) => {
+    // Le typage du loader n'est pas encore résolu ici (référence circulaire) : on le décrit.
+    const data = loaderData as unknown as
+      | { allArticles: OutletArticle[]; outlets: MediaOutlet[] }
+      | undefined;
+    return {
+
     meta: [
       { title: "Mes réalisations — Mathys Gautier" },
       {
