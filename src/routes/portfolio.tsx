@@ -443,10 +443,10 @@ function Portfolio() {
             <ul className="mt-5 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
-                { alt: "Sciences Po TV", href: "#section-chronique" },
+                { alt: "Sciences Po TV", href: "#section-sciences-po-tv" },
                 { alt: "Citoyens.com", href: "#section-citoyens" },
-                { alt: "Radio Germaine", href: "#section-abroad" },
-                { alt: "France Télévisions", href: "/parcours" },
+                { alt: "Radio Germaine", href: "#section-radio-germaine" },
+                { alt: "France Télévisions", href: "/parcours#journalisme" },
               ].map((l, i, arr) => (
                 <li key={l.alt} className="flex items-center gap-x-4">
                   <span aria-hidden className="inline text-copper-500 sm:hidden">
