@@ -10,7 +10,7 @@ export const Route = createFileRoute("/dataviz")({
       {
         name: "description",
         content:
-          "Datavisualisations et infographies journalistiques de Mathys Gautier : analyse de l'algorithme Parcoursup et de l'accès des bacheliers aux formations du supérieur.",
+          "Datavisualisations et infographies journalistiques de Mathys Gautier : l'algorithme Parcoursup et l'accès des bacheliers aux formations du supérieur.",
       },
       { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Visualisations de données — Mathys Gautier" },
