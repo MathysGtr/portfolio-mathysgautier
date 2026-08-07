@@ -12,9 +12,11 @@ export const Route = createFileRoute("/parcours")({
       {
         name: "description",
         content:
-          "Curriculum vitæ de Mathys Gautier : expériences journalistiques, engagements bénévoles dans les médias, formations, compétences et langues.",
+          "Parcours et CV de Mathys Gautier, journaliste : expériences en rédaction, engagements bénévoles dans les médias, formations, compétences data et langues.",
       },
+      { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Mon Parcours — Mathys Gautier" },
+
       {
         property: "og:description",
         content:
