@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import identiteAsset from "@/assets/portrait.jpg.asset.json";
+import identiteAsset from "@/assets/portrait.webp.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -8,8 +8,9 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris. Datajournalisme, investigation, OSINT et visualisations de données.",
+          "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris : datajournalisme, investigation, OSINT, enquêtes et visualisations de données.",
       },
+      { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
       {
         property: "og:description",
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:url", content: "/" },
     ],
+
     links: [{ rel: "canonical", href: "/" }],
     scripts: [
       {
