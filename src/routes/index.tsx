@@ -49,6 +49,15 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(highlightsQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Home,
 });
 
