@@ -57,6 +57,7 @@ import {
 import { toast } from "sonner";
 import { ParcoursSection } from "@/components/redaction/ParcoursSection";
 import { ContentViewsCell } from "@/components/redaction/ContentViews";
+import { HighlightsSection } from "@/components/redaction/HighlightsSection";
 
 /** Small red asterisk marking a required field label. */
 function Req() {
@@ -202,6 +203,7 @@ function Dashboard() {
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="projets">Projets</TabsTrigger>
           <TabsTrigger value="parcours">Parcours</TabsTrigger>
+          <TabsTrigger value="highlights">Highlights</TabsTrigger>
         </TabsList>
         <TabsContent value="medias" className="mt-6">
           <MediasSection />
@@ -223,6 +225,9 @@ function Dashboard() {
         </TabsContent>
         <TabsContent value="parcours" className="mt-6">
           <ParcoursSection />
+        </TabsContent>
+        <TabsContent value="highlights" className="mt-6">
+          <HighlightsSection />
         </TabsContent>
       </Tabs>
     </section>

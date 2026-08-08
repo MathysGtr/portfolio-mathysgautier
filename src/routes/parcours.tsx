@@ -132,6 +132,14 @@ const parcoursQueryOptions = queryOptions({
 
 const FACT_SLUGS = new Set(["competences", "langues"]);
 
+/** Une valeur peut lister plusieurs éléments (virgules ou retours à la ligne) : on les met en puces. */
+function splitFactValue(value: string): string[] {
+  return value
+    .split(/\r?\n|,/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+}
+
 function FactBlock({
   id,
   title,
@@ -148,12 +156,25 @@ function FactBlock({
     >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <dl className="grid gap-8 sm:grid-cols-2">
-        {facts.map((c) => (
-          <div key={c.k}>
-            <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
-            <dd className="mt-2 font-serif text-lg">{c.v}</dd>
-          </div>
-        ))}
+        {facts.map((c) => {
+          const items = splitFactValue(c.v);
+          return (
+            <div key={c.k}>
+              <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
+              <dd className="mt-2 font-serif text-lg">
+                {items.length > 1 ? (
+                  <ul className="list-disc space-y-1 pl-5">
+                    {items.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  c.v
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </div>
   );
@@ -250,6 +271,10 @@ function Parcours() {
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>
+          <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            Rédactions, engagements bénévoles et formations : les étapes qui construisent ma pratique
+            du journalisme. En fin de page, mes compétences techniques et mes langues de travail.
+          </p>
           <a
             href={cvAsset.url}
             download="CV-Mathys-Gautier.pdf"

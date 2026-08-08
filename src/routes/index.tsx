@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import identiteAsset from "@/assets/portrait.webp.asset.json";
+import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,6 +49,15 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(highlightsQueryOptions),
+  errorComponent: ({ error }) => (
+    <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
+      {error.message}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Home,
 });
 
@@ -130,6 +140,8 @@ function Home() {
           </figcaption>
         </figure>
       </div>
+
+      <HomeHighlights />
     </section>
   );
 }
