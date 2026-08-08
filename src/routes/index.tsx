@@ -140,6 +140,8 @@ function Home() {
           </figcaption>
         </figure>
       </div>
+
+      <HomeHighlights />
     </section>
   );
 }
