@@ -271,6 +271,10 @@ function Parcours() {
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>
+          <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            Rédactions, engagements bénévoles et formations : les étapes qui construisent ma pratique
+            du journalisme. En fin de page, mes compétences techniques et mes langues de travail.
+          </p>
           <a
             href={cvAsset.url}
             download="CV-Mathys-Gautier.pdf"
