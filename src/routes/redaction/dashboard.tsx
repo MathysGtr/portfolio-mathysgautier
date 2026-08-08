@@ -770,15 +770,14 @@ function ArticleForm({
       const res = await fetch(form.image_url);
       if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
-      const type = blob.type || "image/png";
-      const ext =
-        type === "video/webm"
+      const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
+      const known = ["webm", "mp4", "mov", "gif", "png", "jpg", "jpeg", "webp"];
+      const ext = known.includes(urlExt)
+        ? urlExt
+        : blob.type.startsWith("video/")
           ? "webm"
-          : type === "video/mp4"
-            ? "mp4"
-            : type === "image/jpeg"
-              ? "jpg"
-              : "png";
+          : "png";
+      const type = blob.type || (ext === "webm" ? "video/webm" : "image/png");
       setCropFile(new File([blob], `media-actuel.${ext}`, { type }));
 
     } catch (err) {
@@ -1031,17 +1030,15 @@ function ArticleForm({
                   >
                     {uploading ? "Traitement…" : "Remplacer"}
                   </Button>
-                  {form.media_type === "image" && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={uploading}
-                      onClick={editCurrentImage}
-                    >
-                      Modifier
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={editCurrentImage}
+                  >
+                    Modifier
+                  </Button>
                   <Button type="button" variant="outline" size="sm" onClick={removeImage}>
                     Retirer
                   </Button>

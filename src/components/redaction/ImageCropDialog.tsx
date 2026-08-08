@@ -119,18 +119,38 @@ async function videoPoster(file: File): Promise<string | null> {
   }
 }
 
-async function exportCrop(src: string, area: Area, format: CropFormat): Promise<File> {
+/** Intersection de la zone sélectionnée avec les bords réels du média : on ne crée jamais de vide. */
+function clampArea(area: Area, natural: { w: number; h: number }) {
+  const x = Math.max(0, Math.round(area.x));
+  const y = Math.max(0, Math.round(area.y));
+  const right = Math.min(natural.w, Math.round(area.x + area.width));
+  const bottom = Math.min(natural.h, Math.round(area.y + area.height));
+  return {
+    x,
+    y,
+    width: Math.max(1, right - x),
+    height: Math.max(1, bottom - y),
+  };
+}
+
+/** Allègement : on réduit la résolution si elle dépasse le gabarit, jamais le contenu. */
+function outputSize(rect: { width: number; height: number }, format: CropFormat) {
+  const scale = Math.min(1, format.width / rect.width, format.height / rect.height);
+  return {
+    width: Math.max(1, Math.round(rect.width * scale)),
+    height: Math.max(1, Math.round(rect.height * scale)),
+    scale,
+  };
+}
+
+async function exportCrop(src: string, rect: { x: number; y: number; width: number; height: number }, out: { width: number; height: number }): Promise<File> {
   const img = await loadImage(src);
-  // Jamais d'agrandissement : on plafonne la sortie à la résolution native recadrée.
-  const scale = Math.min(1, area.width / format.width, area.height / format.height);
-  const outW = Math.max(1, Math.round(format.width * scale));
-  const outH = Math.max(1, Math.round(format.height * scale));
   const canvas = document.createElement("canvas");
-  canvas.width = outW;
-  canvas.height = outH;
+  canvas.width = out.width;
+  canvas.height = out.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Recadrage impossible.");
-  ctx.drawImage(img, area.x, area.y, area.width, area.height, 0, 0, outW, outH);
+  ctx.drawImage(img, rect.x, rect.y, rect.width, rect.height, 0, 0, out.width, out.height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Recadrage impossible.");
   return new File([blob], "recadrage.png", { type: "image/png" });
@@ -152,9 +172,20 @@ export function ImageCropDialog({
   const [area, setArea] = useState<Area | null>(null);
   const [busy, setBusy] = useState(false);
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const boxRef = useRef<HTMLDivElement>(null);
 
   const animated = !!file && (isGifFile(file) || isVideoFile(file));
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const update = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [src]);
 
   useEffect(() => {
     if (!file) {
@@ -166,7 +197,6 @@ export function ImageCropDialog({
     let url: string | null = null;
     setSrc(null);
     setCrop({ x: 0, y: 0 });
-    setZoom(1);
     setArea(null);
     setNaturalSize(null);
 
@@ -196,34 +226,46 @@ export function ImageCropDialog({
 
   const handleAreaChange = useCallback((_: Area, pixels: Area) => setArea(pixels), []);
 
-  // Résolution finale réelle (jamais d'agrandissement).
-  const outScale = area
-    ? Math.min(1, area.width / format.width, area.height / format.height)
-    : 1;
-  const outW = Math.max(1, Math.round(format.width * outScale));
-  const outH = Math.max(1, Math.round(format.height * outScale));
+  // Cadre de recadrage : gabarit du format, ajusté à la zone d'aperçu.
+  const cropSize =
+    box.w && box.h
+      ? (() => {
+          const s = Math.min(box.w / format.width, box.h / format.height);
+          return { width: Math.round(format.width * s), height: Math.round(format.height * s) };
+        })()
+      : null;
+
+  // Zoom minimum = média entier visible dans le cadre (« contain »), donc aucun recadrage subi.
+  const minZoom =
+    naturalSize && cropSize && box.w && box.h
+      ? (() => {
+          const fit = Math.min(box.w / naturalSize.w, box.h / naturalSize.h);
+          const dispW = naturalSize.w * fit;
+          const dispH = naturalSize.h * fit;
+          return Math.min(cropSize.width / dispW, cropSize.height / dispH);
+        })()
+      : 1;
+  const maxZoom = minZoom * 5;
+
+  useEffect(() => {
+    setZoom(minZoom);
+  }, [minZoom, format.id]);
+
+  const rect = area && naturalSize ? clampArea(area, naturalSize) : null;
+  const out = rect ? outputSize(rect, format) : null;
 
   async function handleValidate() {
-    if (!src || !area || !file) return;
+    if (!src || !rect || !out || !file) return;
     setBusy(true);
     try {
       if (animated) {
         onCropped({
           kind: "media",
           file,
-          crop: {
-            rect: {
-              x: Math.round(area.x),
-              y: Math.round(area.y),
-              width: Math.round(area.width),
-              height: Math.round(area.height),
-            },
-            outWidth: outW,
-            outHeight: outH,
-          },
+          crop: { rect, outWidth: out.width, outHeight: out.height },
         });
       } else {
-        onCropped({ kind: "image", file: await exportCrop(src, area, format) });
+        onCropped({ kind: "image", file: await exportCrop(src, rect, out) });
       }
     } finally {
       setBusy(false);
@@ -232,28 +274,8 @@ export function ImageCropDialog({
 
   // Aperçu en direct : l'image est repositionnée selon la zone recadrée courante.
   const previewWidth = 160;
-  const previewScale = area ? previewWidth / area.width : 1;
-  const previewHeight = (previewWidth * format.height) / format.width;
-
-  // Zoom : `objectFit="cover"` fait remplir le cadre dès le zoom minimum (plus de bandes).
-  // Le minimum est donc le facteur « cover » (1 avec ce mode) et le maximum garde toujours
-  // une plage utilisable, même quand la frame source est plus petite que le format visé.
-  const targetRatio = format.width / format.height;
-  const baseCropWidth = naturalSize
-    ? naturalSize.w / naturalSize.h > targetRatio
-      ? naturalSize.h * targetRatio
-      : naturalSize.w
-    : 0;
-  const minZoom = 1; // « cover » : la frame remplit déjà entièrement le cadre
-  const nativeZoom = naturalSize ? baseCropWidth / format.width : minZoom;
-  // Zoomer réduit la zone recadrée : l'export plafonne déjà la sortie à la résolution native,
-  // donc une plage confortable ne crée jamais d'agrandissement.
-  const maxZoom = Math.min(6, Math.max(minZoom * 3, nativeZoom));
-
-  useEffect(() => {
-    setZoom((z) => Math.min(Math.max(z, minZoom), maxZoom));
-  }, [minZoom, maxZoom]);
-
+  const previewScale = rect ? previewWidth / rect.width : 1;
+  const previewHeight = rect ? (previewWidth * rect.height) / rect.width : 100;
 
   return (
     <Dialog open={!!file} onOpenChange={(o) => !o && onCancel()}>
@@ -261,7 +283,7 @@ export function ImageCropDialog({
         <DialogHeader>
           <DialogTitle>{animated ? "Recadrer la vidéo" : "Recadrer l’image"}</DialogTitle>
           <DialogDescription>
-            Glissez pour repositionner, utilisez la molette ou le curseur pour zoomer.
+            Au zoom minimum, le média est entier : zoomez seulement si vous voulez cadrer plus serré.
             {animated && " L’aperçu est figé sur une frame ; le recadrage s’applique à toute la séquence."}
           </DialogDescription>
         </DialogHeader>
@@ -284,23 +306,23 @@ export function ImageCropDialog({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <div className="relative h-[320px] w-full overflow-hidden rounded-md bg-muted">
+          <div ref={boxRef} className="relative h-[320px] w-full overflow-hidden rounded-md bg-muted">
             {src ? (
               <Cropper
                 image={src}
                 crop={crop}
                 zoom={zoom}
                 aspect={format.width / format.height}
+                {...(cropSize ? { cropSize } : {})}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
                 onCropAreaChange={handleAreaChange}
-                objectFit="cover"
+                objectFit="contain"
                 minZoom={minZoom}
                 maxZoom={maxZoom}
                 zoomWithScroll
-                restrictPosition
+                restrictPosition={false}
               />
-
             ) : (
               <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
                 Préparation de l’aperçu…
@@ -311,11 +333,10 @@ export function ImageCropDialog({
           <div className="space-y-2">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Aperçu</p>
             <div
-              ref={previewRef}
               className="relative overflow-hidden rounded-md border bg-muted"
               style={{ width: previewWidth, height: previewHeight }}
             >
-              {src && area && naturalSize && (
+              {src && rect && naturalSize && (
                 <img
                   src={src}
                   alt=""
@@ -323,15 +344,15 @@ export function ImageCropDialog({
                   style={{
                     width: naturalSize.w * previewScale,
                     height: naturalSize.h * previewScale,
-                    left: -area.x * previewScale,
-                    top: -area.y * previewScale,
+                    left: -rect.x * previewScale,
+                    top: -rect.y * previewScale,
                   }}
                 />
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              {outW}×{outH}
-              {outScale < 1 && " (résolution native)"}
+              {out ? `${out.width}×${out.height}` : "—"}
+              {out && out.scale < 1 && " (allégé)"}
             </p>
           </div>
         </div>
@@ -342,17 +363,16 @@ export function ImageCropDialog({
             value={[Math.min(Math.max(zoom, minZoom), maxZoom)]}
             min={minZoom}
             max={maxZoom}
-            step={0.01}
+            step={(maxZoom - minZoom) / 100 || 0.01}
             onValueChange={(v) => setZoom(v[0] ?? minZoom)}
           />
-
         </div>
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
             Annuler
           </Button>
-          <Button type="button" onClick={handleValidate} disabled={!area || busy}>
+          <Button type="button" onClick={handleValidate} disabled={!rect || busy}>
             {busy ? "Traitement…" : "Valider le recadrage"}
           </Button>
         </DialogFooter>
