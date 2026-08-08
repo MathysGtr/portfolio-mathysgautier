@@ -202,6 +202,7 @@ function Dashboard() {
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="projets">Projets</TabsTrigger>
           <TabsTrigger value="parcours">Parcours</TabsTrigger>
+          <TabsTrigger value="highlights">Highlights</TabsTrigger>
         </TabsList>
         <TabsContent value="medias" className="mt-6">
           <MediasSection />
