@@ -137,6 +137,54 @@ export type Database = {
         }
         Relationships: []
       }
+      highlights: {
+        Row: {
+          content_id: string
+          content_type: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          image_alt: string | null
+          image_credit: string | null
+          image_url: string | null
+          is_published: boolean
+          project_presentation: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content_id: string
+          content_type: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          project_presentation?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          image_alt?: string | null
+          image_credit?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          project_presentation?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       instagram_posts: {
         Row: {
           created_at: string
