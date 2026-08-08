@@ -57,6 +57,7 @@ import {
 import { toast } from "sonner";
 import { ParcoursSection } from "@/components/redaction/ParcoursSection";
 import { ContentViewsCell } from "@/components/redaction/ContentViews";
+import { HighlightsSection } from "@/components/redaction/HighlightsSection";
 
 /** Small red asterisk marking a required field label. */
 function Req() {
