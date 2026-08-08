@@ -200,7 +200,7 @@ function Section({
                 ) : (
                   e.role
                 )}
-              </h3>}
+              </h3>
               {e.place && (
                 <p className="mt-2 text-sm italic text-muted-foreground">
                   {e.place}
