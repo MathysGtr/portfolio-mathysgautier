@@ -225,6 +225,9 @@ function Dashboard() {
         <TabsContent value="parcours" className="mt-6">
           <ParcoursSection />
         </TabsContent>
+        <TabsContent value="highlights" className="mt-6">
+          <HighlightsSection />
+        </TabsContent>
       </Tabs>
     </section>
   );
