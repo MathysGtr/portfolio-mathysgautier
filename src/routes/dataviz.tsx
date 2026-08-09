@@ -29,9 +29,7 @@ export const Route = createFileRoute("/dataviz")({
       {error.message}
     </div>
   ),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>
-  ),
+  notFoundComponent: () => <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>,
   component: Dataviz,
 });
 
@@ -116,7 +114,6 @@ function Dataviz() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
-
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
@@ -129,17 +126,14 @@ function Dataviz() {
           </h1>
           <p className="mt-6 text-muted-foreground">
             Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies
-            pour mieux contextualiser et expliquer des phénomènes ... à condition que les données soient publiques et
+            pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et
             accessibles ! #ViveLOpenData{" "}
           </p>
         </header>
       </div>
 
-
       {projects.map((project) => {
-        const eyebrow = [project.publication_type?.toUpperCase(), project.date_label]
-          .filter(Boolean)
-          .join("\u00A0— ");
+        const eyebrow = [project.publication_type?.toUpperCase(), project.date_label].filter(Boolean).join("\u00A0— ");
         return (
           <div
             key={project.id}
