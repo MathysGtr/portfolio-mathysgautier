@@ -65,7 +65,8 @@ function Home() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <div className="flex flex-col justify-center">
+        <div className="order-1 flex flex-col justify-center lg:order-none">
+
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
           <h1 className="mt-6 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
@@ -123,7 +124,7 @@ function Home() {
           </dl>
         </div>
 
-        <figure className="relative lg:self-start lg:sticky lg:top-24">
+        <figure className="relative order-3 lg:order-none lg:self-start lg:sticky lg:top-24">
           <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
           <img
             src={identiteAsset.url}
@@ -139,9 +140,12 @@ function Home() {
             <span>Paris — 2025</span>
           </figcaption>
         </figure>
-      </div>
 
-      <HomeHighlights />
+        <div className="order-2 lg:order-none lg:col-span-2">
+          <HomeHighlights />
+        </div>
+      </div>
     </section>
+
   );
 }
