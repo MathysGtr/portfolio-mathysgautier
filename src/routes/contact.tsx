@@ -40,7 +40,7 @@ function Contact() {
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
     name?: string;
-    email?: string;
+    phone?: string;
     message?: string;
   }>({});
 
@@ -53,9 +53,7 @@ function Contact() {
     form?.reset();
   };
 
-  const validateEmail = (value: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  };
+
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
