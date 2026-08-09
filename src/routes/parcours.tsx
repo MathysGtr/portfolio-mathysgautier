@@ -234,7 +234,8 @@ function Parcours() {
             <em className="text-copper">parcours</em>
           </h1>
           <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours.
+            Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours dans le journalisme
+            et ailleurs.
           </p>
           <a
             href={cvAsset.url}
