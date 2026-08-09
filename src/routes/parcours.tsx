@@ -163,7 +163,7 @@ function FactBlock({
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
               <dd className="mt-2 font-serif text-lg">
                 {items.length > 1 ? (
-                  <ul className="list-disc space-y-1 pl-5">
+                  <ul className="space-y-1">
                     {items.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}

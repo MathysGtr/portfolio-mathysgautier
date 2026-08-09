@@ -197,9 +197,7 @@ function Dashboard() {
       <Tabs defaultValue="medias" className="mt-8">
         <TabsList>
           <TabsTrigger value="medias">Médias</TabsTrigger>
-          <TabsTrigger value="articles">Articles</TabsTrigger>
-          <TabsTrigger value="instagram">Instagram</TabsTrigger>
-          <TabsTrigger value="podcast">Podcast</TabsTrigger>
+          <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
           <TabsTrigger value="dataviz">Dataviz</TabsTrigger>
           <TabsTrigger value="projets">Projets</TabsTrigger>
           <TabsTrigger value="parcours">Parcours</TabsTrigger>
@@ -208,14 +206,23 @@ function Dashboard() {
         <TabsContent value="medias" className="mt-6">
           <MediasSection />
         </TabsContent>
-        <TabsContent value="articles" className="mt-6">
-          <ArticlesSection />
-        </TabsContent>
-        <TabsContent value="instagram" className="mt-6">
-          <InstagramSection />
-        </TabsContent>
-        <TabsContent value="podcast" className="mt-6">
-          <PodcastSection />
+        <TabsContent value="portfolio" className="mt-6">
+          <Tabs defaultValue="articles">
+            <TabsList>
+              <TabsTrigger value="articles">Articles</TabsTrigger>
+              <TabsTrigger value="instagram">Instagram</TabsTrigger>
+              <TabsTrigger value="podcast">Podcast</TabsTrigger>
+            </TabsList>
+            <TabsContent value="articles" className="mt-6">
+              <ArticlesSection />
+            </TabsContent>
+            <TabsContent value="instagram" className="mt-6">
+              <InstagramSection />
+            </TabsContent>
+            <TabsContent value="podcast" className="mt-6">
+              <PodcastSection />
+            </TabsContent>
+          </Tabs>
         </TabsContent>
         <TabsContent value="dataviz" className="mt-6">
           <DatavizSection />
@@ -230,6 +237,7 @@ function Dashboard() {
           <HighlightsSection />
         </TabsContent>
       </Tabs>
+
     </section>
   );
 }
