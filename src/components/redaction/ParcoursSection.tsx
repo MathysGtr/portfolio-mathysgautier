@@ -892,20 +892,32 @@ function FactForm({
   const [form, setForm] = useState(() => ({
     category: initial?.category ?? "competences",
     label: initial?.label ?? "",
-    value: initial?.value ?? "",
     is_published: initial?.is_published ?? false,
   }));
+  const [values, setValues] = useState<string[]>(() => {
+    const parsed = (initial?.value ?? "")
+      .split(/\r?\n|,/)
+      .map((v) => v.trim())
+      .filter(Boolean);
+    return parsed.length > 0 ? parsed : [""];
+  });
   const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const cleaned = values.map((v) => v.trim()).filter(Boolean);
+    if (cleaned.length === 0) {
+      toast.error("Veuillez saisir au moins une valeur.");
+      return;
+    }
     setSaving(true);
     const payload = {
       category: form.category,
       label: form.label.trim(),
-      value: form.value.trim(),
+      value: cleaned.join("\n"),
       is_published: form.is_published,
     };
+
     const req = initial
       ? supabase.from("parcours_facts").update(payload).eq("id", initial.id)
       : supabase.from("parcours_facts").insert(payload);
