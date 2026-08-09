@@ -251,7 +251,12 @@ export async function compressVideo(
 
   try {
     if (!mimeType || typeof (video as any).captureStream !== "function") {
-      // Compression impossible : on garde le fichier d'origine.
+      // Recompression impossible : on ne peut pas rendre un fichier non recadré.
+      if (crop) {
+        throw new Error(
+          "Recadrage vidéo impossible sur ce navigateur : essayez depuis Chrome ou Edge.",
+        );
+      }
       const extension = file.name.toLowerCase().endsWith(".webm")
         ? "webm"
         : file.name.toLowerCase().endsWith(".mov")
@@ -259,6 +264,7 @@ export async function compressVideo(
           : "mp4";
       return { blob: file, extension, contentType: file.type || "video/mp4" };
     }
+
 
     await new Promise<void>((resolve, reject) => {
       video.onloadedmetadata = () => resolve();
