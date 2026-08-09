@@ -202,14 +202,14 @@ function trackProcessorAvailable(): boolean {
 
 /**
  * Recompresse une vidéo en WebM : les frames sont lues via
- * MediaStreamTrackProcessor (aucune dépendance au compositeur) puis encodées
- * une à une, avec recadrage optionnel.
+ * MediaStreamTrackProcessor quand il existe, sinon par balayage temporel du
+ * <video> (Safari/Firefox), puis encodées une à une, avec recadrage optionnel.
  */
 export async function encodeVideoWithWebCodecs(
   file: File,
   crop?: CropSpec | null,
 ): Promise<EncodedVideo> {
-  if (!webCodecsAvailable() || !trackProcessorAvailable()) {
+  if (!webCodecsAvailable()) {
     throw new Error("WebCodecs indisponible.");
   }
   const objectUrl = URL.createObjectURL(file);
@@ -217,6 +217,7 @@ export async function encodeVideoWithWebCodecs(
   video.src = objectUrl;
   video.muted = true;
   video.playsInline = true;
+  video.preload = "auto";
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -232,31 +233,62 @@ export async function encodeVideoWithWebCodecs(
     const { canvas, ctx } = makeCanvas(width, height);
     const sink = await createWebmSink(width, height);
 
-    const stream = (video as HTMLVideoElement & { captureStream: () => MediaStream })
-      .captureStream();
-    const [track] = stream.getVideoTracks();
-    if (!track) throw new Error("Flux vidéo indisponible.");
-    const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
-      .MediaStreamTrackProcessor;
-    const reader = new Processor({ track }).readable.getReader();
+    if (trackProcessorAvailable()) {
+      const stream = (video as HTMLVideoElement & { captureStream: () => MediaStream })
+        .captureStream();
+      const [track] = stream.getVideoTracks();
+      if (!track) throw new Error("Flux vidéo indisponible.");
+      const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
+        .MediaStreamTrackProcessor;
+      const reader = new Processor({ track }).readable.getReader();
 
-    const ended = new Promise<void>((resolve) => {
-      video.onended = () => resolve();
-    });
-    await video.play();
-    void ended.then(() => track.stop());
+      const ended = new Promise<void>((resolve) => {
+        video.onended = () => resolve();
+      });
+      await video.play();
+      void ended.then(() => track.stop());
 
-    let base: number | null = null;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done || !value) break;
-      const frame = value as VideoFrame;
-      if (base === null) base = frame.timestamp;
-      ctx.drawImage(frame, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-      sink.add(canvas, frame.timestamp - base, frame.duration ?? 33_333);
-      frame.close();
+      let base: number | null = null;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done || !value) break;
+        const frame = value as VideoFrame;
+        if (base === null) base = frame.timestamp;
+        ctx.drawImage(frame, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
+        sink.add(canvas, frame.timestamp - base, frame.duration ?? 33_333);
+        frame.close();
+      }
+      stream.getTracks().forEach((t) => t.stop());
+      return sink.finish();
     }
-    stream.getTracks().forEach((t) => t.stop());
+
+    // Repli sans MediaStreamTrackProcessor : balayage image par image.
+    const fps = 25;
+    const stepS = 1 / fps;
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+    if (!duration) throw new Error("Durée vidéo inconnue.");
+
+    const seek = (time: number) =>
+      new Promise<void>((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          video.onseeked = null;
+          resolve();
+        };
+        video.onseeked = done;
+        video.currentTime = Math.min(time, Math.max(0, duration - 0.001));
+        setTimeout(done, 1500);
+      });
+
+    let index = 0;
+    for (let t = 0; t < duration; t += stepS) {
+      await seek(t);
+      ctx.drawImage(video, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
+      sink.add(canvas, index * stepS * 1_000_000, stepS * 1_000_000);
+      index += 1;
+    }
     return sink.finish();
   } finally {
     video.pause();
@@ -264,3 +296,4 @@ export async function encodeVideoWithWebCodecs(
     URL.revokeObjectURL(objectUrl);
   }
 }
+
