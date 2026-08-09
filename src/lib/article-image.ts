@@ -165,7 +165,7 @@ export async function convertGifToAnimatedWebp(
   crop?: CropSpec | null,
 ): Promise<Blob> {
   const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
-  if (!Decoder) return convertToWebp(file);
+  if (!Decoder) return convertToWebp(file, crop);
 
   try {
     const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
@@ -175,7 +175,7 @@ export async function convertGifToAnimatedWebp(
     const count: number = track?.frameCount ?? 1;
     if (count <= 1) {
       decoder.close?.();
-      return convertToWebp(file);
+      return convertToWebp(file, crop);
     }
 
     const first = await decoder.decode({ frameIndex: 0 });
@@ -201,7 +201,7 @@ export async function convertGifToAnimatedWebp(
     decoder.close?.();
     return buildAnimatedWebp(frames, width, height);
   } catch {
-    return convertToWebp(file);
+    return convertToWebp(file, crop);
   }
 }
 
