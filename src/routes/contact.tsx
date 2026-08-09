@@ -40,7 +40,7 @@ function Contact() {
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
     name?: string;
-    email?: string;
+    phone?: string;
     message?: string;
   }>({});
 
@@ -53,9 +53,7 @@ function Contact() {
     form?.reset();
   };
 
-  const validateEmail = (value: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  };
+
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
@@ -116,18 +114,17 @@ function Contact() {
             e.preventDefault();
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
-            const email = String(formData.get("email") ?? "").trim();
             const phone = String(formData.get("phone") ?? "").trim();
             const subjectValue = String(formData.get("subject") ?? "");
             const subjectOther = String(formData.get("subject_other") ?? "").trim();
             const message = String(formData.get("message") ?? "").trim();
 
-            const newErrors: { name?: string; email?: string; message?: string } = {};
+            const newErrors: { name?: string; phone?: string; message?: string } = {};
             if (name.length === 0) {
               newErrors.name = "Veuillez saisir votre nom et prénom.";
             }
-            if (!validateEmail(email)) {
-              newErrors.email = "Veuillez saisir une adresse courriel valide.";
+            if (phone.length === 0) {
+              newErrors.phone = "Veuillez saisir votre numéro de téléphone.";
             }
             if (message.length <= 30) {
               newErrors.message = "Le message doit contenir plus de 30 caractères.";
@@ -141,9 +138,7 @@ function Contact() {
                 ? subjectOther
                 : subjectValue;
 
-            const signature = phone
-              ? `\n\n—\n${name}\nTél. : ${phone}\n${email}`
-              : `\n\n—\n${name}\n${email}`;
+            const signature = `\n\n—\n${name}\nTél. : ${phone}`;
             const body = `${message}${signature}`;
 
             const mailto =
@@ -166,13 +161,13 @@ function Contact() {
               error={errors.name}
             />
             <Field
-              label="Courriel"
-              name="email"
-              type="email"
+              label="Téléphone"
+              name="phone"
+              type="tel"
               required
-              error={errors.email}
+              error={errors.phone}
             />
-            <Field label="Téléphone" name="phone" type="tel" />
+
             <div>
               <label className="eyebrow" htmlFor="subject">
                 Objet <RequiredMark />
