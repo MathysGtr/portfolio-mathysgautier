@@ -69,18 +69,20 @@ async function encodeCanvasWebp(canvas: HTMLCanvasElement, quality = 0.85): Prom
   return blob;
 }
 
-/** Convertit une image statique en WebP côté navigateur. */
-export async function convertToWebp(file: File | Blob): Promise<Blob> {
+/** Convertit une image statique en WebP côté navigateur, avec recadrage optionnel. */
+export async function convertToWebp(file: File | Blob, crop?: CropSpec | null): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
+  const { width, height, rect } = resolveOutputSize(bitmap.width, bitmap.height, crop);
   const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Conversion WebP impossible.");
-  ctx.drawImage(bitmap, 0, 0);
+  ctx.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
   bitmap.close?.();
   return encodeCanvasWebp(canvas);
 }
+
 
 /* --- WebP animé : muxage manuel des frames encodées par le canvas --- */
 
@@ -163,7 +165,7 @@ export async function convertGifToAnimatedWebp(
   crop?: CropSpec | null,
 ): Promise<Blob> {
   const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
-  if (!Decoder) return convertToWebp(file);
+  if (!Decoder) return convertToWebp(file, crop);
 
   try {
     const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
@@ -173,7 +175,7 @@ export async function convertGifToAnimatedWebp(
     const count: number = track?.frameCount ?? 1;
     if (count <= 1) {
       decoder.close?.();
-      return convertToWebp(file);
+      return convertToWebp(file, crop);
     }
 
     const first = await decoder.decode({ frameIndex: 0 });
@@ -199,7 +201,7 @@ export async function convertGifToAnimatedWebp(
     decoder.close?.();
     return buildAnimatedWebp(frames, width, height);
   } catch {
-    return convertToWebp(file);
+    return convertToWebp(file, crop);
   }
 }
 
@@ -249,7 +251,12 @@ export async function compressVideo(
 
   try {
     if (!mimeType || typeof (video as any).captureStream !== "function") {
-      // Compression impossible : on garde le fichier d'origine.
+      // Recompression impossible : on ne peut pas rendre un fichier non recadré.
+      if (crop) {
+        throw new Error(
+          "Recadrage vidéo impossible sur ce navigateur : essayez depuis Chrome ou Edge.",
+        );
+      }
       const extension = file.name.toLowerCase().endsWith(".webm")
         ? "webm"
         : file.name.toLowerCase().endsWith(".mov")
@@ -257,6 +264,7 @@ export async function compressVideo(
           : "mp4";
       return { blob: file, extension, contentType: file.type || "video/mp4" };
     }
+
 
     await new Promise<void>((resolve, reject) => {
       video.onloadedmetadata = () => resolve();
