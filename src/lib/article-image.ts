@@ -69,18 +69,20 @@ async function encodeCanvasWebp(canvas: HTMLCanvasElement, quality = 0.85): Prom
   return blob;
 }
 
-/** Convertit une image statique en WebP côté navigateur. */
-export async function convertToWebp(file: File | Blob): Promise<Blob> {
+/** Convertit une image statique en WebP côté navigateur, avec recadrage optionnel. */
+export async function convertToWebp(file: File | Blob, crop?: CropSpec | null): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
+  const { width, height, rect } = resolveOutputSize(bitmap.width, bitmap.height, crop);
   const canvas = document.createElement("canvas");
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Conversion WebP impossible.");
-  ctx.drawImage(bitmap, 0, 0);
+  ctx.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
   bitmap.close?.();
   return encodeCanvasWebp(canvas);
 }
+
 
 /* --- WebP animé : muxage manuel des frames encodées par le canvas --- */
 
