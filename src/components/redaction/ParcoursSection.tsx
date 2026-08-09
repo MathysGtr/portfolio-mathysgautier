@@ -971,18 +971,42 @@ function FactForm({
               onChange={(e) => setForm({ ...form, label: e.target.value })}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="f-value">
+          <div className="space-y-3">
+            <Label>
               Valeur
               <Req />
             </Label>
-            <Input
-              id="f-value"
-              required
-              value={form.value}
-              onChange={(e) => setForm({ ...form, value: e.target.value })}
-            />
+            {values.map((v, i) => (
+              <div key={i} className="flex items-start gap-2">
+                <div className="flex-1">
+                  <RichBulletEditor
+                    value={v}
+                    onChange={(html) =>
+                      setValues((prev) => prev.map((x, j) => (j === i ? html : x)))
+                    }
+                  />
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={values.length === 1}
+                  onClick={() => setValues((prev) => prev.filter((_, j) => j !== i))}
+                >
+                  Retirer
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setValues((prev) => [...prev, ""])}
+            >
+              Ajouter un élément
+            </Button>
           </div>
+
           <label className="flex items-center gap-3">
             <Switch
               checked={form.is_published}
