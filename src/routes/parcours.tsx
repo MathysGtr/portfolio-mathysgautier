@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
 import cvAsset from "@/assets/cv.pdf.asset.json";
 
-
 export const Route = createFileRoute("/parcours")({
   head: () => ({
     meta: [
@@ -32,9 +31,7 @@ export const Route = createFileRoute("/parcours")({
       {error.message}
     </div>
   ),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
-  ),
+  notFoundComponent: () => <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>,
   component: Parcours,
 });
 
@@ -82,11 +79,8 @@ function toEntry(r: EntryRow): Entry {
     place: r.place,
     type: r.type ?? undefined,
     city: r.city ?? undefined,
-    logo:
-      r.logo_url && r.logo_alt ? { url: r.logo_url, alt: r.logo_alt } : undefined,
-    bullets: Array.isArray(r.bullets)
-      ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string")
-      : [],
+    logo: r.logo_url && r.logo_alt ? { url: r.logo_url, alt: r.logo_alt } : undefined,
+    bullets: Array.isArray(r.bullets) ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string") : [],
     href: r.href ?? undefined,
   };
 }
@@ -104,9 +98,7 @@ const parcoursQueryOptions = queryOptions({
     const [entriesRes, factsRes, categoriesRes] = await Promise.all([
       supabase
         .from("parcours_entries")
-        .select(
-          "id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order",
-        )
+        .select("id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order")
         .eq("is_published", true)
         .order("display_order", { ascending: true }),
       supabase
@@ -140,20 +132,9 @@ function splitFactValue(value: string): string[] {
     .filter(Boolean);
 }
 
-function FactBlock({
-  id,
-  title,
-  facts,
-}: {
-  id: string;
-  title: string;
-  facts: { k: string; v: string }[];
-}) {
+function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k: string; v: string }[] }) {
   return (
-    <div
-      id={id}
-      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
-    >
+    <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <dl className="grid gap-8 sm:grid-cols-2">
         {facts.map((c) => {
@@ -172,7 +153,6 @@ function FactBlock({
                   <span dangerouslySetInnerHTML={{ __html: items[0] ?? c.v }} />
                 )}
               </dd>
-
             </div>
           );
         })}
@@ -181,31 +161,15 @@ function FactBlock({
   );
 }
 
-function Section({
-  id,
-  title,
-  entries,
-}: {
-  id: string;
-  title: string;
-  entries: Entry[];
-}) {
+function Section({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
   return (
-    <div
-      id={id}
-      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
-    >
+    <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <ol className="space-y-10">
         {entries.map((e) => (
-          <li
-            key={`${e.role}-${e.period}`}
-            className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
-          >
+          <li key={`${e.role}-${e.period}`} className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8">
             <div className="flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                {e.period}
-              </p>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{e.period}</p>
               {e.type && (
                 <span className="self-start rounded-full bg-copper-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
                   {e.type}
@@ -252,12 +216,9 @@ function Section({
 
 function Parcours() {
   const { data } = useSuspenseQuery(parcoursQueryOptions);
-  const entriesBy = (category: string) =>
-    data.entries.filter((e) => e.category === category).map(toEntry);
+  const entriesBy = (category: string) => data.entries.filter((e) => e.category === category).map(toEntry);
   const factsBy = (category: string) =>
-    data.facts
-      .filter((f) => f.category === category)
-      .map((f) => ({ k: f.label, v: f.value }));
+    data.facts.filter((f) => f.category === category).map((f) => ({ k: f.label, v: f.value }));
 
   const sections = data.categories.map((c) => ({ id: c.slug, label: c.label }));
 
@@ -273,8 +234,7 @@ function Parcours() {
             <em className="text-copper">parcours</em>
           </h1>
           <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Rédactions, engagements bénévoles et formations : les étapes qui construisent ma pratique
-            du journalisme. En fin de page, mes compétences techniques et mes langues de travail.
+            Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours.
           </p>
           <a
             href={cvAsset.url}
@@ -291,13 +251,8 @@ function Parcours() {
       </div>
 
       {/* ------- SOMMAIRE ------- */}
-      <nav
-        aria-label="Sommaire du parcours"
-        className="flex flex-wrap items-center gap-3 border-y border-border py-4"
-      >
-        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-          Sommaire
-        </span>
+      <nav aria-label="Sommaire du parcours" className="flex flex-wrap items-center gap-3 border-y border-border py-4">
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Sommaire</span>
         {sections.map((s) => (
           <a
             key={s.id}
@@ -316,8 +271,6 @@ function Parcours() {
           <Section key={c.slug} id={c.slug} title={c.label} entries={entriesBy(c.slug)} />
         ),
       )}
-
-
     </section>
   );
 }
