@@ -146,11 +146,11 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
                 {items.length > 1 ? (
                   <ul className="space-y-1">
                     {items.map((item, i) => (
-                      <li key={i} dangerouslySetInnerHTML={{ __html: item }} />
+                      <li key={i}>{item}</li>
                     ))}
                   </ul>
                 ) : (
-                  <span dangerouslySetInnerHTML={{ __html: items[0] ?? c.v }} />
+                  <span>{items[0] ?? c.v}</span>
                 )}
               </dd>
             </div>
