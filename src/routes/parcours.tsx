@@ -142,7 +142,7 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
           return (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
-              <dd className="mt-2 font-serif text-lg">
+              <dd className="mt-2 text-sm leading-relaxed text-foreground/85">
                 {items.length > 1 ? (
                   <ul className="space-y-1">
                     {items.map((item, i) => (
