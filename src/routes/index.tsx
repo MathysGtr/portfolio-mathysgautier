@@ -124,22 +124,24 @@ function Home() {
           </dl>
         </div>
 
-        <figure className="relative order-3 lg:order-none lg:self-start lg:sticky lg:top-24">
-          <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
-          <img
-            src={identiteAsset.url}
-            alt="Portrait de Mathys Gautier"
-            width={1024}
-            height={1280}
-            className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
-          />
-          <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span>
-              Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
-            </span>
-            <span>Paris — 2025</span>
-          </figcaption>
-        </figure>
+        <div className="order-3 h-full lg:order-none">
+          <figure className="relative lg:sticky lg:top-24">
+            <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
+            <img
+              src={identiteAsset.url}
+              alt="Portrait de Mathys Gautier"
+              width={1024}
+              height={1280}
+              className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
+            />
+            <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              <span>
+                Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+              </span>
+              <span>Paris — 2025</span>
+            </figcaption>
+          </figure>
+        </div>
 
         <div className="order-2 lg:order-none lg:col-span-2">
           <HomeHighlights />
