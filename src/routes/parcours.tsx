@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
 import cvAsset from "@/assets/cv.pdf.asset.json";
+import { sanitizeRichText } from "@/lib/sanitize";
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
@@ -146,11 +147,11 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
                 {items.length > 1 ? (
                   <ul className="space-y-1">
                     {items.map((item, i) => (
-                      <li key={i} dangerouslySetInnerHTML={{ __html: item }} />
+                      <li key={i}>{item}</li>
                     ))}
                   </ul>
                 ) : (
-                  <span dangerouslySetInnerHTML={{ __html: items[0] ?? c.v }} />
+                  <span>{items[0] ?? c.v}</span>
                 )}
               </dd>
             </div>
@@ -203,7 +204,7 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
                     <li key={i}>
                       <span
                         className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
-                        dangerouslySetInnerHTML={{ __html: b }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(b) }}
                       />
                     </li>
                   ))}
