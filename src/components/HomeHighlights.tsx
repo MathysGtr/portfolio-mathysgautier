@@ -107,13 +107,8 @@ export function HomeHighlights() {
                   {label}
                 </span>
                 <h3 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{title}</h3>
-                {h.description && (
-                  <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                    {h.description}
-                  </p>
-                )}
                 {h.project_presentation && (
-                  <div className="mt-6 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-foreground/85">
+                  <div className="mt-6 space-y-3 text-sm leading-relaxed text-foreground/85">
                     {h.project_presentation
                       .split(/\n+/)
                       .filter(Boolean)
@@ -149,6 +144,12 @@ export function HomeHighlights() {
                     </figcaption>
                   )}
                 </figure>
+              )}
+
+              {h.description && (
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {h.description}
+                </p>
               )}
             </article>
           );

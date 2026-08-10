@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
-import cvAsset from "@/assets/cv.pdf.asset.json";
+import cvUrl from "@/assets/CV-Mathys-Gautier.pdf?url";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { parseFactValues } from "@/lib/fact-values";
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
@@ -125,34 +126,27 @@ const parcoursQueryOptions = queryOptions({
 
 const FACT_SLUGS = new Set(["competences", "langues"]);
 
-/** Une valeur peut lister plusieurs éléments (virgules ou retours à la ligne) : on les met en puces. */
-function splitFactValue(value: string): string[] {
-  return value
-    .split(/\r?\n|,/)
-    .map((v) => v.trim())
-    .filter(Boolean);
-}
-
 function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k: string; v: string }[] }) {
   return (
     <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <dl className="grid gap-8 sm:grid-cols-2">
         {facts.map((c) => {
-          const items = splitFactValue(c.v);
+          const items = parseFactValues(c.v);
           return (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
               <dd className="mt-2 text-sm leading-relaxed text-foreground/85">
-                {items.length > 1 ? (
-                  <ul className="space-y-1">
-                    {items.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span>{items[0] ?? c.v}</span>
-                )}
+                <ul className="space-y-1">
+                  {items.map((item, i) => (
+                    <li key={i}>
+                      <span
+                        className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(item) }}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </dd>
             </div>
           );
@@ -242,7 +236,7 @@ function Parcours() {
             et ailleurs.
           </p>
           <a
-            href={cvAsset.url}
+            href={cvUrl}
             download="CV-Mathys-Gautier.pdf"
             className="group mt-8 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
           >

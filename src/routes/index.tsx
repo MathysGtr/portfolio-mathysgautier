@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import identiteAsset from "@/assets/portrait.webp.asset.json";
+import identiteUrl from "@/assets/portrait.webp";
 import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
 
 export const Route = createFileRoute("/")({
@@ -128,7 +128,7 @@ function Home() {
           <figure className="relative lg:sticky lg:top-24">
             <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
             <img
-              src={identiteAsset.url}
+              src={identiteUrl}
               alt="Portrait de Mathys Gautier"
               width={1024}
               height={1280}
