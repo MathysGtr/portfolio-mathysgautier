@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
 import cvUrl from "@/assets/CV-Mathys-Gautier.pdf?url";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { parseFactValues } from "@/lib/fact-values";
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
