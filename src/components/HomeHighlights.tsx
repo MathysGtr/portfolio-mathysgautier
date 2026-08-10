@@ -101,9 +101,31 @@ export function HomeHighlights() {
             h.title
           );
           return (
-            <article key={h.id} className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
+            <article key={h.id} className="space-y-8">
+              <div className="flex flex-col">
+                <span className="self-start rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
+                  {label}
+                </span>
+                <h3 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{title}</h3>
+                {h.description && (
+                  <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                    {h.description}
+                  </p>
+                )}
+                {h.project_presentation && (
+                  <div className="mt-6 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-foreground/85">
+                    {h.project_presentation
+                      .split(/\n+/)
+                      .filter(Boolean)
+                      .map((p, i) => (
+                        <p key={i}>{p}</p>
+                      ))}
+                  </div>
+                )}
+              </div>
+
               {h.image_url && (
-                <figure className="m-0">
+                <figure className="m-0 max-w-2xl">
                   {isVideoUrl(h.image_url) ? (
                     <video
                       src={h.image_url}
@@ -128,28 +150,6 @@ export function HomeHighlights() {
                   )}
                 </figure>
               )}
-
-              <div className="flex flex-col justify-center">
-                <span className="self-start rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
-                  {label}
-                </span>
-                <h3 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{title}</h3>
-                {h.description && (
-                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                    {h.description}
-                  </p>
-                )}
-                {h.project_presentation && (
-                  <div className="mt-6 space-y-3 border-t border-border pt-6 text-sm leading-relaxed text-foreground/85">
-                    {h.project_presentation
-                      .split(/\n+/)
-                      .filter(Boolean)
-                      .map((p, i) => (
-                        <p key={i}>{p}</p>
-                      ))}
-                  </div>
-                )}
-              </div>
             </article>
           );
         })}

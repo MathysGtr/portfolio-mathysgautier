@@ -142,7 +142,7 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
           return (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
-              <dd className="mt-2 font-serif text-lg">
+              <dd className="mt-2 text-sm leading-relaxed text-foreground/85">
                 {items.length > 1 ? (
                   <ul className="space-y-1">
                     {items.map((item, i) => (
@@ -180,7 +180,10 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
             <div>
               <h3 className="font-serif text-xl leading-snug">
                 {e.href ? (
-                  <a href={e.href} className="font-[inherit] transition hover:text-copper">
+                  <a
+                    href={e.href}
+                    className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-copper"
+                  >
                     {e.role}
                   </a>
                 ) : (
