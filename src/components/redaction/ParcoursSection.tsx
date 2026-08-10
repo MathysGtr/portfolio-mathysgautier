@@ -48,6 +48,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RichBulletEditor } from "@/components/RichBulletEditor";
+import { parseFactValues, serializeFactValues, factValuesToPlainText } from "@/lib/fact-values";
 
 function Req() {
   return (
@@ -598,7 +599,7 @@ function SortableFactRow({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{fact.label}</p>
-        <p className="truncate text-xs text-muted-foreground">{fact.value}</p>
+        <p className="truncate text-xs text-muted-foreground">{factValuesToPlainText(fact.value)}</p>
       </div>
       {fact.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
       <Button size="sm" variant="outline" onClick={onEdit}>
@@ -895,10 +896,7 @@ function FactForm({
     is_published: initial?.is_published ?? false,
   }));
   const [values, setValues] = useState<string[]>(() => {
-    const parsed = (initial?.value ?? "")
-      .split(/\r?\n|,/)
-      .map((v) => v.trim())
-      .filter(Boolean);
+    const parsed = parseFactValues(initial?.value);
     return parsed.length > 0 ? parsed : [""];
   });
   const [saving, setSaving] = useState(false);
@@ -914,7 +912,7 @@ function FactForm({
     const payload = {
       category: form.category,
       label: form.label.trim(),
-      value: cleaned.join("\n"),
+      value: serializeFactValues(cleaned),
       is_published: form.is_published,
     };
 
