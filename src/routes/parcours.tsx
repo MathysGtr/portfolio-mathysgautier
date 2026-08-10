@@ -180,7 +180,10 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
             <div>
               <h3 className="font-serif text-xl leading-snug">
                 {e.href ? (
-                  <a href={e.href} className="font-[inherit] transition hover:text-copper">
+                  <a
+                    href={e.href}
+                    className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-copper"
+                  >
                     {e.role}
                   </a>
                 ) : (
