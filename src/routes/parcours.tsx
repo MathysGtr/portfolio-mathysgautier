@@ -131,20 +131,21 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <dl className="grid gap-8 sm:grid-cols-2">
         {facts.map((c) => {
-          const items = splitFactValue(c.v);
+          const items = parseFactValues(c.v);
           return (
             <div key={c.k}>
               <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{c.k}</dt>
               <dd className="mt-2 text-sm leading-relaxed text-foreground/85">
-                {items.length > 1 ? (
-                  <ul className="space-y-1">
-                    {items.map((item, i) => (
-                      <li key={i}>{item}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span>{items[0] ?? c.v}</span>
-                )}
+                <ul className="space-y-1">
+                  {items.map((item, i) => (
+                    <li key={i}>
+                      <span
+                        className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(item) }}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </dd>
             </div>
           );
