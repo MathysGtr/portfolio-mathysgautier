@@ -203,7 +203,7 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
                     <li key={i}>
                       <span
                         className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
-                        dangerouslySetInnerHTML={{ __html: b }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(b) }}
                       />
                     </li>
                   ))}
