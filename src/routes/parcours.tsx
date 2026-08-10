@@ -125,14 +125,6 @@ const parcoursQueryOptions = queryOptions({
 
 const FACT_SLUGS = new Set(["competences", "langues"]);
 
-/** Une valeur peut lister plusieurs éléments (virgules ou retours à la ligne) : on les met en puces. */
-function splitFactValue(value: string): string[] {
-  return value
-    .split(/\r?\n|,/)
-    .map((v) => v.trim())
-    .filter(Boolean);
-}
-
 function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k: string; v: string }[] }) {
   return (
     <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
