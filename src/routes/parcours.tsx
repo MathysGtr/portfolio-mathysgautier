@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
-import cvAsset from "@/assets/cv.pdf.asset.json";
+import cvUrl from "@/assets/CV-Mathys-Gautier.pdf?url";
 import { sanitizeRichText } from "@/lib/sanitize";
 
 export const Route = createFileRoute("/parcours")({
@@ -242,7 +242,7 @@ function Parcours() {
             et ailleurs.
           </p>
           <a
-            href={cvAsset.url}
+            href={cvUrl}
             download="CV-Mathys-Gautier.pdf"
             className="group mt-8 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
           >
