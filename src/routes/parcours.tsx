@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Download } from "lucide-react";
 import cvAsset from "@/assets/cv.pdf.asset.json";
+import { sanitizeRichText } from "@/lib/sanitize";
 
 export const Route = createFileRoute("/parcours")({
   head: () => ({
