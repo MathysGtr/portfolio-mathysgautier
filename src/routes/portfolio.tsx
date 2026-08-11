@@ -67,10 +67,12 @@ export const Route = createFileRoute("/portfolio")({
               position: i + 1,
               item: {
                 "@type": "NewsArticle",
+                headline: a.title,
                 name: a.title,
                 url: a.href,
                 datePublished: a.date,
                 description: a.excerpt,
+                image: a.imageUrl ? [a.imageUrl] : undefined,
                 author: { "@type": "Person", name: "Mathys Gautier" },
                 publisher: {
                   "@type": "Organization",
