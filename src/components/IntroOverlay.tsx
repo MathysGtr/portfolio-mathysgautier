@@ -77,11 +77,8 @@ export function IntroOverlay() {
         src={introAsset.url}
         autoPlay
         muted
-        defaultMuted={undefined}
         loop={false}
         playsInline
-        // @ts-expect-error attribut legacy iOS
-        webkit-playsinline="true"
         disablePictureInPicture
         controls={false}
         preload="auto"
