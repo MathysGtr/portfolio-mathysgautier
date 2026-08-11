@@ -300,7 +300,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <IntroOverlay />
       <CommandPalette />
+
       <div className="flex min-h-screen flex-col">
         {!hideChrome && <SiteHeader />}
         <main className={`flex-1 ${hideChrome ? "" : "pb-24 md:pb-0"}`}>
