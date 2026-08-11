@@ -6,6 +6,7 @@ import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
+import { IntroOverlay } from "@/components/IntroOverlay";
 import { useImageProtection } from "@/hooks/use-image-protection";
 
 
