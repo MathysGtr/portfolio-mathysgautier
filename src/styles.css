@@ -151,12 +151,26 @@
     0 10px 30px -18px color-mix(in oklab, var(--ink) 30%, transparent);
 }
 
-/* View Transitions : fondu simple entre pages. Désactivé si prefers-reduced-motion. */
+/* View Transitions : fondu + léger glissement entre pages. Désactivé si prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  a,
+  button,
+  [role="button"] {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 200ms;
-    animation-timing-function: ease;
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    mix-blend-mode: normal;
   }
   ::view-transition-old(root) {
     animation-name: lovable-fade-out;
@@ -165,12 +179,19 @@
     animation-name: lovable-fade-in;
   }
   @keyframes lovable-fade-out {
-    to { opacity: 0; }
+    to {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
   @keyframes lovable-fade-in {
-    from { opacity: 0; }
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
