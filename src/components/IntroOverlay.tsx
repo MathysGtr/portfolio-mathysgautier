@@ -1,59 +1,92 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import introAsset from "@/assets/intro.mp4.asset.json";
 
 const SESSION_KEY = "mg-intro-seen";
 const DURATION_MS = 5000;
+const FADE_MS = 600;
 
 /**
- * Voile d'introduction affiché au premier chargement de la session :
- * l'animation joue pendant ~5 s pendant que le site se charge en arrière-plan,
- * puis le voile disparaît en fondu.
+ * Voile d'introduction rendu dès le premier paint (SSR inclus) : l'animation
+ * joue ~5 s sur tous les appareils pendant que le site se charge en arrière-plan,
+ * puis le voile disparaît en fondu. Robuste si la lecture auto échoue (mobile) :
+ * un minuteur garantit toujours la sortie.
  */
 export function IntroOverlay() {
-  const [mounted, setMounted] = useState(false);
-  const [active, setActive] = useState(false);
+  // Rendu par défaut côté serveur ET au premier rendu client (pas de mismatch).
+  const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const timers = useRef<number[]>([]);
 
-  useEffect(() => {
-    setMounted(true);
-    if (typeof window === "undefined") return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || sessionStorage.getItem(SESSION_KEY)) return;
-    sessionStorage.setItem(SESSION_KEY, "1");
-    setActive(true);
+  const dismiss = useCallback((delay = 0) => {
+    timers.current.push(
+      window.setTimeout(() => setLeaving(true), delay),
+      window.setTimeout(() => setVisible(false), delay + FADE_MS),
+    );
   }, []);
 
   useEffect(() => {
-    if (!active) return;
-    document.documentElement.style.overflow = "hidden";
-    const leave = window.setTimeout(() => setLeaving(true), DURATION_MS);
-    const done = window.setTimeout(() => setActive(false), DURATION_MS + 600);
-    return () => {
-      window.clearTimeout(leave);
-      window.clearTimeout(done);
-      document.documentElement.style.overflow = "";
-    };
-  }, [active]);
+    let alreadySeen = false;
+    try {
+      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      /* stockage indisponible : on joue l'intro */
+    }
 
-  if (!mounted || !active) return null;
+    if (alreadySeen) {
+      setVisible(false);
+      return;
+    }
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Verrouille le scroll pendant l'intro.
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+
+    // Tentative de lecture explicite (iOS/Android bloquent parfois l'autoplay).
+    const v = videoRef.current;
+    v?.play?.().catch(() => {
+      /* pas grave : le minuteur gère la sortie */
+    });
+
+    dismiss(reduced ? 300 : DURATION_MS);
+
+    const t = timers.current;
+    return () => {
+      t.forEach(window.clearTimeout);
+      html.style.overflow = prevOverflow;
+    };
+  }, [dismiss]);
+
+  if (!visible) return null;
 
   return (
     <div
       aria-hidden
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-background transition-opacity duration-[600ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-background transition-opacity ease-out ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
+      style={{ transitionDuration: `${FADE_MS}ms` }}
     >
       <video
         ref={videoRef}
         src={introAsset.url}
         autoPlay
         muted
+        defaultMuted={undefined}
+        loop={false}
         playsInline
+        // @ts-expect-error attribut legacy iOS
+        webkit-playsinline="true"
+        disablePictureInPicture
+        controls={false}
         preload="auto"
-        onEnded={() => setLeaving(true)}
-        className="h-[min(60vw,60vh)] w-[min(60vw,60vh)] object-contain"
+        onEnded={() => dismiss(0)}
+        className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
       />
     </div>
   );
