@@ -147,7 +147,7 @@ export function HomeHighlights() {
               )}
 
               {h.description && (
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                   {h.description}
                 </p>
               )}
