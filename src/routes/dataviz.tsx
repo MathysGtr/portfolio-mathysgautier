@@ -21,7 +21,7 @@ export const Route = createFileRoute("/dataviz")({
       },
       { property: "og:url", content: "/dataviz" },
     ],
-    links: [{ rel: "canonical", href: "/dataviz" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/dataviz" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
   errorComponent: ({ error }) => (

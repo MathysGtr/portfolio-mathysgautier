@@ -25,7 +25,7 @@ export const Route = createFileRoute("/parcours")({
       },
       { property: "og:url", content: "/parcours" },
     ],
-    links: [{ rel: "canonical", href: "/parcours" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/parcours" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
   errorComponent: ({ error }) => (

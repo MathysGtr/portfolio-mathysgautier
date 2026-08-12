@@ -20,7 +20,7 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:url", content: "/contact" },
     ],
-    links: [{ rel: "canonical", href: "/contact" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/contact" }],
   }),
   component: Contact,
 });

@@ -49,7 +49,7 @@ export const Route = createFileRoute("/portfolio")({
       },
       { property: "og:url", content: "/portfolio" },
     ],
-    links: [{ rel: "canonical", href: "/portfolio" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/portfolio" }],
     scripts: [
       {
         type: "application/ld+json",
