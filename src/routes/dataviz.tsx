@@ -19,9 +19,9 @@ export const Route = createFileRoute("/dataviz")({
         property: "og:description",
         content: "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
       },
-      { property: "og:url", content: "/dataviz" },
+      { property: "og:url", content: "https://mathysgautier.com/dataviz" },
     ],
-    links: [{ rel: "canonical", href: "/dataviz" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/dataviz" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
   errorComponent: ({ error }) => (

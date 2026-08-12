@@ -17,10 +17,10 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://mathysgautier.com/" },
     ],
 
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/" }],
     scripts: [
       {
         type: "application/ld+json",

@@ -22,9 +22,9 @@ export const Route = createFileRoute("/projets")({
         content:
           "L’envers du décor : brouillons, exercices de cours et projets personnels jamais publiés.",
       },
-      { property: "og:url", content: "/projets" },
+      { property: "og:url", content: "https://mathysgautier.com/projets" },
     ],
-    links: [{ rel: "canonical", href: "/projets" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/projets" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(projetsQueryOptions),
   errorComponent: ({ error }) => (

@@ -1,2 +1,22 @@
 User-agent: *
 Allow: /
+
+# Bloquer l'indexation des fichiers images
+Disallow: /*.jpg$
+Disallow: /*.jpeg$
+Disallow: /*.png$
+Disallow: /*.gif$
+Disallow: /*.webp$
+Disallow: /*.svg$
+Disallow: /*.bmp$
+Disallow: /*.ico$
+
+# Espaces privés
+Disallow: /redaction/
+Disallow: /dashboard/
+
+# Ressources nécessaires au rendu
+Allow: /*.css$
+Allow: /*.js$
+
+Sitemap: https://mathysgautier.com/sitemap.xml

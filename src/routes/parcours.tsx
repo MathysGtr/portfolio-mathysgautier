@@ -23,9 +23,9 @@ export const Route = createFileRoute("/parcours")({
         content:
           "CV : École de Journalisme de Sciences Po, Le Parisien, Citoyens.com, France Télévisions, Sciences Po TV, Radio Germaine.",
       },
-      { property: "og:url", content: "/parcours" },
+      { property: "og:url", content: "https://mathysgautier.com/parcours" },
     ],
-    links: [{ rel: "canonical", href: "/parcours" }],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/parcours" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
   errorComponent: ({ error }) => (
