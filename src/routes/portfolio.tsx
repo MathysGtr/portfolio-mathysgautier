@@ -47,7 +47,7 @@ export const Route = createFileRoute("/portfolio")({
         property: "og:description",
         content: "Datajournalisme, PQR, vidéo et podcast — une sélection classée par expérience.",
       },
-      { property: "og:url", content: "/portfolio" },
+      { property: "og:url", content: "https://mathysgautier.com/portfolio" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/portfolio" }],
     scripts: [

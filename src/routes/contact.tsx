@@ -18,7 +18,7 @@ export const Route = createFileRoute("/contact")({
         property: "og:description",
         content: "Prendre contact pour un reportage ou une collaboration.",
       },
-      { property: "og:url", content: "/contact" },
+      { property: "og:url", content: "https://mathysgautier.com/contact" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/contact" }],
   }),
