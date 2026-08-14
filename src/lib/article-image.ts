@@ -210,12 +210,13 @@ export async function convertGifToAnimatedWebp(
 /* ------------------------------------------------------------------ */
 
 function pickVideoMimeType(): string {
+  // MP4/H.264 d'abord : c'est le seul conteneur lu par Safari iOS.
   const candidates = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
     "video/webm;codecs=vp9,opus",
     "video/webm;codecs=vp8,opus",
     "video/webm",
-    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4",
   ];
   const supported = (globalThis as unknown as { MediaRecorder?: typeof MediaRecorder })
     .MediaRecorder;
