@@ -36,7 +36,10 @@ export function IntroOverlay() {
   useEffect(() => {
     if (!visible) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const delay = reduced ? 300 : DURATION_MS;
+    // Le compte à rebours part du chargement de la page (la vidéo démarre en
+    // autoplay avant l'hydratation), pour une intro d'environ 5 s au total.
+    const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
+    const delay = reduced ? 300 : Math.max(600, DURATION_MS - elapsed);
 
     videoRef.current?.play?.().catch(() => {
       /* pas grave : le minuteur gère la sortie */
