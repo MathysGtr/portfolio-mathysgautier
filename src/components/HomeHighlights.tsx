@@ -119,6 +119,12 @@ export function HomeHighlights() {
                 )}
               </div>
 
+              {h.description && (
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {h.description}
+                </p>
+              )}
+
               {h.image_url && (
                 <figure className="m-0 max-w-2xl">
                   {isVideoUrl(h.image_url) ? (
@@ -146,11 +152,6 @@ export function HomeHighlights() {
                 </figure>
               )}
 
-              {h.description && (
-                <p className="mt-8 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  {h.description}
-                </p>
-              )}
             </article>
           );
         })}

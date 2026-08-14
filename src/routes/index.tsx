@@ -128,8 +128,8 @@ function Home() {
           </dl>
         </div>
 
-        <div className="order-3 h-full lg:order-none">
-          <figure className="relative lg:sticky lg:top-24">
+        <div className="order-3 lg:order-none lg:sticky lg:top-24 lg:self-start">
+          <figure className="relative">
             <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
             <img
               src={identiteUrl}
@@ -148,6 +148,7 @@ function Home() {
             </figcaption>
           </figure>
         </div>
+
 
         <div className="order-2 lg:order-none lg:col-span-2">
           <HomeHighlights />

@@ -300,7 +300,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <IntroOverlay />
+      {pathname === "/" && <IntroOverlay />}
       <CommandPalette />
 
       <div className="flex min-h-screen flex-col">
