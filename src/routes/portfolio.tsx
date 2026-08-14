@@ -208,7 +208,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       onAuxClick={(e) => {
         if (e.button === 1) recordContentView("article", a.id);
       }}
-      className="group flex h-full flex-col justify-between border border-border bg-background p-6 micro-card hover:bg-secondary"
+      className="liquid-glass group flex h-full flex-col justify-between rounded-2xl p-6 micro-card hover:bg-secondary"
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
