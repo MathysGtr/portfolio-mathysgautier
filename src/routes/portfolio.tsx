@@ -653,7 +653,7 @@ function Portfolio() {
                         <PopoverTrigger asChild>
                           <button
                             type="button"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
+                            className="micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
                             aria-label={`Écouter ${ep.title}`}
                             onClick={() => recordContentView("podcast", ep.id)}
                           >
@@ -669,7 +669,7 @@ function Portfolio() {
                                 href={ep.apple}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                                className="micro-interactive active:scale-[0.98] rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
                               >
                                 Écouter sur Apple Podcasts
                               </a>
@@ -679,7 +679,7 @@ function Portfolio() {
                                 href={ep.spotify}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                                className="micro-interactive active:scale-[0.98] rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
                               >
                                 Écouter sur Spotify
                               </a>
