@@ -221,7 +221,7 @@ function Contact() {
                 name="message"
                 required
                 rows={5}
-                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
               {errors.message && (
                 <p className="mt-2 text-xs text-red-500">{errors.message}</p>
