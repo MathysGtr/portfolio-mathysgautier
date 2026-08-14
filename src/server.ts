@@ -47,20 +47,34 @@ function isH3SwallowedErrorBody(body: string): boolean {
 /** Assets versionnés (build hashés, polices, images) : cache long et immuable. */
 const IMMUTABLE_ASSET = /\.(js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm)$/i;
 
-function withCacheHeaders(request: Request, response: Response): Response {
-  if (response.status >= 400 || response.headers.has("cache-control")) return response;
+/** En-têtes de sécurité appliqués à toutes les réponses (HSTS, anti-clickjacking, isolation). */
+const SECURITY_HEADERS: Record<string, string> = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-frame-options": "SAMEORIGIN",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "cross-origin-opener-policy": "same-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+};
+
+function withResponseHeaders(request: Request, response: Response): Response {
   const { pathname } = new URL(request.url);
   const contentType = response.headers.get("content-type") ?? "";
-
-  const cacheControl = IMMUTABLE_ASSET.test(pathname)
-    ? "public, max-age=31536000, immutable"
-    : contentType.includes("text/html")
-      ? "public, max-age=0, s-maxage=600, must-revalidate"
-      : null;
-
-  if (!cacheControl) return response;
   const headers = new Headers(response.headers);
-  headers.set("cache-control", cacheControl);
+
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(key)) headers.set(key, value);
+  }
+
+  if (response.status < 400 && !headers.has("cache-control")) {
+    const cacheControl = IMMUTABLE_ASSET.test(pathname)
+      ? "public, max-age=31536000, immutable"
+      : contentType.includes("text/html")
+        ? "public, max-age=0, s-maxage=600, must-revalidate"
+        : null;
+    if (cacheControl) headers.set("cache-control", cacheControl);
+  }
+
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
