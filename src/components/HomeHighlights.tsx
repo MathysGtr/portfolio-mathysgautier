@@ -101,7 +101,7 @@ export function HomeHighlights() {
             h.title
           );
           return (
-            <article key={h.id} className="flex flex-col items-center space-y-10 text-center">
+            <article key={h.id} className="flex flex-col items-center space-y-8 text-center">
               <div className="flex flex-col items-center">
                 <span className="rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
                   {label}
