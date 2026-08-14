@@ -80,7 +80,7 @@ export function HomeHighlights() {
   if (data.highlights.length === 0) return null;
 
   return (
-    <section aria-labelledby="highlights-title" className="mt-20 border-t border-border pt-12">
+    <section aria-labelledby="highlights-title" className="mt-20 border-t border-border pt-12 max-sm:-mt-16 max-sm:pt-4">
       <h2 id="highlights-title" className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
         À la une
       </h2>
