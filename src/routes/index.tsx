@@ -108,7 +108,7 @@ function Home() {
             </Link>
           </div>
 
-          <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8 max-sm:border-b max-sm:pb-8">
+          <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8 max-sm:border-b max-sm:pt-4 max-sm:pb-4">
             {[
               { k: "5", v: "expériences dans les médias", to: "/parcours" as const },
               { k: "18", v: "podcasts réalisés et en ligne", to: "/portfolio" as const },
