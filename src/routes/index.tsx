@@ -68,8 +68,8 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
-      <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <div className="order-1 flex flex-col justify-center lg:order-none">
+      <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto] lg:gap-20">
+        <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
 
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
           <h1 className="mt-6 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
@@ -128,29 +128,31 @@ function Home() {
           </dl>
         </div>
 
-        <div className="order-3 lg:order-none lg:sticky lg:top-24 lg:self-start">
-          <figure className="relative">
-            <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
-            <img
-              src={identiteUrl}
-              alt="Portrait de Mathys Gautier"
-              fetchPriority="high"
-              decoding="async"
-              width={1024}
-              height={1280}
-              className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
-            />
-            <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              <span>
-                Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
-              </span>
-              <span>Paris — 2025</span>
-            </figcaption>
-          </figure>
+        <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-end-2 lg:self-stretch">
+          <div className="lg:sticky lg:top-24">
+            <figure className="relative">
+              <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
+              <img
+                src={identiteUrl}
+                alt="Portrait de Mathys Gautier"
+                fetchPriority="high"
+                decoding="async"
+                width={1024}
+                height={1280}
+                className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
+              />
+              <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                <span>
+                  Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+                </span>
+                <span>Paris — 2025</span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
 
 
-        <div className="order-2 lg:order-none lg:col-span-2">
+        <div className="order-2 lg:order-none lg:col-span-2 lg:row-start-2">
           <HomeHighlights />
         </div>
       </div>
