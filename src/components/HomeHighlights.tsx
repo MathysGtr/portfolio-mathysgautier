@@ -119,12 +119,6 @@ export function HomeHighlights() {
                 )}
               </div>
 
-              {h.description && (
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                  {h.description}
-                </p>
-              )}
-
               {h.image_url && (
                 <figure className="m-0 w-full max-w-2xl">
                   <div className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted/30">
@@ -148,13 +142,18 @@ export function HomeHighlights() {
                     )}
                   </div>
                   {h.image_credit && (
-                    <figcaption className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                    <figcaption className="mt-2 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       Crédits : {h.image_credit}
                     </figcaption>
                   )}
                 </figure>
               )}
 
+              {h.description && (
+                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                  {h.description}
+                </p>
+              )}
             </article>
           );
         })}
