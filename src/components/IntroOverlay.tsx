@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const DURATION_MS = 5000;
 const FADE_MS = 600;
@@ -8,15 +8,15 @@ let introDone = false;
 
 /**
  * Voile d'introduction affiché à l'arrivée sur la page d'accueil.
- * L'animation joue ~5 s pendant que le reste du site se charge en arrière-plan,
- * puis le voile disparaît en fondu. Un minuteur garantit toujours la sortie
- * (autoplay bloqué, vidéo indisponible, connexion lente…).
+ * L'animation est un WebP animé (image, pas une vidéo) : elle démarre donc
+ * toujours toute seule, sans bouton lecture, et n'est bloquée ni par les
+ * réglages d'économie d'énergie iOS ni par les bloqueurs de pub/vidéos.
  */
 export function IntroOverlay() {
   const [visible, setVisible] = useState(() => !introDone);
   const [leaving, setLeaving] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [mediaFailed, setMediaFailed] = useState(false);
+
 
   // Verrouille le scroll uniquement tant que le voile est affiché.
   useEffect(() => {
