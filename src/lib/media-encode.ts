@@ -59,78 +59,53 @@ export function resolveOutputSize(
   };
 }
 
-async function pickCodec(width: number, height: number): Promise<string> {
-  const Enc = (globalThis as unknown as { VideoEncoder: typeof VideoEncoder }).VideoEncoder;
-  for (const codec of [VP9_CODEC, VP8_CODEC]) {
-    try {
-      const support = await Enc.isConfigSupported({
-        codec,
-        width,
-        height,
-        bitrate: VIDEO_BITS_PER_SECOND,
-      });
-      if (support.supported) return codec;
-    } catch {
-      /* codec suivant */
-    }
-  }
-  throw new Error("Aucun codec vidéo disponible.");
-}
-
 type FrameSink = {
-  add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => void;
+  add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => Promise<void>;
   finish: () => Promise<EncodedVideo>;
 };
 
 /** Prépare un encodeur VP9/VP8 muxé en WebM pour la taille donnée. */
 async function createWebmSink(width: number, height: number): Promise<FrameSink> {
-  const { Muxer, ArrayBufferTarget } = await import("webm-muxer");
-  const codec = await pickCodec(width, height);
-  const target = new ArrayBufferTarget();
-  const muxer = new Muxer({
-    target,
-    video: {
-      codec: codec === VP9_CODEC ? "V_VP9" : "V_VP8",
-      width,
-      height,
-    },
-  });
+  const { Output, BufferTarget, WebMOutputFormat, VideoSampleSource, VideoSample, canEncodeVideo } =
+    await import("mediabunny");
 
-  let error: unknown = null;
+  let codec: "vp9" | "vp8" | null = null;
+  for (const candidate of ["vp9", "vp8"] as const) {
+    try {
+      if (await canEncodeVideo(candidate, { width, height, bitrate: VIDEO_BITS_PER_SECOND })) {
+        codec = candidate;
+        break;
+      }
+    } catch {
+      /* codec suivant */
+    }
+  }
+  if (!codec) throw new Error("Aucun codec vidéo disponible.");
+
+  const output = new Output({ format: new WebMOutputFormat(), target: new BufferTarget() });
+  const source = new VideoSampleSource({ codec, bitrate: VIDEO_BITS_PER_SECOND });
+  output.addVideoTrack(source);
+  await output.start();
+
   let frameCount = 0;
-  const encoder = new VideoEncoder({
-    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-    error: (e) => {
-      error = e;
-    },
-  });
-  encoder.configure({
-    codec,
-    width,
-    height,
-    bitrate: VIDEO_BITS_PER_SECOND,
-    latencyMode: "quality",
-  });
 
   return {
-    add(source, timestampUs, durationUs) {
-      if (error) throw error;
-      const frame = new VideoFrame(source, {
-        timestamp: Math.round(timestampUs),
-        duration: Math.max(1, Math.round(durationUs)),
+    async add(src, timestampUs, durationUs) {
+      const sample = new VideoSample(src, {
+        timestamp: timestampUs / 1_000_000,
+        duration: Math.max(1, durationUs) / 1_000_000,
       });
-      encoder.encode(frame, { keyFrame: frameCount % 60 === 0 });
-      frame.close();
+      await source.add(sample, { keyFrame: frameCount % 60 === 0 });
+      sample.close();
       frameCount += 1;
     },
     async finish() {
-      await encoder.flush();
-      encoder.close();
-      if (error) throw error;
       if (frameCount === 0) throw new Error("Aucune frame encodée.");
-      muxer.finalize();
+      await output.finalize();
+      const buffer = output.target.buffer;
+      if (!buffer) throw new Error("Encodage vidéo vide.");
       return {
-        blob: new Blob([target.buffer as ArrayBuffer], { type: "video/webm" }),
+        blob: new Blob([buffer], { type: "video/webm" }),
         extension: "webm",
         contentType: "video/webm",
       };

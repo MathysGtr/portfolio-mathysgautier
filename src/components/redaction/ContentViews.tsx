@@ -220,7 +220,7 @@ export function ContentViewsCell({
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
                   <Tooltip
                     labelFormatter={(l) => `${l}`}
-                    formatter={(v: number) => [v, "vues"]}
+                    formatter={(v) => [`${v ?? 0}`, "vues"]}
                   />
                   <Bar dataKey="count" fill="var(--copper)" radius={[2, 2, 0, 0]} />
                 </BarChart>
