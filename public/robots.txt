@@ -1,21 +1,45 @@
 User-agent: *
+
 Allow: /
 
-# Ressources nécessaires au rendu et aux aperçus
-Allow: /favicon.png$
 Allow: /favicon.ico$
-Allow: /*.css$
-Allow: /*.js$
 
-# Bloquer l'indexation des autres images
+Allow: /og-image.jpg$  # Remplacez par le nom de votre image OG
+
+
+
+# Bloquer l'indexation des images (sauf favicon et og-image)
+
 Disallow: /*.jpg$
+
 Disallow: /*.jpeg$
+
+Disallow: /*.png$
+
 Disallow: /*.gif$
+
 Disallow: /*.webp$
+
+Disallow: /*.svg$
+
 Disallow: /*.bmp$
 
+
+
 # Espaces privés
+
 Disallow: /redaction/
+
 Disallow: /dashboard/
+
+
+
+# Ressources nécessaires au rendu
+
+Allow: /*.css$
+
+Allow: /*.js$
+
+
 
 Sitemap: https://mathysgautier.com/sitemap.xml
