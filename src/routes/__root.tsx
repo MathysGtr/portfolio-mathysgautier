@@ -89,6 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { httpEquiv: "Content-Security-Policy", content: CSP },
       { name: "author", content: "Mathys Gautier" },
+      { name: "google-site-verification", content: "haHoEDbHaZ1Yp4y36VoWgEzIDT7Wx4lZJXIu_z8ktpU" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Mathys Gautier" },
       { property: "og:image", content: "https://mathysgautier.com/og-image.jpg" },
