@@ -7,7 +7,6 @@ const STORAGE_KEY = "mg-theme";
 
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
-  document.documentElement.dataset["theme"] = theme;
 }
 
 function readTheme(): Theme {

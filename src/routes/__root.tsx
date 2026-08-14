@@ -5,7 +5,7 @@ import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type 
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CommandPalette } from "@/components/CommandPalette";
+import { Search, SearchButton } from "@/components/Search";
 import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -108,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.dataset.theme=d?'dark':'light';}catch(_){}})();`;
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(_){}})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
@@ -174,6 +174,7 @@ function SiteHeader() {
               </Link>
             ))}
             <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+            <SearchButton />
             <ThemeToggle />
           </nav>
 
@@ -212,6 +213,9 @@ function SiteHeader() {
           })}
           <li className="my-0.5 h-px w-5 bg-border" aria-hidden="true" />
           <li>
+            <SearchButton />
+          </li>
+          <li>
             <ThemeToggle />
           </li>
         </ul>
@@ -240,6 +244,7 @@ function SiteHeader() {
               </Link>
             );
           })}
+          <SearchButton className="h-11 w-11" />
           <ThemeToggle className="h-11 w-11" />
         </div>
       </nav>
@@ -289,7 +294,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {pathname === "/" && <IntroOverlay />}
-      <CommandPalette />
+      <Search />
       <CookieBanner />
 
       <div className="flex min-h-screen flex-col">
