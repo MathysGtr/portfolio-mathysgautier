@@ -154,7 +154,7 @@ function Projets() {
             )}
 
             {projet.visualization_type !== "instagram" && projet.chart?.url && (
-              <figure className="mt-10 rounded-2xl border border-border bg-background p-3">
+              <figure className="liquid-glass mt-10 rounded-2xl p-3">
                 <iframe
                   title={projet.chart.title ?? projet.title}
                   aria-label={
