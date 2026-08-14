@@ -73,6 +73,8 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
 ].join("; ");
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({

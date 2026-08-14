@@ -58,7 +58,7 @@ export function CookieBanner() {
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[hsl(var(--copper,0_0%_0%))]"
+                className="mt-1 h-4 w-4 accent-copper"
                 aria-label="Autoriser la mesure d’audience"
               />
             </label>
