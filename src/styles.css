@@ -69,13 +69,14 @@
   --copper-300: oklch(0.808 0.082 238.7);
   --copper-400: oklch(0.716 0.102 238.7);
   --copper-500: oklch(0.632 0.112 238.7);
-  --copper-600: oklch(0.5484 0.1146 238.7); /* #1979ac */
+  /* Légèrement assombri par rapport à #1979ac pour atteindre 4.5:1 sur l'ivoire (WCAG AA) */
+  --copper-600: oklch(0.525 0.1146 238.7);
   --copper-700: oklch(0.468 0.1 238.7);
   --copper-800: oklch(0.386 0.082 238.7);
   --copper-900: oklch(0.31 0.064 238.7);
 
   --copper: var(--copper-600);
-  --stone: oklch(0.55 0.015 255);     /* gris pierre #5a6472 */
+  --stone: oklch(0.487 0.018 255);    /* gris pierre assombri : 4.5:1 sur l'ivoire */
   --rule: oklch(0.86 0.015 80);
 
   --background: var(--paper);
