@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
+import { attachAutoplay } from "@/lib/autoplay-video";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 
