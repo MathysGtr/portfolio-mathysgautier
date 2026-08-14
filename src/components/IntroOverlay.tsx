@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const DURATION_MS = 5000;
 const FADE_MS = 600;
@@ -17,6 +17,17 @@ export function IntroOverlay() {
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const dismissingRef = useRef(false);
+
+  const dismiss = useCallback(() => {
+    if (dismissingRef.current || !visible) return;
+    dismissingRef.current = true;
+    setLeaving(true);
+    window.setTimeout(() => {
+      introDone = true;
+      setVisible(false);
+    }, FADE_MS);
+  }, [visible]);
 
   // Verrouille le scroll uniquement tant que le voile est affiché.
   useEffect(() => {
@@ -57,6 +68,16 @@ export function IntroOverlay() {
     };
   }, [visible]);
 
+  // Fermeture au clavier (Échap) et au clic sur le voile.
+  useEffect(() => {
+    if (!visible) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [visible, dismiss]);
+
   if (!visible) return null;
 
   return (
@@ -64,11 +85,23 @@ export function IntroOverlay() {
       role="dialog"
       aria-modal="true"
       aria-label="Animation d’introduction"
+      onClick={dismiss}
       className={`intro-overlay fixed inset-0 z-[9999] flex items-center justify-center transition-opacity ease-out ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          dismiss();
+        }}
+        className="absolute top-4 right-4 z-10 rounded-full border border-foreground/10 bg-paper/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-foreground/70 backdrop-blur-sm transition-colors hover:bg-paper hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper"
+      >
+        Passer l’intro
+      </button>
+
       {videoFailed ? (
         <div className="flex flex-col items-center gap-4" role="status">
           <span
