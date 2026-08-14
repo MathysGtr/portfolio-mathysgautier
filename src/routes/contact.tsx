@@ -238,9 +238,12 @@ function Contact() {
           </div>
 
           {sent && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm animate-in fade-in duration-300">
               <div className="max-w-sm rounded-2xl border border-border bg-background p-8 text-center shadow-lg">
-                <p className="eyebrow">Application mail ouverte</p>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
+                  <Check className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="eyebrow mt-4">Application mail ouverte</p>
                 <p className="mt-4 font-serif text-2xl leading-snug">
                   Il ne reste plus qu’à envoyer.
                 </p>
@@ -254,14 +257,14 @@ function Contact() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm"
+                    className="nav-link inline-flex items-center gap-2 text-sm micro-interactive active:scale-95"
                   >
                     Envoyer un autre message
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate({ to: "/" })}
-                    className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground micro-interactive active:scale-95"
                   >
                     Revenir à la page d’accueil
                   </button>
