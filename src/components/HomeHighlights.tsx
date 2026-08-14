@@ -81,7 +81,7 @@ export function HomeHighlights() {
 
   return (
     <section aria-labelledby="highlights-title" className="mt-20 border-t border-border pt-12">
-      <h2 id="highlights-title" className="font-display text-3xl tracking-tight text-copper sm:text-4xl">
+      <h2 id="highlights-title" className="font-display text-5xl leading-[1.02] tracking-tight text-foreground sm:text-7xl">
         À la une
       </h2>
       <div className="mt-8 space-y-16">
