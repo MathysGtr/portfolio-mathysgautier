@@ -101,14 +101,14 @@ export function HomeHighlights() {
             h.title
           );
           return (
-            <article key={h.id} className="space-y-8">
-              <div className="flex flex-col">
-                <span className="self-start rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
+            <article key={h.id} className="flex flex-col items-center space-y-8 text-center">
+              <div className="flex flex-col items-center">
+                <span className="rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
                   {label}
                 </span>
                 <h3 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{title}</h3>
                 {h.project_presentation && (
-                  <div className="mt-6 space-y-3 text-sm leading-relaxed text-foreground/85">
+                  <div className="mt-6 max-w-2xl space-y-3 text-sm leading-relaxed text-foreground/85">
                     {h.project_presentation
                       .split(/\n+/)
                       .filter(Boolean)
@@ -126,7 +126,7 @@ export function HomeHighlights() {
               )}
 
               {h.image_url && (
-                <figure className="m-0 max-w-2xl">
+                <figure className="m-0 w-full max-w-2xl">
                   {isVideoUrl(h.image_url) ? (
                     <video
                       src={h.image_url}
@@ -134,14 +134,14 @@ export function HomeHighlights() {
                       muted
                       loop
                       playsInline
-                      className="w-full rounded-2xl border border-border"
+                      className="mx-auto w-full rounded-2xl border border-border"
                     />
                   ) : (
                     <img
                       src={h.image_url}
                       alt={h.image_alt || h.title}
                       loading="lazy"
-                      className="w-full rounded-2xl border border-border"
+                      className="mx-auto w-full rounded-2xl border border-border"
                     />
                   )}
                   {h.image_credit && (
