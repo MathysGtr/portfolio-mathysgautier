@@ -87,19 +87,19 @@ function Home() {
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               to="/portfolio"
-              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-paper transition-all duration-300 ease-out hover:bg-copper-700 hover:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 sm:w-auto"
+              className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-paper hover:bg-copper-700 sm:w-auto"
             >
               Voir les articles parus
             </Link>
             <Link
               to="/parcours"
-              className="group inline-flex w-full items-center justify-center rounded-full border border-foreground bg-transparent px-6 py-3 text-foreground transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-foreground hover:text-paper hover:shadow-[0_6px_24px_-12px_rgba(28,42,63,0.35)] sm:w-auto"
+              className="micro-button group inline-flex w-full items-center justify-center rounded-full border border-foreground bg-transparent px-6 py-3 text-foreground hover:bg-foreground hover:text-paper sm:w-auto"
             >
               Mon parcours
             </Link>
             <Link
               to="/contact"
-              className="group inline-flex w-full items-center justify-center px-6 py-3 text-foreground transition-colors hover:text-copper sm:w-auto"
+              className="group inline-flex w-full items-center justify-center px-6 py-3 text-foreground micro-interactive active:scale-95 sm:w-auto"
             >
               <span className="relative">
                 Prendre contact
