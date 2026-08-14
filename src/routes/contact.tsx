@@ -227,12 +227,13 @@ function Contact() {
                 <p className="mt-2 text-xs text-red-500">{errors.message}</p>
               )}
             </div>
-            <button
+            <Button
               type="submit"
-              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-copper-700 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(25,121,172,0.55)]"
+              isLoading={isLoading}
+              className="w-full rounded-full bg-copper px-6 py-3 text-sm text-paper hover:bg-copper-700"
             >
               Envoyer
-            </button>
+            </Button>
 
           </div>
 
