@@ -237,29 +237,31 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           {a.title}
         </h3>
         {a.imageUrl && (
-          <figure className="img-zoom-container mt-4 overflow-hidden rounded-md border border-border bg-muted">
-            {a.mediaType === "video" ? (
-              <video
-                src={a.imageUrl}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="img-zoom block h-auto w-full"
-              />
-            ) : (
-              <img
-                src={a.imageUrl}
-                alt={a.imageAlt ?? ""}
-                loading="lazy"
-                className="img-zoom block h-auto w-full"
-              />
-            )}
-
-
+          <figure className="mt-4">
+            <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
+              {a.mediaType === "video" ? (
+                <video
+                  src={a.imageUrl}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="img-zoom block h-auto w-full"
+                />
+              ) : (
+                <img
+                  src={a.imageUrl}
+                  alt={a.imageAlt ?? ""}
+                  loading="lazy"
+                  className="img-zoom block h-auto w-full"
+                />
+              )}
+            </div>
             {a.imageCredit && (
-              <figcaption className="mt-1.5 text-[0.65rem] text-muted-foreground">{a.imageCredit}</figcaption>
+              <figcaption className="mt-2 text-left text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                Crédits : {a.imageCredit}
+              </figcaption>
             )}
           </figure>
         )}
