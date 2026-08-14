@@ -445,7 +445,7 @@ function Portfolio() {
     <button
       type="button"
       onClick={() => setFilter(value)}
-      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
+      className={`micro-interactive active:scale-95 flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
         filter === value ? active : "border-border text-foreground/70 hover:text-foreground"
       }`}
     >
