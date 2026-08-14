@@ -19,7 +19,10 @@ function NotFoundComponent() {
         <p className="eyebrow">Erreur 404</p>
         <h1 className="mt-4 font-serif text-6xl">Introuvable</h1>
         <p className="mt-4 text-sm text-muted-foreground">Cette page n’existe pas ou a été déplacée.</p>
-        <Link to="/" className="mt-8 inline-block border-b border-foreground pb-1 text-sm tracking-wide">
+        <Link
+          to="/"
+          className="nav-link mt-8 inline-block text-sm tracking-wide micro-interactive active:scale-95"
+        >
           Retour à l’accueil
         </Link>
       </div>
