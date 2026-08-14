@@ -142,9 +142,9 @@ export function HomeHighlights() {
                     )}
                   </div>
                   {h.image_credit && (
-                    <figcaption className="mt-2 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                      Crédits : {h.image_credit}
-                    </figcaption>
+                  <figcaption className="mt-2 mb-6 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                    Crédits : {h.image_credit}
+                  </figcaption>
                   )}
                 </figure>
               )}
