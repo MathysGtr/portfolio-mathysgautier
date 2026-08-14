@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page introuvable — Mathys Gautier</title>
+  <meta name="description" content="La page que vous recherchez n’existe pas ou a été déplacée.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://mathysgautier.com/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f1ea;
+      --ink: #1c2a3f;
+      --copper: #1979ac;
+      --copper-700: #145a82;
+      --stone: #6b7280;
+      --rule: #d9d5cd;
+      --background: var(--paper);
+      --foreground: var(--ink);
+      --muted: var(--stone);
+      --accent: var(--copper);
+      --card-bg: rgba(255, 255, 255, 0.55);
+      --card-border: rgba(28, 42, 63, 0.12);
+      --card-shadow: 0 24px 60px rgba(28, 42, 63, 0.12), 0 8px 20px rgba(28, 42, 63, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #131c2a;
+        --ink: #f4f1ea;
+        --copper: #4aa8db;
+        --copper-700: #7fc4e8;
+        --stone: #a0a8b3;
+        --rule: #2a3546;
+        --card-bg: rgba(28, 42, 63, 0.55);
+        --card-border: rgba(244, 241, 234, 0.12);
+        --card-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #131c2a;
+      --ink: #f4f1ea;
+      --copper: #4aa8db;
+      --copper-700: #7fc4e8;
+      --stone: #a0a8b3;
+      --rule: #2a3546;
+      --card-bg: rgba(28, 42, 63, 0.55);
+      --card-border: rgba(244, 241, 234, 0.12);
+      --card-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --paper: #f4f1ea;
+      --ink: #1c2a3f;
+      --copper: #1979ac;
+      --copper-700: #145a82;
+      --stone: #6b7280;
+      --rule: #d9d5cd;
+      --card-bg: rgba(255, 255, 255, 0.55);
+      --card-border: rgba(28, 42, 63, 0.12);
+      --card-shadow: 0 24px 60px rgba(28, 42, 63, 0.12), 0 8px 20px rgba(28, 42, 63, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      padding: 3rem 2.25rem;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .eyebrow {
+      font-family: "EB Garamond", "Times New Roman", serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.75rem;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", "EB Garamond", "Times New Roman", serif;
+      font-size: clamp(3rem, 10vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1;
+      margin: 0 0 1.25rem;
+      color: var(--foreground);
+    }
+
+    p {
+      font-size: 1rem;
+      color: var(--muted);
+      margin: 0 0 2rem;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--foreground);
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 0.2rem;
+      transition: color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    a:hover {
+      color: var(--accent);
+      border-color: var(--copper-700);
+    }
+
+    a:active {
+      transform: scale(0.97);
+    }
+
+    a::before {
+      content: "←";
+      font-size: 1.1em;
+      transition: transform 0.2s ease;
+    }
+
+    a:hover::before {
+      transform: translateX(-3px);
+    }
+
+    .logo {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      font-family: "Manrope", sans-serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--foreground);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+      border-bottom: none;
+      padding: 0;
+    }
+
+    .logo span {
+      font-weight: 400;
+      color: var(--stone);
+    }
+
+    .logo strong {
+      color: var(--accent);
+    }
+
+    .logo::before {
+      content: none;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 2.25rem 1.5rem;
+        border-radius: 1rem;
+      }
+
+      .logo {
+        top: 1rem;
+        left: 1rem;
+        font-size: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <a href="/" class="logo"><span>M</span><strong>G</strong></a>
+  <main class="card" role="main" aria-label="Page introuvable">
+    <p class="eyebrow">Erreur 404</p>
+    <h1>Introuvable</h1>
+    <p>La page que vous recherchez n’existe pas ou a été déplacée.</p>
+    <a href="/">Retour à l’accueil</a>
+  </main>
+</body>
+</html>
