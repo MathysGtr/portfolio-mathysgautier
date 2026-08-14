@@ -22,6 +22,10 @@ export const Route = createFileRoute("/dataviz")({
       { property: "og:url", content: "https://mathysgautier.com/dataviz" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/dataviz" }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Visualisations de données — Mathys Gautier", "description": "Datavisualisations et infographies journalistiques de Mathys Gautier.", "url": "https://mathysgautier.com/dataviz", "isPartOf": {"@type": "WebSite", "name": "Mathys Gautier", "url": "https://mathysgautier.com"}, "about": {"@type": "Person", "name": "Mathys Gautier", "jobTitle": "Journaliste", "url": "https://mathysgautier.com"}}) },
+      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Dataviz", "item": "https://mathysgautier.com/dataviz"}]}) },
+    ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
   errorComponent: ({ error }) => (

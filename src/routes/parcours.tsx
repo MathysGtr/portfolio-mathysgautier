@@ -26,6 +26,10 @@ export const Route = createFileRoute("/parcours")({
       { property: "og:url", content: "https://mathysgautier.com/parcours" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/parcours" }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "ProfilePage", "name": "Mon Parcours — Mathys Gautier", "description": "Parcours et CV de Mathys Gautier, journaliste et datajournaliste.", "url": "https://mathysgautier.com/parcours", "isPartOf": {"@type": "WebSite", "name": "Mathys Gautier", "url": "https://mathysgautier.com"}, "about": {"@type": "Person", "name": "Mathys Gautier", "jobTitle": "Journaliste", "url": "https://mathysgautier.com"}}) },
+      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Parcours", "item": "https://mathysgautier.com/parcours"}]}) },
+    ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
   errorComponent: ({ error }) => (
