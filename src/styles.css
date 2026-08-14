@@ -76,7 +76,7 @@
   --copper-900: oklch(0.31 0.064 238.7);
 
   --copper: var(--copper-600);
-  --stone: oklch(0.55 0.015 255);     /* gris pierre #5a6472 */
+  --stone: oklch(0.487 0.018 255);    /* gris pierre assombri : 4.5:1 sur l'ivoire */
   --rule: oklch(0.86 0.015 80);
 
   --background: var(--paper);
