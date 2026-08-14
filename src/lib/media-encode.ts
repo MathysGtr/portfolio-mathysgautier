@@ -64,25 +64,44 @@ type FrameSink = {
   finish: () => Promise<EncodedVideo>;
 };
 
-/** Prépare un encodeur VP9/VP8 muxé en WebM pour la taille donnée. */
+/**
+ * Prépare un encodeur vidéo pour la taille donnée.
+ * Priorité au MP4/H.264 (seul format lu par Safari iOS) ; repli VP9/VP8 en WebM.
+ */
 async function createWebmSink(width: number, height: number): Promise<FrameSink> {
-  const { Output, BufferTarget, WebMOutputFormat, VideoSampleSource, VideoSample, canEncodeVideo } =
-    await import("mediabunny");
+  const {
+    Output,
+    BufferTarget,
+    Mp4OutputFormat,
+    WebMOutputFormat,
+    VideoSampleSource,
+    VideoSample,
+    canEncodeVideo,
+  } = await import("mediabunny");
 
-  let codec: "vp9" | "vp8" | null = null;
-  for (const candidate of ["vp9", "vp8"] as const) {
+  const supports = async (candidate: "avc" | "vp9" | "vp8") => {
     try {
-      if (await canEncodeVideo(candidate, { width, height, bitrate: VIDEO_BITS_PER_SECOND })) {
-        codec = candidate;
-        break;
-      }
+      return await canEncodeVideo(candidate, { width, height, bitrate: VIDEO_BITS_PER_SECOND });
     } catch {
-      /* codec suivant */
+      return false;
+    }
+  };
+
+  let codec: "avc" | "vp9" | "vp8" | null = null;
+  for (const candidate of ["avc", "vp9", "vp8"] as const) {
+    if (await supports(candidate)) {
+      codec = candidate;
+      break;
     }
   }
   if (!codec) throw new Error("Aucun codec vidéo disponible.");
 
-  const output = new Output({ format: new WebMOutputFormat(), target: new BufferTarget() });
+  const isMp4 = codec === "avc";
+  const output = new Output({
+    // fastStart : index en tête de fichier, indispensable à la lecture immédiate sur iOS.
+    format: isMp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(),
+    target: new BufferTarget(),
+  });
   const source = new VideoSampleSource({ codec, bitrate: VIDEO_BITS_PER_SECOND });
   output.addVideoTrack(source);
   await output.start();
@@ -105,9 +124,9 @@ async function createWebmSink(width: number, height: number): Promise<FrameSink>
       const buffer = output.target.buffer;
       if (!buffer) throw new Error("Encodage vidéo vide.");
       return {
-        blob: new Blob([buffer], { type: "video/webm" }),
-        extension: "webm",
-        contentType: "video/webm",
+        blob: new Blob([buffer], { type: isMp4 ? "video/mp4" : "video/webm" }),
+        extension: isMp4 ? "mp4" : "webm",
+        contentType: isMp4 ? "video/mp4" : "video/webm",
       };
     },
   };
