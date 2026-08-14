@@ -1,57 +1,57 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DURATION_MS = 5000;
 const FADE_MS = 600;
 
+/** Ne rejoue pas l'intro si le composant est remonté pendant la même session. */
+let introDone = false;
+
 /**
- * Voile d'introduction affiché à chaque arrivée sur la page d'accueil.
+ * Voile d'introduction affiché à l'arrivée sur la page d'accueil.
  * L'animation joue ~5 s pendant que le reste du site se charge en arrière-plan,
  * puis le voile disparaît en fondu. Un minuteur garantit toujours la sortie
  * (autoplay bloqué, vidéo indisponible, connexion lente…).
  */
 export function IntroOverlay() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !introDone);
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const timers = useRef<number[]>([]);
 
-  const dismiss = useCallback((delay = 0) => {
-    timers.current.push(
-      window.setTimeout(() => setLeaving(true), delay),
-      window.setTimeout(() => setVisible(false), delay + FADE_MS),
-    );
-  }, []);
-
+  // Verrouille le scroll uniquement tant que le voile est affiché.
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    // Verrouille le scroll pendant l'intro.
     const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
+    if (!visible) {
+      html.style.overflow = "";
+      return;
+    }
     html.style.overflow = "hidden";
     window.scrollTo(0, 0);
+    return () => {
+      html.style.overflow = "";
+    };
+  }, [visible]);
 
-    // Tentative de lecture explicite (iOS/Android bloquent parfois l'autoplay).
+  // Minuteur de sortie garanti.
+  useEffect(() => {
+    if (!visible) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const delay = reduced ? 300 : DURATION_MS;
+
     videoRef.current?.play?.().catch(() => {
       /* pas grave : le minuteur gère la sortie */
     });
 
-    // Fin garantie après 5 s, quel que soit l'état du chargement des ressources.
-    dismiss(reduced ? 300 : DURATION_MS);
+    const t1 = window.setTimeout(() => setLeaving(true), delay);
+    const t2 = window.setTimeout(() => {
+      introDone = true;
+      setVisible(false);
+    }, delay + FADE_MS);
 
-    const t = timers.current;
     return () => {
-      t.forEach(window.clearTimeout);
-      html.style.overflow = prevOverflow;
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
     };
-  }, [dismiss]);
-
-  // Déverrouille le scroll dès la fin de l'intro (le composant reste monté).
-  useEffect(() => {
-    if (!visible) {
-      document.documentElement.style.overflow = "";
-    }
   }, [visible]);
 
   if (!visible) return null;
@@ -88,7 +88,13 @@ export function IntroOverlay() {
           controls={false}
           preload="auto"
           onError={() => setVideoFailed(true)}
-          onEnded={() => dismiss(0)}
+          onEnded={() => {
+            setLeaving(true);
+            window.setTimeout(() => {
+              introDone = true;
+              setVisible(false);
+            }, FADE_MS);
+          }}
           aria-hidden
           className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
         >
