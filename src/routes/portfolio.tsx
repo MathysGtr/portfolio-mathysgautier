@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
-import { articleAnchorId } from "@/components/CommandPalette";
+import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
