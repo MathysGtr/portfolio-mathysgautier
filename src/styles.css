@@ -257,3 +257,12 @@ picture {
   -webkit-touch-callout: none;
   user-select: none;
 }
+
+/* Effet verre adapté au thème sombre */
+.dark .glass {
+  background: color-mix(in oklab, var(--paper) 65%, transparent);
+  border: 1px solid color-mix(in oklab, white 10%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 8%, transparent) inset,
+    0 10px 30px -18px rgb(0 0 0 / 0.6);
+}
