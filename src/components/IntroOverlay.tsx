@@ -47,6 +47,13 @@ export function IntroOverlay() {
     };
   }, [dismiss]);
 
+  // Déverrouille le scroll dès la fin de l'intro (le composant reste monté).
+  useEffect(() => {
+    if (!visible) {
+      document.documentElement.style.overflow = "";
+    }
+  }, [visible]);
+
   if (!visible) return null;
 
   return (
