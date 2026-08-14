@@ -118,6 +118,7 @@ function Contact() {
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
+            setIsLoading(true);
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
             const phone = String(formData.get("phone") ?? "").trim();
@@ -137,7 +138,10 @@ function Contact() {
             }
 
             setErrors(newErrors);
-            if (Object.keys(newErrors).length > 0) return;
+            if (Object.keys(newErrors).length > 0) {
+              setIsLoading(false);
+              return;
+            }
 
             const finalSubject =
               subjectValue === "Autre" && subjectOther
@@ -154,6 +158,7 @@ function Contact() {
 
             window.location.href = mailto;
             setSent(true);
+            setIsLoading(false);
           }}
           className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
