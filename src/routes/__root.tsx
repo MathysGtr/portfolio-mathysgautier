@@ -277,6 +277,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {pathname === "/" && <IntroOverlay />}
       <CommandPalette />
+      <CookieBanner />
 
       <div className="flex min-h-screen flex-col">
         <a
