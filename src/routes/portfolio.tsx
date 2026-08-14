@@ -208,7 +208,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       onAuxClick={(e) => {
         if (e.button === 1) recordContentView("article", a.id);
       }}
-      className="group flex h-full flex-col justify-between border border-border bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
+      className="group flex h-full flex-col justify-between border border-border bg-background p-6 micro-card hover:bg-secondary"
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
@@ -237,7 +237,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           {a.title}
         </h3>
         {a.imageUrl && (
-          <figure className="mt-4">
+          <figure className="img-zoom-container mt-4 overflow-hidden rounded-md border border-border bg-muted">
             {a.mediaType === "video" ? (
               <video
                 src={a.imageUrl}
@@ -246,14 +246,14 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
                 loop
                 playsInline
                 preload="metadata"
-                className="block h-auto w-full rounded-md border border-border bg-muted"
+                className="img-zoom block h-auto w-full"
               />
             ) : (
               <img
                 src={a.imageUrl}
                 alt={a.imageAlt ?? ""}
                 loading="lazy"
-                className="block h-auto w-full rounded-md border border-border bg-muted"
+                className="img-zoom block h-auto w-full"
               />
             )}
 
