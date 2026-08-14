@@ -52,9 +52,8 @@ export function IntroOverlay() {
     const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
     const delay = reduced ? 300 : Math.max(600, DURATION_MS - elapsed);
 
-    videoRef.current?.play?.().catch(() => {
-      /* pas grave : le minuteur gère la sortie */
-    });
+    // Lecture auto fiabilisée (Safari iOS exige muted/playsinline avant play()).
+    attachAutoplay(videoRef.current);
 
     const t1 = window.setTimeout(() => setLeaving(true), delay);
     const t2 = window.setTimeout(() => {
