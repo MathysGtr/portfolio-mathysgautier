@@ -267,6 +267,16 @@ picture {
     0 10px 30px -18px rgb(0 0 0 / 0.6);
 }
 
+/* Voile d’intro : fond beige même en mode sombre pour rester fidèle à l’animation */
+.intro-overlay {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+.dark .intro-overlay {
+  background-color: oklch(0.96 0.012 85);
+  color: oklch(0.26 0.045 258);
+}
+
 /* =========================================================
    Liquid Glass — cartes et surfaces vitrées
    ========================================================= */

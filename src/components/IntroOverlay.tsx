@@ -64,7 +64,7 @@ export function IntroOverlay() {
       role="dialog"
       aria-modal="true"
       aria-label="Animation d’introduction"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-background transition-opacity ease-out ${
+      className={`intro-overlay fixed inset-0 z-[9999] flex items-center justify-center transition-opacity ease-out ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
