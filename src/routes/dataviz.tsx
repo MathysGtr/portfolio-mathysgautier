@@ -154,7 +154,7 @@ function Dataviz() {
             {project.charts.length > 0 && (
               <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {project.charts.map((chart, i) => (
-                  <figure key={`${chart.url}-${i}`} className="rounded-2xl border border-border bg-background p-3">
+                  <figure key={`${chart.url}-${i}`} className="liquid-glass rounded-2xl p-3">
                     <iframe
                       title={chart.title ?? ""}
                       aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
