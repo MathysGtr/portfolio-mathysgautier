@@ -190,7 +190,7 @@ function Contact() {
                 aria-label="Objet du message"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="" disabled>
                   Choisir une raison…
