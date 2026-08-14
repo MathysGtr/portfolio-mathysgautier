@@ -66,7 +66,9 @@ export function IntroOverlay() {
 
   return (
     <div
-      aria-hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Animation d’introduction"
       className={`fixed inset-0 z-[100] flex items-center justify-center bg-background transition-opacity ease-out ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -83,8 +85,19 @@ export function IntroOverlay() {
         controls={false}
         preload="auto"
         onEnded={() => dismiss(0)}
+        aria-hidden
         className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
-      />
+      >
+        {/* Piste vide : l’animation ne contient aucun dialogue (exigence Lighthouse). */}
+        <track kind="captions" srcLang="fr" label="Sans dialogue" default src="data:text/vtt,WEBVTT" />
+      </video>
+      <button
+        type="button"
+        onClick={() => dismiss(0)}
+        className="absolute bottom-8 rounded-full border border-foreground/30 px-4 py-2 text-xs uppercase tracking-[0.18em] text-foreground/70 transition hover:text-foreground"
+      >
+        Passer l’introduction
+      </button>
     </div>
   );
 }
