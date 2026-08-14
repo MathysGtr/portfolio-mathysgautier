@@ -117,7 +117,7 @@ function Home() {
               <Link
                 key={s.v}
                 to={s.to}
-                className="group block transition-transform duration-300 hover:-translate-y-0.5"
+                className="group block micro-interactive active:scale-[0.98]"
               >
                 <dt className="font-serif text-3xl transition-colors group-hover:text-copper">{s.k}</dt>
                 <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
