@@ -36,14 +36,10 @@ export function IntroOverlay() {
   useEffect(() => {
     if (!visible) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Le compte à rebours part du chargement de la page (la vidéo démarre en
-    // autoplay avant l'hydratation), pour une intro d'environ 5 s au total.
+    // Le compte à rebours part du chargement de la page (l'image animée démarre
+    // avant l'hydratation), pour une intro d'environ 5 s au total.
     const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
     const delay = reduced ? 300 : Math.max(600, DURATION_MS - elapsed);
-
-    videoRef.current?.play?.().catch(() => {
-      /* pas grave : le minuteur gère la sortie */
-    });
 
     const t1 = window.setTimeout(() => setLeaving(true), delay);
     const t2 = window.setTimeout(() => {
@@ -69,7 +65,7 @@ export function IntroOverlay() {
       }`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >
-      {videoFailed ? (
+      {mediaFailed ? (
         <div className="flex flex-col items-center gap-4" role="status">
           <span
             className="h-12 w-12 animate-spin rounded-full border-2 border-foreground/20 border-t-copper"
@@ -80,31 +76,17 @@ export function IntroOverlay() {
           </span>
         </div>
       ) : (
-        <video
-          ref={videoRef}
-          src="/intro.mp4"
-          autoPlay
-          muted
-          loop={false}
-          playsInline
-          disablePictureInPicture
-          controls={false}
-          preload="auto"
-          onError={() => setVideoFailed(true)}
-          onEnded={() => {
-            setLeaving(true);
-            window.setTimeout(() => {
-              introDone = true;
-              setVisible(false);
-            }, FADE_MS);
-          }}
+        <img
+          src="/intro.webp"
+          alt=""
           aria-hidden
+          decoding="async"
+          fetchPriority="high"
+          onError={() => setMediaFailed(true)}
           className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
-        >
-          {/* Piste vide : l’animation ne contient aucun dialogue (exigence Lighthouse). */}
-          <track kind="captions" srcLang="fr" label="Sans dialogue" default src="data:text/vtt,WEBVTT" />
-        </video>
+        />
       )}
     </div>
+
   );
 }
