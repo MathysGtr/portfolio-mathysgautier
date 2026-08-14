@@ -1,5 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAutoplay } from "@/lib/autoplay-video";
 
 type HighlightRow = {
   id: string;
