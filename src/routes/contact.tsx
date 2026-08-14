@@ -40,6 +40,7 @@ const SUBJECT_OPTIONS = [
 function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
@@ -50,6 +51,7 @@ function Contact() {
 
   const resetForm = () => {
     setSent(false);
+    setIsLoading(false);
     setSubject("");
     setOtherSubject("");
     setErrors({});
