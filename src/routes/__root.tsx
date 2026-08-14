@@ -7,6 +7,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
 import { IntroOverlay } from "@/components/IntroOverlay";
+import { CookieBanner } from "@/components/CookieBanner";
 import { useImageProtection } from "@/hooks/use-image-protection";
 
 
@@ -73,6 +74,8 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
 ].join("; ");
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -274,6 +277,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {pathname === "/" && <IntroOverlay />}
       <CommandPalette />
+      <CookieBanner />
 
       <div className="flex min-h-screen flex-col">
         <a

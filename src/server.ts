@@ -50,7 +50,10 @@ const IMMUTABLE_ASSET = /\.(js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|sv
 /** En-têtes de sécurité appliqués à toutes les réponses (HSTS, anti-clickjacking, isolation). */
 const SECURITY_HEADERS: Record<string, string> = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-  "x-frame-options": "SAMEORIGIN",
+  "x-frame-options": "DENY",
+  "cross-origin-resource-policy": "same-origin",
+  // frame-ancestors n'est pas pris en compte via <meta> : on l'envoie en en-tête.
+  "content-security-policy": "frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "cross-origin-opener-policy": "same-origin",

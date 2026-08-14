@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { hasAnalyticsConsent } from "@/lib/consent";
 
 const STORAGE_KEY = "content-views-session";
 
@@ -25,6 +26,8 @@ function persist(ids: Set<string>) {
 /** Enregistre une vue de contenu, une seule fois par contenu et par session. */
 export function recordContentView(contentType: ContentType, contentId: string | undefined) {
   if (!contentId || typeof window === "undefined") return;
+  // RGPD : aucune mesure d'audience sans consentement explicite.
+  if (!hasAnalyticsConsent()) return;
   const key = `${contentType}:${contentId}`;
   const ids = seen();
   if (ids.has(key)) return;
