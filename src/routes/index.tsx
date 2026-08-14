@@ -20,7 +20,10 @@ export const Route = createFileRoute("/")({
       { property: "og:url", content: "https://mathysgautier.com/" },
     ],
 
-    links: [{ rel: "canonical", href: "https://mathysgautier.com/" }],
+    links: [
+      { rel: "canonical", href: "https://mathysgautier.com/" },
+      { rel: "preload", as: "image", href: identiteUrl, fetchpriority: "high" },
+    ],
     scripts: [
       {
         type: "application/ld+json",
@@ -29,7 +32,8 @@ export const Route = createFileRoute("/")({
           "@type": "Person",
           name: "Mathys Gautier",
           jobTitle: "Journaliste",
-          url: "/",
+          url: "https://mathysgautier.com/",
+          image: `https://mathysgautier.com${identiteUrl}`,
           description:
             "Journaliste en formation à Sciences Po Paris, spécialisé en datajournalisme, OSINT et investigation.",
           alumniOf: [
@@ -44,7 +48,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Mathys Gautier",
-          url: "/",
+          url: "https://mathysgautier.com/",
         }),
       },
     ],
@@ -130,6 +134,8 @@ function Home() {
             <img
               src={identiteUrl}
               alt="Portrait de Mathys Gautier"
+              fetchPriority="high"
+              decoding="async"
               width={1024}
               height={1280}
               className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
