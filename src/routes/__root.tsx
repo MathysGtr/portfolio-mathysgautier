@@ -7,6 +7,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
 import { IntroOverlay } from "@/components/IntroOverlay";
+import { CookieBanner } from "@/components/CookieBanner";
 import { useImageProtection } from "@/hooks/use-image-protection";
 
 
