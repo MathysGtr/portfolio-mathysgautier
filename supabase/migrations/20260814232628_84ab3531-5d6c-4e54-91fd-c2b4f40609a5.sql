@@ -1,0 +1,2 @@
+update public.articles set image_url = replace(split_part(image_url,'?',1), '.webm', '.mp4') where image_url ilike '%.webm%';
+update public.highlights set image_url = replace(split_part(image_url,'?',1), '.webm', '.mp4') where image_url ilike '%.webm%';

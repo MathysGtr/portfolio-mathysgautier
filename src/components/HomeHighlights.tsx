@@ -1,5 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAutoplay } from "@/lib/autoplay-video";
 
 type HighlightRow = {
   id: string;
@@ -124,11 +125,13 @@ export function HomeHighlights() {
                   <div className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted/30">
                     {isVideoUrl(h.image_url) ? (
                       <video
+                        ref={attachAutoplay}
                         src={h.image_url}
                         autoPlay
                         muted
                         loop
                         playsInline
+                        preload="auto"
                         className="absolute inset-0 h-full w-full object-cover"
                       />
                     ) : (
