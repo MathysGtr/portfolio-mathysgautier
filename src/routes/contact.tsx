@@ -1,5 +1,9 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Check } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
 
 
 export const Route = createFileRoute("/contact")({
@@ -36,6 +40,7 @@ const SUBJECT_OPTIONS = [
 function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [subject, setSubject] = useState("");
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
@@ -46,6 +51,7 @@ function Contact() {
 
   const resetForm = () => {
     setSent(false);
+    setIsLoading(false);
     setSubject("");
     setOtherSubject("");
     setErrors({});
@@ -112,6 +118,7 @@ function Contact() {
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
+            setIsLoading(true);
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
             const phone = String(formData.get("phone") ?? "").trim();
@@ -131,7 +138,10 @@ function Contact() {
             }
 
             setErrors(newErrors);
-            if (Object.keys(newErrors).length > 0) return;
+            if (Object.keys(newErrors).length > 0) {
+              setIsLoading(false);
+              return;
+            }
 
             const finalSubject =
               subjectValue === "Autre" && subjectOther
@@ -148,6 +158,7 @@ function Contact() {
 
             window.location.href = mailto;
             setSent(true);
+            setIsLoading(false);
           }}
           className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
@@ -179,7 +190,7 @@ function Contact() {
                 aria-label="Objet du message"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="" disabled>
                   Choisir une raison…
@@ -210,25 +221,29 @@ function Contact() {
                 name="message"
                 required
                 rows={5}
-                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+                className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
               {errors.message && (
                 <p className="mt-2 text-xs text-red-500">{errors.message}</p>
               )}
             </div>
-            <button
+            <Button
               type="submit"
-              className="group inline-flex w-full items-center justify-center rounded-full bg-copper px-6 py-3 text-sm text-paper transition-all duration-300 ease-out hover:bg-copper-700 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(25,121,172,0.55)]"
+              isLoading={isLoading}
+              className="w-full rounded-full bg-copper px-6 py-3 text-sm text-paper hover:bg-copper-700"
             >
               Envoyer
-            </button>
+            </Button>
 
           </div>
 
           {sent && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm">
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm animate-in fade-in duration-300">
               <div className="max-w-sm rounded-2xl border border-border bg-background p-8 text-center shadow-lg">
-                <p className="eyebrow">Application mail ouverte</p>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
+                  <Check className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <p className="eyebrow mt-4">Application mail ouverte</p>
                 <p className="mt-4 font-serif text-2xl leading-snug">
                   Il ne reste plus qu’à envoyer.
                 </p>
@@ -242,14 +257,14 @@ function Contact() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="inline-flex items-center gap-2 border-b border-foreground pb-1 text-sm"
+                    className="nav-link inline-flex items-center gap-2 text-sm micro-interactive active:scale-95"
                   >
                     Envoyer un autre message
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate({ to: "/" })}
-                    className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground micro-interactive active:scale-95"
                   >
                     Revenir à la page d’accueil
                   </button>
@@ -296,7 +311,7 @@ function Field({
         required={required}
         value={value}
         onChange={onChange}
-        className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none focus:border-foreground"
+        className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
       />
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
     </div>

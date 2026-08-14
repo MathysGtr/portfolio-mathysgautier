@@ -19,7 +19,10 @@ function NotFoundComponent() {
         <p className="eyebrow">Erreur 404</p>
         <h1 className="mt-4 font-serif text-6xl">Introuvable</h1>
         <p className="mt-4 text-sm text-muted-foreground">Cette page n’existe pas ou a été déplacée.</p>
-        <Link to="/" className="mt-8 inline-block border-b border-foreground pb-1 text-sm tracking-wide">
+        <Link
+          to="/"
+          className="nav-link mt-8 inline-block text-sm tracking-wide micro-interactive active:scale-95"
+        >
           Retour à l’accueil
         </Link>
       </div>
@@ -164,7 +167,7 @@ function SiteHeader() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
+                className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
                   className: "text-copper bg-copper-50",
@@ -197,7 +200,7 @@ function SiteHeader() {
                   to={item.to}
                   aria-label={item.label}
                   title={item.label}
-                  className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5"
+                  className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{
                     className: "text-copper bg-copper-50",
@@ -234,7 +237,7 @@ function SiteHeader() {
                 key={item.to}
                 to={item.to}
                 aria-label={item.label}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
                   className: "text-copper bg-copper-50",

@@ -208,7 +208,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
       onAuxClick={(e) => {
         if (e.button === 1) recordContentView("article", a.id);
       }}
-      className="group flex h-full flex-col justify-between border border-border bg-background p-6 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:bg-secondary hover:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.35)]"
+      className="group flex h-full flex-col justify-between border border-border bg-background p-6 micro-card hover:bg-secondary"
     >
       <div>
         <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
@@ -237,7 +237,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           {a.title}
         </h3>
         {a.imageUrl && (
-          <figure className="mt-4">
+          <figure className="img-zoom-container mt-4 overflow-hidden rounded-md border border-border bg-muted">
             {a.mediaType === "video" ? (
               <video
                 src={a.imageUrl}
@@ -246,14 +246,14 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
                 loop
                 playsInline
                 preload="metadata"
-                className="block h-auto w-full rounded-md border border-border bg-muted"
+                className="img-zoom block h-auto w-full"
               />
             ) : (
               <img
                 src={a.imageUrl}
                 alt={a.imageAlt ?? ""}
                 loading="lazy"
-                className="block h-auto w-full rounded-md border border-border bg-muted"
+                className="img-zoom block h-auto w-full"
               />
             )}
 
@@ -445,7 +445,7 @@ function Portfolio() {
     <button
       type="button"
       onClick={() => setFilter(value)}
-      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
+      className={`micro-interactive active:scale-95 flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
         filter === value ? active : "border-border text-foreground/70 hover:text-foreground"
       }`}
     >
@@ -487,7 +487,7 @@ function Portfolio() {
                   <a
                     href={l.href}
                     aria-label={`Aller à la section ${l.alt}`}
-                    className="group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
+                    className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
                     <span className="border-b border-border transition group-hover:border-muted-foreground">{l.alt}</span>
                   </a>
@@ -653,7 +653,7 @@ function Portfolio() {
                         <PopoverTrigger asChild>
                           <button
                             type="button"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
+                            className="micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background"
                             aria-label={`Écouter ${ep.title}`}
                             onClick={() => recordContentView("podcast", ep.id)}
                           >
@@ -669,7 +669,7 @@ function Portfolio() {
                                 href={ep.apple}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                                className="micro-interactive active:scale-[0.98] rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
                               >
                                 Écouter sur Apple Podcasts
                               </a>
@@ -679,7 +679,7 @@ function Portfolio() {
                                 href={ep.spotify}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                                className="micro-interactive active:scale-[0.98] rounded-sm px-3 py-2 text-sm transition-colors hover:bg-secondary"
                               >
                                 Écouter sur Spotify
                               </a>
