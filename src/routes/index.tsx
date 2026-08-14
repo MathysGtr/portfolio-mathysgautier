@@ -5,14 +5,14 @@ import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlig
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
+      { title: "Portfolio - Mathys Gautier, datajournaliste" },
       {
         name: "description",
         content:
           "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris : datajournalisme, investigation, OSINT, enquêtes et visualisations de données.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Mathys Gautier — Journaliste, datajournalisme & OSINT" },
+      { property: "og:title", content: "Portfolio - Mathys Gautier, datajournaliste" },
       {
         property: "og:description",
         content: "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
