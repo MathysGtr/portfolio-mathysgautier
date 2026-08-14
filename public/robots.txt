@@ -25,4 +25,4 @@ Disallow: /dashboard/
 Allow: /*.css$
 Allow: /*.js$
 
-Sitemap: https://mathysgautier.com/sitemap.xml
+Sitemap: https://mathysgautier-portofolio.lovable.app/sitemap.xml
