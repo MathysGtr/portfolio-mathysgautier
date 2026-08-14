@@ -98,7 +98,55 @@
   --border: var(--rule);
   --input: var(--rule);
   --ring: var(--copper);
+  color-scheme: light;
 }
+
+/* Thème sombre : mêmes tokens, valeurs adaptées (bleu nuit profond + ivoire) */
+.dark {
+  color-scheme: dark;
+  --paper: oklch(0.21 0.028 258);     /* bleu nuit profond */
+  --ink: oklch(0.95 0.008 85);        /* ivoire */
+
+  --copper-50: oklch(0.28 0.045 238.7);
+  --copper-100: oklch(0.33 0.06 238.7);
+  --copper-200: oklch(0.4 0.075 238.7);
+  --copper-300: oklch(0.48 0.09 238.7);
+  --copper-400: oklch(0.57 0.105 238.7);
+  --copper-500: oklch(0.66 0.115 238.7);
+  --copper-600: oklch(0.74 0.115 238.7);
+  --copper-700: oklch(0.8 0.1 238.7);
+  --copper-800: oklch(0.86 0.08 238.7);
+  --copper-900: oklch(0.92 0.05 238.7);
+
+  --copper: var(--copper-600);
+  --stone: oklch(0.74 0.015 255);     /* gris clair lisible sur fond sombre */
+  --rule: oklch(0.34 0.022 258);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.25 0.03 258);
+  --card-foreground: var(--ink);
+  --popover: oklch(0.25 0.03 258);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: oklch(0.27 0.03 258);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.27 0.03 258);
+  --muted-foreground: var(--stone);
+  --accent: var(--copper);
+  --accent-foreground: oklch(0.18 0.03 258);
+  --destructive: oklch(0.62 0.19 27);
+  --destructive-foreground: oklch(0.18 0.03 258);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--copper);
+}
+
+html {
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
 
 @layer base {
   * {
@@ -208,4 +256,13 @@ picture {
   -webkit-user-drag: none;
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+/* Effet verre adapté au thème sombre */
+.dark .glass {
+  background: color-mix(in oklab, var(--paper) 65%, transparent);
+  border: 1px solid color-mix(in oklab, white 10%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, white 8%, transparent) inset,
+    0 10px 30px -18px rgb(0 0 0 / 0.6);
 }

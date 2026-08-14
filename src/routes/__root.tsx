@@ -8,6 +8,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
 import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
 
 
@@ -107,11 +108,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.dataset.theme=d?'dark':'light';}catch(_){}})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -120,6 +124,7 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
+
 
 const navItems: ReadonlyArray<{
   to: string;
@@ -168,7 +173,10 @@ function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+            <ThemeToggle />
           </nav>
+
         </div>
       </header>
 
@@ -202,6 +210,10 @@ function SiteHeader() {
               </li>
             );
           })}
+          <li className="my-0.5 h-px w-5 bg-border" aria-hidden="true" />
+          <li>
+            <ThemeToggle />
+          </li>
         </ul>
       </nav>
 
@@ -228,6 +240,7 @@ function SiteHeader() {
               </Link>
             );
           })}
+          <ThemeToggle className="h-11 w-11" />
         </div>
       </nav>
     </>
