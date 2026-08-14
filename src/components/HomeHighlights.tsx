@@ -127,23 +127,26 @@ export function HomeHighlights() {
 
               {h.image_url && (
                 <figure className="m-0 w-full max-w-2xl">
-                  {isVideoUrl(h.image_url) ? (
-                    <video
-                      src={h.image_url}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      className="mx-auto w-full rounded-2xl border border-border"
-                    />
-                  ) : (
-                    <img
-                      src={h.image_url}
-                      alt={h.image_alt || h.title}
-                      loading="lazy"
-                      className="mx-auto w-full rounded-2xl border border-border"
-                    />
-                  )}
+                  <div className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted/30">
+                    {isVideoUrl(h.image_url) ? (
+                      <video
+                        src={h.image_url}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={h.image_url}
+                        alt={h.image_alt || h.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
                   {h.image_credit && (
                     <figcaption className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       Crédits : {h.image_credit}
