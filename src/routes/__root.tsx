@@ -8,6 +8,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CommandPalette } from "@/components/CommandPalette";
 import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
 
 
@@ -209,6 +210,10 @@ function SiteHeader() {
               </li>
             );
           })}
+          <li className="my-0.5 h-px w-5 bg-border" aria-hidden="true" />
+          <li>
+            <ThemeToggle />
+          </li>
         </ul>
       </nav>
 
@@ -235,6 +240,7 @@ function SiteHeader() {
               </Link>
             );
           })}
+          <ThemeToggle className="h-11 w-11" />
         </div>
       </nav>
     </>
