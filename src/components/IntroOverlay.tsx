@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { attachAutoplay } from "@/lib/autoplay-video";
 
 const DURATION_MS = 5000;
 const FADE_MS = 600;
