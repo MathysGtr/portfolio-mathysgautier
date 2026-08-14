@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import introAsset from "@/assets/intro.mp4.asset.json";
 
 const SESSION_KEY = "mg-intro-seen";
 const DURATION_MS = 5000;
@@ -76,7 +75,7 @@ export function IntroOverlay() {
     >
       <video
         ref={videoRef}
-        src={introAsset.url}
+        src="/intro.mp4"
         autoPlay
         muted
         loop={false}
