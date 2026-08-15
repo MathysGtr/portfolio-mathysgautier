@@ -17,7 +17,7 @@ export function IntroOverlay() {
   const [visible, setVisible] = useState(() => !introDone);
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  
   const dismissingRef = useRef(false);
 
   const dismiss = useCallback(() => {
