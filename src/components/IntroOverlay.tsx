@@ -53,8 +53,10 @@ export function IntroOverlay() {
     const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
     const delay = reduced ? 300 : Math.max(600, DURATION_MS - elapsed);
 
-    // Lecture auto fiabilisée (Safari iOS exige muted/playsinline avant play()).
-    attachAutoplay(videoRef.current);
+    // La lecture auto est fiabilisée par <AutoVideo /> (muted/playsinline posés
+    // avant la source, relances sur visibilité et interaction).
+
+
 
     const t1 = window.setTimeout(() => setLeaving(true), delay);
     const t2 = window.setTimeout(() => {
