@@ -261,8 +261,13 @@ picture {
 /* Les vidéos du site sont décoratives et muettes : Safari ne doit pas leur
    superposer son bouton de lecture natif pendant le démarrage automatique. */
 video:not([controls])::-webkit-media-controls,
+video:not([controls])::-webkit-media-controls-panel,
+video:not([controls])::-webkit-media-controls-overlay-play-button,
+video:not([controls])::-webkit-media-controls-play-button,
 video:not([controls])::-webkit-media-controls-start-playback-button {
   display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
   -webkit-appearance: none;
 }
 

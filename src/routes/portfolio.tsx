@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
-import { attachAutoplay } from "@/lib/autoplay-video";
+import { AutoVideo } from "@/components/AutoVideo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 
@@ -241,16 +241,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <figure className="mt-4">
             <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
               {a.mediaType === "video" ? (
-                <video
-                  ref={attachAutoplay}
-                  src={a.imageUrl}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="img-zoom block h-auto w-full"
-                />
+                <AutoVideo src={a.imageUrl} className="img-zoom block h-auto w-full" ariaHidden />
               ) : (
                 <img
                   src={a.imageUrl}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { attachAutoplay } from "@/lib/autoplay-video";
+import { AutoVideo } from "@/components/AutoVideo";
 
 const DURATION_MS = 5000;
 const FADE_MS = 600;
@@ -17,7 +17,7 @@ export function IntroOverlay() {
   const [visible, setVisible] = useState(() => !introDone);
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  
   const dismissingRef = useRef(false);
 
   const dismiss = useCallback(() => {
@@ -53,8 +53,10 @@ export function IntroOverlay() {
     const elapsed = typeof performance !== "undefined" ? performance.now() : 0;
     const delay = reduced ? 300 : Math.max(600, DURATION_MS - elapsed);
 
-    // Lecture auto fiabilisée (Safari iOS exige muted/playsinline avant play()).
-    attachAutoplay(videoRef.current);
+    // La lecture auto est fiabilisée par <AutoVideo /> (muted/playsinline posés
+    // avant la source, relances sur visibilité et interaction).
+
+
 
     const t1 = window.setTimeout(() => setLeaving(true), delay);
     const t2 = window.setTimeout(() => {
@@ -113,16 +115,10 @@ export function IntroOverlay() {
           </span>
         </div>
       ) : (
-        <video
-          ref={videoRef}
+        <AutoVideo
           src="/intro.mp4"
-          autoPlay
-          muted
           loop={false}
-          playsInline
-          disablePictureInPicture
-          controls={false}
-          preload="auto"
+          ariaHidden
           onError={() => setVideoFailed(true)}
           onEnded={() => {
             setLeaving(true);
@@ -131,12 +127,8 @@ export function IntroOverlay() {
               setVisible(false);
             }, FADE_MS);
           }}
-          aria-hidden
           className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
-        >
-          {/* Piste vide : l’animation ne contient aucun dialogue (exigence Lighthouse). */}
-          <track kind="captions" srcLang="fr" label="Sans dialogue" default src="data:text/vtt,WEBVTT" />
-        </video>
+        />
       )}
     </div>
   );
