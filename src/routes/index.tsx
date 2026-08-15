@@ -5,19 +5,19 @@ import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlig
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Portfolio - Mathys Gautier, datajournaliste" },
+      { title: "Portfolio | Mathys Gautier, datajournaliste" },
       {
         name: "description",
-        content:
-          "Portfolio de Mathys Gautier, journaliste en formation à Sciences Po Paris : datajournalisme, investigation, OSINT, enquêtes et visualisations de données.",
+        content: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Portfolio - Mathys Gautier, datajournaliste" },
+      { property: "og:title", content: "Portfolio | Mathys Gautier, datajournaliste" },
       {
         property: "og:description",
-        content: "Datajournaliste en devenir : investigation, OSINT et visualisations de données.",
+        content: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
       },
       { property: "og:url", content: "https://mathysgautier.com/" },
+      { property: "og:site_name", content: "Mathys Gautier, portfolio" },
     ],
 
     links: [
@@ -31,15 +31,10 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "Person",
           name: "Mathys Gautier",
-          jobTitle: "Journaliste",
+          jobTitle: "Datajournaliste",
           url: "https://mathysgautier.com/",
           image: `https://mathysgautier.com${identiteUrl}`,
-          description:
-            "Journaliste en formation à Sciences Po Paris, spécialisé en datajournalisme, OSINT et investigation.",
-          alumniOf: [
-            { "@type": "CollegeOrUniversity", name: "Sciences Po Paris" },
-            { "@type": "CollegeOrUniversity", name: "Université Paris Cité" },
-          ],
+          description: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
         }),
       },
       {
@@ -47,7 +42,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Mathys Gautier",
+          name: "Mathys Gautier, portfolio",
           url: "https://mathysgautier.com/",
         }),
       },
