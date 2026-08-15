@@ -3,26 +3,27 @@ User-agent: *
 # Autoriser l'exploration générale
 Allow: /
 
-# Favicon et image Open Graph doivent rester accessibles aux moteurs
-Allow: /favicon.png$
-Allow: /favicon.ico$
-Allow: /og-image.jpg$
+# Autoriser explicitement le favicon et l'image OpenGraph
+Allow: /favicon.ico
+Allow: /favicon.png
+Allow: /og-image.jpg
 
-# Bloquer l'indexation des images (sauf favicon et og-image)
+# Bloquer les images SAUF celles autorisées ci-dessus
 Disallow: /*.jpg$
 Disallow: /*.jpeg$
-Disallow: /*.png$
 Disallow: /*.gif$
 Disallow: /*.webp$
-Disallow: /*.svg$
 Disallow: /*.bmp$
+
+# Bloquer les SVG (sauf si tu en as besoin pour le favicon)
+# Disallow: /*.svg$  # ← DÉCOMMENTE SI TU N'UTILISES PAS DE SVG POUR LE FAVICON
 
 # Espaces privés
 Disallow: /redaction/
 Disallow: /dashboard/
 
 # Ressources nécessaires au rendu
-Allow: /*.css$
-Allow: /*.js$
+Allow: /*.css
+Allow: /*.js
 
 Sitemap: https://mathysgautier.com/sitemap.xml
