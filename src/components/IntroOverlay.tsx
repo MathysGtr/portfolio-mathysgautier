@@ -113,16 +113,10 @@ export function IntroOverlay() {
           </span>
         </div>
       ) : (
-        <video
-          ref={videoRef}
+        <AutoVideo
           src="/intro.mp4"
-          autoPlay
-          muted
           loop={false}
-          playsInline
-          disablePictureInPicture
-          controls={false}
-          preload="auto"
+          ariaHidden
           onError={() => setVideoFailed(true)}
           onEnded={() => {
             setLeaving(true);
@@ -131,12 +125,8 @@ export function IntroOverlay() {
               setVisible(false);
             }, FADE_MS);
           }}
-          aria-hidden
           className="h-[min(70vw,60vh)] w-[min(70vw,60vh)] object-contain"
-        >
-          {/* Piste vide : l’animation ne contient aucun dialogue (exigence Lighthouse). */}
-          <track kind="captions" srcLang="fr" label="Sans dialogue" default src="data:text/vtt,WEBVTT" />
-        </video>
+        />
       )}
     </div>
   );
