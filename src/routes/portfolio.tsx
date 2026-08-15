@@ -241,16 +241,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <figure className="mt-4">
             <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
               {a.mediaType === "video" ? (
-                <video
-                  ref={attachAutoplay}
-                  src={a.imageUrl}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="img-zoom block h-auto w-full"
-                />
+                <AutoVideo src={a.imageUrl} className="img-zoom block h-auto w-full" ariaHidden />
               ) : (
                 <img
                   src={a.imageUrl}
