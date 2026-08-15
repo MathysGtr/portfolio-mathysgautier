@@ -258,6 +258,14 @@ picture {
   user-select: none;
 }
 
+/* Les vidéos du site sont décoratives et muettes : Safari ne doit pas leur
+   superposer son bouton de lecture natif pendant le démarrage automatique. */
+video:not([controls])::-webkit-media-controls,
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 /* Effet verre adapté au thème sombre */
 .dark .glass {
   background: color-mix(in oklab, var(--paper) 65%, transparent);
