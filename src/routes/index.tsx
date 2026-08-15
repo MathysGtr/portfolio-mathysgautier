@@ -31,15 +31,10 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "Person",
           name: "Mathys Gautier",
-          jobTitle: "Journaliste",
+          jobTitle: "Datajournaliste",
           url: "https://mathysgautier.com/",
           image: `https://mathysgautier.com${identiteUrl}`,
-          description:
-            "Journaliste en formation à Sciences Po Paris, spécialisé en datajournalisme, OSINT et investigation.",
-          alumniOf: [
-            { "@type": "CollegeOrUniversity", name: "Sciences Po Paris" },
-            { "@type": "CollegeOrUniversity", name: "Université Paris Cité" },
-          ],
+          description: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
         }),
       },
       {
@@ -47,7 +42,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Mathys Gautier",
+          name: "Mathys Gautier, portfolio",
           url: "https://mathysgautier.com/",
         }),
       },
