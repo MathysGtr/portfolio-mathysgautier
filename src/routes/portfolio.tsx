@@ -623,8 +623,9 @@ function Portfolio() {
         // ---- INSTAGRAM ----
         if (
           types.includes("instagram") &&
-          filter !== "fav" &&
-          filter !== "abonnes"
+          !hasFav &&
+          !filters.has("abonnes")
+
         ) {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length > 0) {
