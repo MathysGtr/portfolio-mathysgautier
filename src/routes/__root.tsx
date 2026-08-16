@@ -67,12 +67,12 @@ const SUPABASE_ORIGIN = "https://onzpbltcttdgsiiyqlwj.supabase.co";
 /** CSP restreinte aux sources réellement utilisées (Instagram, Datawrapper, backend, polices auto-hébergées). */
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${import.meta.env.DEV ? " 'unsafe-eval'" : ""} https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net`,
+  `script-src 'self' 'unsafe-inline'${import.meta.env.DEV ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net`,
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   `media-src 'self' data: blob: ${SUPABASE_ORIGIN}`,
-  `connect-src 'self' ${SUPABASE_ORIGIN} wss://onzpbltcttdgsiiyqlwj.supabase.co https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${import.meta.env.DEV ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} wss://onzpbltcttdgsiiyqlwj.supabase.co https://static.cloudflareinsights.com https://cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${import.meta.env.DEV ? " ws: http://localhost:*" : ""}`,
   "frame-src 'self' https://www.instagram.com https://datawrapper.dwcdn.net https://open.spotify.com https://podcasts.apple.com https://embed.podcasts.apple.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -101,6 +101,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
 
     links: [
+      { rel: "preconnect", href: SUPABASE_ORIGIN, crossOrigin: "anonymous" },
+      { rel: "preconnect", href: "https://static.cloudflareinsights.com" },
+      { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
