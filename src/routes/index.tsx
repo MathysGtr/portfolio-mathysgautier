@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import identiteUrl from "@/assets/portrait.webp";
+import identiteUrl from "@/assets/portrait-637w.webp";
+import identite2xUrl from "@/assets/portrait-1274w.webp";
 import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
 
 export const Route = createFileRoute("/")({
