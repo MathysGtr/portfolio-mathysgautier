@@ -358,10 +358,28 @@ const portfolioQueryOptions = queryOptions({
 });
 
 function Portfolio() {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filters, setFilters] = useState<ReadonlySet<Exclude<Filter, "all">>>(new Set());
   const { data } = useSuspenseQuery(portfolioQueryOptions);
   const { outlets, allArticles, parisien, citoyens, allChroniques, allEpisodes } = data;
 
+  const hasFav = filters.has("fav");
+  const accessFilters = (["gratuit", "abonnes"] as const).filter((f) => filters.has(f));
+
+  const scrollTop = () => {
+    if (typeof window === "undefined") return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const toggleFilter = (value: Filter) => {
+    setFilters((prev) => {
+      if (value === "all") return new Set();
+      const next = new Set(prev);
+      if (next.has(value)) next.delete(value);
+      else next.add(value);
+      return next;
+    });
+    scrollTop();
+  };
 
   const newestHrefs = useMemo(() => {
     const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -376,17 +394,22 @@ function Portfolio() {
   }, [allArticles]);
 
   const applyFilter = (list: Article[]) => {
-    if (filter === "fav") return list.filter((a) => a.favorite);
-    if (filter === "gratuit") return list.filter((a) => a.access === "Gratuit");
-    if (filter === "abonnes") return list.filter((a) => a.access === "Abonnés");
-    return list;
+    let out = list;
+    if (hasFav) out = out.filter((a) => a.favorite);
+    if (accessFilters.length > 0) {
+      const labels = accessFilters.map((f) => (f === "gratuit" ? "Gratuit" : "Abonnés"));
+      out = out.filter((a) => labels.includes(a.access));
+    }
+    return out;
   };
 
   const applyEpisodeFilter = (list: Episode[]) => {
-    if (filter === "fav") return list.filter((ep) => ep.favorite);
-    if (filter === "abonnes") return [];
-    return list;
+    let out = list;
+    if (hasFav) out = out.filter((ep) => ep.favorite);
+    if (filters.has("abonnes") && !filters.has("gratuit")) return [];
+    return out;
   };
+
 
   // Scroll vers un article ciblé depuis la palette de commande (hash de l'URL).
   useEffect(() => {
@@ -436,17 +459,22 @@ function Portfolio() {
       .map((x) => x.o);
   }, [outlets, allArticles, allChroniques, allEpisodes]);
 
+  const isActive = (value: Filter) =>
+    value === "all" ? filters.size === 0 : filters.has(value as Exclude<Filter, "all">);
+
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
     <button
       type="button"
-      onClick={() => setFilter(value)}
+      aria-pressed={isActive(value)}
+      onClick={() => toggleFilter(value)}
       className={`micro-interactive active:scale-95 flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
-        filter === value ? active : "border-border text-foreground/70 hover:text-foreground"
+        isActive(value) ? active : "border-border text-foreground/70 hover:text-foreground"
       }`}
     >
       {label}
     </button>
   );
+
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
@@ -505,7 +533,7 @@ function Portfolio() {
         {filterBtn(
           "fav",
           <>
-            <span className={filter === "fav" ? "text-white" : "text-red-600"}>♥</span>
+            <span className={hasFav ? "text-white" : "text-red-600"}>♥</span>
             Coups de cœur
           </>,
           "border-red-600 bg-red-600 text-white",
@@ -595,8 +623,9 @@ function Portfolio() {
         // ---- INSTAGRAM ----
         if (
           types.includes("instagram") &&
-          filter !== "fav" &&
-          filter !== "abonnes"
+          !hasFav &&
+          !filters.has("abonnes")
+
         ) {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length > 0) {
