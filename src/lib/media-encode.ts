@@ -7,8 +7,24 @@
  * explicitement, sans dépendre du timing réel de lecture.
  */
 
+/** Résolution maximale de sortie : 720p suffit pour du web (LCP, bande passante). */
 export const MAX_VIDEO_WIDTH = 1280;
-export const VIDEO_BITS_PER_SECOND = 1_500_000;
+export const MAX_VIDEO_HEIGHT = 720;
+/** Cadence maximale conservée à l'encodage. */
+export const MAX_VIDEO_FPS = 30;
+/** Bitrate de référence à 1280×720 @30 fps (~900 kbps). */
+export const VIDEO_BITS_PER_SECOND = 900_000;
+
+/**
+ * Bitrate cible proportionnel au nombre de pixels : ~0,1 bit par pixel et par
+ * seconde, borné entre 350 kbps et 1,5 Mbps. Un plan fixe 480p tombe donc
+ * naturellement autour de 400 kbps, un 720p animé autour de 1 Mbps.
+ */
+export function bitrateFor(width: number, height: number, fps = MAX_VIDEO_FPS): number {
+  const bits = width * height * Math.min(fps, MAX_VIDEO_FPS) * 0.04;
+  return Math.round(Math.min(1_500_000, Math.max(350_000, bits)));
+}
+
 
 /** Zone de recadrage exprimée en pixels de la source. */
 export type CropRect = { x: number; y: number; width: number; height: number };
