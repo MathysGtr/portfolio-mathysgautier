@@ -5,6 +5,7 @@ import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type 
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CRITICAL_CSS } from "../lib/critical-css";
 import { Search, SearchButton } from "@/components/Search";
 import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
@@ -104,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: SUPABASE_ORIGIN, crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://static.cloudflareinsights.com" },
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
-      { rel: "stylesheet", href: appCss },
+      { rel: "preload", as: "style", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/favicon.png" },
@@ -118,12 +119,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(_){}})();`;
 
+/** Bascule la feuille de styles non critique de media="print" vers "all" une fois téléchargée. */
+const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-async-css]');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';});})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">
       <head>
         <HeadContent />
+        <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
+        <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
+        <noscript>
+          <link rel="stylesheet" href={appCss} />
+        </noscript>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
       </head>
       <body>
         {children}
