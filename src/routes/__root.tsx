@@ -5,6 +5,7 @@ import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type 
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CRITICAL_CSS } from "../lib/critical-css";
 import { Search, SearchButton } from "@/components/Search";
 import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
