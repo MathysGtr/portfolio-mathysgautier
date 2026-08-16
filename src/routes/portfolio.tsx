@@ -533,7 +533,7 @@ function Portfolio() {
         {filterBtn(
           "fav",
           <>
-            <span className={filter === "fav" ? "text-white" : "text-red-600"}>♥</span>
+            <span className={hasFav ? "text-white" : "text-red-600"}>♥</span>
             Coups de cœur
           </>,
           "border-red-600 bg-red-600 text-white",
