@@ -12,4 +12,12 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    build: {
+      // Minification (esbuild) déjà active en production ; on ajoute les source maps
+      // pour pouvoir déboguer le bundle minifié dans DevTools.
+      sourcemap: true,
+      cssMinify: true,
+    },
+  },
 });
