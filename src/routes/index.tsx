@@ -110,16 +110,20 @@ function Home() {
               { k: "18", v: "podcasts réalisés et en ligne", to: "/portfolio" as const },
               { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
-              <Link
-                key={s.v}
-                to={s.to}
-                className="group block micro-interactive active:scale-[0.98]"
-              >
-                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">{s.k}</dt>
+              <div key={s.v} className="group">
+                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">
+                  <Link
+                    to={s.to}
+                    aria-label={`${s.k} ${s.v}`}
+                    className="block micro-interactive active:scale-[0.98]"
+                  >
+                    {s.k}
+                  </Link>
+                </dt>
                 <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
                   {s.v}
                 </dd>
-              </Link>
+              </div>
             ))}
           </dl>
         </div>
