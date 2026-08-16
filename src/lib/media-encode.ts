@@ -54,26 +54,27 @@ function even(n: number): number {
   return Math.max(2, Math.round(n / 2) * 2);
 }
 
-/** Dimensions de sortie : recadrage validé, sinon mise à l'échelle ≤ 1280px. Jamais d'agrandissement. */
+/** Dimensions de sortie : ≤ 1280×720, recadrage respecté. Jamais d'agrandissement. */
 export function resolveOutputSize(
   srcWidth: number,
   srcHeight: number,
   crop?: CropSpec | null,
 ): { width: number; height: number; rect: CropRect } {
-  if (crop) {
-    return {
-      width: even(Math.min(crop.outWidth, crop.rect.width)),
-      height: even(Math.min(crop.outHeight, crop.rect.height)),
-      rect: crop.rect,
-    };
-  }
-  const scale = Math.min(1, MAX_VIDEO_WIDTH / (srcWidth || MAX_VIDEO_WIDTH));
-  return {
-    width: even((srcWidth || MAX_VIDEO_WIDTH) * scale),
-    height: even((srcHeight || 720) * scale),
-    rect: { x: 0, y: 0, width: srcWidth, height: srcHeight },
+  const fit = (w: number, h: number) => {
+    const scale = Math.min(1, MAX_VIDEO_WIDTH / (w || MAX_VIDEO_WIDTH), MAX_VIDEO_HEIGHT / (h || MAX_VIDEO_HEIGHT));
+    return { width: even((w || MAX_VIDEO_WIDTH) * scale), height: even((h || MAX_VIDEO_HEIGHT) * scale) };
   };
+  if (crop) {
+    const { width, height } = fit(
+      Math.min(crop.outWidth, crop.rect.width),
+      Math.min(crop.outHeight, crop.rect.height),
+    );
+    return { width, height, rect: crop.rect };
+  }
+  const { width, height } = fit(srcWidth, srcHeight);
+  return { width, height, rect: { x: 0, y: 0, width: srcWidth, height: srcHeight } };
 }
+
 
 type FrameSink = {
   add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => Promise<void>;
