@@ -459,17 +459,22 @@ function Portfolio() {
       .map((x) => x.o);
   }, [outlets, allArticles, allChroniques, allEpisodes]);
 
+  const isActive = (value: Filter) =>
+    value === "all" ? filters.size === 0 : filters.has(value as Exclude<Filter, "all">);
+
   const filterBtn = (value: Filter, label: React.ReactNode, active: string) => (
     <button
       type="button"
-      onClick={() => setFilter(value)}
+      aria-pressed={isActive(value)}
+      onClick={() => toggleFilter(value)}
       className={`micro-interactive active:scale-95 flex items-center gap-2 rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] transition ${
-        filter === value ? active : "border-border text-foreground/70 hover:text-foreground"
+        isActive(value) ? active : "border-border text-foreground/70 hover:text-foreground"
       }`}
     >
       {label}
     </button>
   );
+
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
