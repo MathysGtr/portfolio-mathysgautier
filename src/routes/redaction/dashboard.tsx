@@ -186,7 +186,7 @@ function Dashboard() {
         <div>
           <h1 className="text-2xl font-semibold">Tableau de bord</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Connecté en tant que {user.email}
+            Connecté en tant qu'administrateur ({user.email})
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={handleSignOut}>
