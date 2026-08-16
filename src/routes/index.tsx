@@ -83,7 +83,7 @@ function Home() {
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               to="/portfolio"
-              className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-copper-700 px-6 py-3 font-semibold text-paper shadow-sm hover:bg-copper-800 sm:w-auto"
+              className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-copper-700 px-6 py-3 font-semibold text-[var(--paper)] shadow-sm hover:bg-copper-800 sm:w-auto"
             >
               Voir les articles parus
             </Link>
