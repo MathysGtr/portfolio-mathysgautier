@@ -9,7 +9,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "compress:video": "node scripts/compress-video.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
