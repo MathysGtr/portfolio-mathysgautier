@@ -129,11 +129,13 @@ function Home() {
               <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
               <img
                 src={identiteUrl}
+                srcSet={`${identiteUrl} 637w, ${identite2xUrl} 1274w`}
+                sizes="(max-width: 1023px) 100vw, 637px"
                 alt="Portrait de Mathys Gautier"
                 fetchPriority="high"
                 decoding="async"
-                width={1024}
-                height={1280}
+                width={637}
+                height={956}
                 className="relative aspect-[4/5] w-full rounded-2xl object-cover object-[50%_18%] grayscale"
               />
               <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
