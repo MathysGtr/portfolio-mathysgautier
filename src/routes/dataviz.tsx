@@ -129,7 +129,7 @@ function Dataviz() {
             Visualisations de <em className="text-copper">données</em>
           </h1>
           <p className="mt-6 text-muted-foreground">
-            Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et accessibles ! <br> #ViveLOpenData{" "}
+            Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et accessibles ! <br /> #ViveLOpenData
           </p>
         </header>
       </div>
