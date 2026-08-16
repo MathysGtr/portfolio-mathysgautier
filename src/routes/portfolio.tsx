@@ -358,10 +358,28 @@ const portfolioQueryOptions = queryOptions({
 });
 
 function Portfolio() {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filters, setFilters] = useState<ReadonlySet<Exclude<Filter, "all">>>(new Set());
   const { data } = useSuspenseQuery(portfolioQueryOptions);
   const { outlets, allArticles, parisien, citoyens, allChroniques, allEpisodes } = data;
 
+  const hasFav = filters.has("fav");
+  const accessFilters = (["gratuit", "abonnes"] as const).filter((f) => filters.has(f));
+
+  const scrollTop = () => {
+    if (typeof window === "undefined") return;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const toggleFilter = (value: Filter) => {
+    setFilters((prev) => {
+      if (value === "all") return new Set();
+      const next = new Set(prev);
+      if (next.has(value)) next.delete(value);
+      else next.add(value);
+      return next;
+    });
+    scrollTop();
+  };
 
   const newestHrefs = useMemo(() => {
     const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -376,17 +394,22 @@ function Portfolio() {
   }, [allArticles]);
 
   const applyFilter = (list: Article[]) => {
-    if (filter === "fav") return list.filter((a) => a.favorite);
-    if (filter === "gratuit") return list.filter((a) => a.access === "Gratuit");
-    if (filter === "abonnes") return list.filter((a) => a.access === "Abonnés");
-    return list;
+    let out = list;
+    if (hasFav) out = out.filter((a) => a.favorite);
+    if (accessFilters.length > 0) {
+      const labels = accessFilters.map((f) => (f === "gratuit" ? "Gratuit" : "Abonnés"));
+      out = out.filter((a) => labels.includes(a.access));
+    }
+    return out;
   };
 
   const applyEpisodeFilter = (list: Episode[]) => {
-    if (filter === "fav") return list.filter((ep) => ep.favorite);
-    if (filter === "abonnes") return [];
-    return list;
+    let out = list;
+    if (hasFav) out = out.filter((ep) => ep.favorite);
+    if (filters.has("abonnes") && !filters.has("gratuit")) return [];
+    return out;
   };
+
 
   // Scroll vers un article ciblé depuis la palette de commande (hash de l'URL).
   useEffect(() => {
