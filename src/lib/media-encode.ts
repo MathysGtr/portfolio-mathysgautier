@@ -7,8 +7,24 @@
  * explicitement, sans dépendre du timing réel de lecture.
  */
 
+/** Résolution maximale de sortie : 720p suffit pour du web (LCP, bande passante). */
 export const MAX_VIDEO_WIDTH = 1280;
-export const VIDEO_BITS_PER_SECOND = 1_500_000;
+export const MAX_VIDEO_HEIGHT = 720;
+/** Cadence maximale conservée à l'encodage. */
+export const MAX_VIDEO_FPS = 30;
+/** Bitrate de référence à 1280×720 @30 fps (~900 kbps). */
+export const VIDEO_BITS_PER_SECOND = 900_000;
+
+/**
+ * Bitrate cible proportionnel au nombre de pixels : ~0,1 bit par pixel et par
+ * seconde, borné entre 350 kbps et 1,5 Mbps. Un plan fixe 480p tombe donc
+ * naturellement autour de 400 kbps, un 720p animé autour de 1 Mbps.
+ */
+export function bitrateFor(width: number, height: number, fps = MAX_VIDEO_FPS): number {
+  const bits = width * height * Math.min(fps, MAX_VIDEO_FPS) * 0.04;
+  return Math.round(Math.min(1_500_000, Math.max(350_000, bits)));
+}
+
 
 /** Zone de recadrage exprimée en pixels de la source. */
 export type CropRect = { x: number; y: number; width: number; height: number };
@@ -38,26 +54,27 @@ function even(n: number): number {
   return Math.max(2, Math.round(n / 2) * 2);
 }
 
-/** Dimensions de sortie : recadrage validé, sinon mise à l'échelle ≤ 1280px. Jamais d'agrandissement. */
+/** Dimensions de sortie : ≤ 1280×720, recadrage respecté. Jamais d'agrandissement. */
 export function resolveOutputSize(
   srcWidth: number,
   srcHeight: number,
   crop?: CropSpec | null,
 ): { width: number; height: number; rect: CropRect } {
-  if (crop) {
-    return {
-      width: even(Math.min(crop.outWidth, crop.rect.width)),
-      height: even(Math.min(crop.outHeight, crop.rect.height)),
-      rect: crop.rect,
-    };
-  }
-  const scale = Math.min(1, MAX_VIDEO_WIDTH / (srcWidth || MAX_VIDEO_WIDTH));
-  return {
-    width: even((srcWidth || MAX_VIDEO_WIDTH) * scale),
-    height: even((srcHeight || 720) * scale),
-    rect: { x: 0, y: 0, width: srcWidth, height: srcHeight },
+  const fit = (w: number, h: number) => {
+    const scale = Math.min(1, MAX_VIDEO_WIDTH / (w || MAX_VIDEO_WIDTH), MAX_VIDEO_HEIGHT / (h || MAX_VIDEO_HEIGHT));
+    return { width: even((w || MAX_VIDEO_WIDTH) * scale), height: even((h || MAX_VIDEO_HEIGHT) * scale) };
   };
+  if (crop) {
+    const { width, height } = fit(
+      Math.min(crop.outWidth, crop.rect.width),
+      Math.min(crop.outHeight, crop.rect.height),
+    );
+    return { width, height, rect: crop.rect };
+  }
+  const { width, height } = fit(srcWidth, srcHeight);
+  return { width, height, rect: { x: 0, y: 0, width: srcWidth, height: srcHeight } };
 }
+
 
 type FrameSink = {
   add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => Promise<void>;
@@ -69,6 +86,7 @@ type FrameSink = {
  * Priorité au MP4/H.264 (seul format lu par Safari iOS) ; repli VP9/VP8 en WebM.
  */
 async function createWebmSink(width: number, height: number): Promise<FrameSink> {
+  const bitrate = bitrateFor(width, height);
   const {
     Output,
     BufferTarget,
@@ -81,7 +99,7 @@ async function createWebmSink(width: number, height: number): Promise<FrameSink>
 
   const supports = async (candidate: "avc" | "vp9" | "vp8") => {
     try {
-      return await canEncodeVideo(candidate, { width, height, bitrate: VIDEO_BITS_PER_SECOND });
+      return await canEncodeVideo(candidate, { width, height, bitrate });
     } catch {
       return false;
     }
@@ -102,7 +120,7 @@ async function createWebmSink(width: number, height: number): Promise<FrameSink>
     format: isMp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(),
     target: new BufferTarget(),
   });
-  const source = new VideoSampleSource({ codec, bitrate: VIDEO_BITS_PER_SECOND });
+  const source = new VideoSampleSource({ codec, bitrate });
   output.addVideoTrack(source);
   await output.start();
 
@@ -243,13 +261,22 @@ export async function encodeVideoWithWebCodecs(
       void ended.then(() => track.stop());
 
       let base: number | null = null;
+      let lastKeptUs = -Infinity;
+      // Cadence bornée à MAX_VIDEO_FPS : les frames excédentaires sont ignorées.
+      const minStepUs = 1_000_000 / MAX_VIDEO_FPS;
       for (;;) {
         const { done, value } = await reader.read();
         if (done || !value) break;
         const frame = value as VideoFrame;
         if (base === null) base = frame.timestamp;
+        const tUs = frame.timestamp - base;
+        if (tUs - lastKeptUs < minStepUs - 1_000) {
+          frame.close();
+          continue;
+        }
+        lastKeptUs = tUs;
         ctx.drawImage(frame, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-        sink.add(canvas, frame.timestamp - base, frame.duration ?? 33_333);
+        sink.add(canvas, tUs, Math.max(minStepUs, frame.duration ?? minStepUs));
         frame.close();
       }
       stream.getTracks().forEach((t) => t.stop());

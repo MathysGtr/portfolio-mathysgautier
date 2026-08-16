@@ -5,6 +5,7 @@ import {
   resolveOutputSize,
   MAX_VIDEO_WIDTH,
   VIDEO_BITS_PER_SECOND,
+  bitrateFor,
   type CropSpec,
 } from "@/lib/media-encode";
 
@@ -287,7 +288,7 @@ export async function compressVideo(
     const stream = canvas.captureStream(30);
     const recorder = new MediaRecorder(stream, {
       mimeType,
-      videoBitsPerSecond: VIDEO_BITS_PER_SECOND,
+      videoBitsPerSecond: bitrateFor(width, height),
     });
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => {
