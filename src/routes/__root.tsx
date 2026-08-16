@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: SUPABASE_ORIGIN, crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://static.cloudflareinsights.com" },
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
-      { rel: "stylesheet", href: appCss },
+      { rel: "preload", as: "style", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/favicon.png" },
