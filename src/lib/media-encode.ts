@@ -86,6 +86,7 @@ type FrameSink = {
  * Priorité au MP4/H.264 (seul format lu par Safari iOS) ; repli VP9/VP8 en WebM.
  */
 async function createWebmSink(width: number, height: number): Promise<FrameSink> {
+  const bitrate = bitrateFor(width, height);
   const {
     Output,
     BufferTarget,
@@ -98,7 +99,7 @@ async function createWebmSink(width: number, height: number): Promise<FrameSink>
 
   const supports = async (candidate: "avc" | "vp9" | "vp8") => {
     try {
-      return await canEncodeVideo(candidate, { width, height, bitrate: VIDEO_BITS_PER_SECOND });
+      return await canEncodeVideo(candidate, { width, height, bitrate });
     } catch {
       return false;
     }
@@ -119,7 +120,7 @@ async function createWebmSink(width: number, height: number): Promise<FrameSink>
     format: isMp4 ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(),
     target: new BufferTarget(),
   });
-  const source = new VideoSampleSource({ codec, bitrate: VIDEO_BITS_PER_SECOND });
+  const source = new VideoSampleSource({ codec, bitrate });
   output.addVideoTrack(source);
   await output.start();
 
