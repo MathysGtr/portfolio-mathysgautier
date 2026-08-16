@@ -72,7 +72,7 @@ const CSP = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   `media-src 'self' data: blob: ${SUPABASE_ORIGIN}`,
-  `connect-src 'self' ${SUPABASE_ORIGIN} wss://onzpbltcttdgsiiyqlwj.supabase.co https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${import.meta.env.DEV ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' ${SUPABASE_ORIGIN} wss://onzpbltcttdgsiiyqlwj.supabase.co https://static.cloudflareinsights.com https://cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${import.meta.env.DEV ? " ws: http://localhost:*" : ""}`,
   "frame-src 'self' https://www.instagram.com https://datawrapper.dwcdn.net https://open.spotify.com https://podcasts.apple.com https://embed.podcasts.apple.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
