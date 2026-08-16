@@ -261,13 +261,22 @@ export async function encodeVideoWithWebCodecs(
       void ended.then(() => track.stop());
 
       let base: number | null = null;
+      let lastKeptUs = -Infinity;
+      // Cadence bornée à MAX_VIDEO_FPS : les frames excédentaires sont ignorées.
+      const minStepUs = 1_000_000 / MAX_VIDEO_FPS;
       for (;;) {
         const { done, value } = await reader.read();
         if (done || !value) break;
         const frame = value as VideoFrame;
         if (base === null) base = frame.timestamp;
+        const tUs = frame.timestamp - base;
+        if (tUs - lastKeptUs < minStepUs - 1_000) {
+          frame.close();
+          continue;
+        }
+        lastKeptUs = tUs;
         ctx.drawImage(frame, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-        sink.add(canvas, frame.timestamp - base, frame.duration ?? 33_333);
+        sink.add(canvas, tUs, Math.max(minStepUs, frame.duration ?? minStepUs));
         frame.close();
       }
       stream.getTracks().forEach((t) => t.stop());
