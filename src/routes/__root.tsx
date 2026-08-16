@@ -128,7 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
-        <link rel="stylesheet" href={appCss} media="print" data-async-css="" />
+        <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
