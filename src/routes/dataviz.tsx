@@ -136,11 +136,12 @@ function Dataviz() {
 
       {projects.map((project, i) => {
         const isLast = i === projects.length - 1;
+        const isFirst = i === 0;
         const eyebrow = [project.publication_type?.toUpperCase(), project.date_label].filter(Boolean).join("\u00A0— ");
         return (
           <div
             key={project.id}
-            className={`mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)] ${isLast ? "mb-16" : ""}`}
+            className={`${isFirst ? "mt-20" : "mt-16"} rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)] ${isLast ? "mb-16" : ""}`}
           >
             {eyebrow && <p className="eyebrow text-copper">{eyebrow}</p>}
             <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{project.title}</h2>
