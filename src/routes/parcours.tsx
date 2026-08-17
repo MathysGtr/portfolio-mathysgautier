@@ -229,20 +229,20 @@ function Parcours() {
       <div className="relative mb-10 overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
-        <header className="max-w-3xl px-8 py-14 sm:px-12 sm:py-16">
+        <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
           <p className="eyebrow text-copper">Curriculum vitæ</p>
-          <h1 className="mt-6 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-8 font-display text-5xl leading-[1.05] sm:text-6xl">
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>
-          <p className="mt-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours dans le journalisme
             et ailleurs.
           </p>
           <a
             href={cvUrl}
             download="CV-Mathys-Gautier.pdf"
-            className="group mt-8 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
+            className="group mt-10 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             <span className="relative">
