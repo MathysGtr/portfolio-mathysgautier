@@ -177,7 +177,7 @@ function Dataviz() {
           </div>
         );
       })}
-      <p className="mt-10 text-center text-sm italic text-muted-foreground">
+      <p className="mt-20 text-center text-sm italic text-muted-foreground">
         D’autres visualisations arriveront prochainement…
       </p>
     </section>
