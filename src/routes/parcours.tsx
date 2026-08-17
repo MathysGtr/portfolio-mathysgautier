@@ -226,12 +226,12 @@ function Parcours() {
 
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
-      <div className="relative mb-10 overflow-hidden rounded-3xl border border-border bg-background">
+      <div className="relative mb-14 overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
           <p className="eyebrow text-copper">Curriculum vitæ</p>
-          <h1 className="mt-8 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-10 font-display text-5xl leading-[1.05] sm:text-6xl">
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>

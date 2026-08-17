@@ -113,7 +113,7 @@ function Projets() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
           <p className="eyebrow text-copper">L’envers du décor</p>
-          <h1 className="mt-8 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-10 font-display text-5xl leading-[1.05] sm:text-6xl">
             Projets, <em className="text-copper">brouillons</em> &amp; ratures
           </h1>
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground">
@@ -127,7 +127,7 @@ function Projets() {
 
 
       {projets.length === 0 ? (
-        <div className="mt-16 border-t border-border pt-16">
+        <div className="mt-20 border-t border-border pt-16">
           <p className="eyebrow">Bientôt en ligne</p>
           <h2 className="mt-4 max-w-xl font-serif text-3xl leading-snug">
             La sélection est en cours de préparation.
