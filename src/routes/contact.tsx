@@ -239,21 +239,31 @@ function Contact() {
 
           {sent && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm animate-in fade-in duration-300">
-              <div className="max-w-sm rounded-2xl border border-border bg-background p-8 text-center shadow-lg">
+              <div className="max-w-sm rounded-2xl border border-border bg-background p-10 text-center shadow-lg">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="eyebrow mt-4">Application mail ouverte</p>
-                <p className="mt-4 font-serif text-2xl leading-snug">
+                <p className="eyebrow mt-6">Application mail ouverte</p>
+                <p className="mt-6 font-serif text-2xl leading-snug">
                   Il ne reste plus qu’à envoyer.
                 </p>
-                <p className="mt-3 text-muted-foreground">
+                <p className="mt-5 text-muted-foreground">
                   Votre logiciel de messagerie s’est ouvert avec le message
                   pré-rempli. Cliquez sur « Envoyer » depuis celui-ci pour
                   finaliser l’envoi.
                 </p>
+                <p className="mt-5 text-sm text-muted-foreground">
+                  Si rien ne se passe,{" "}
+                  <a
+                    href="mailto:mathys.gautier@sciencespo.fr"
+                    className="text-copper underline underline-offset-4 transition-colors hover:text-copper-700"
+                  >
+                    envoyez un mail directement
+                  </a>
+                  .
+                </p>
 
-                <div className="mt-8 flex flex-col items-center gap-4">
+                <div className="mt-10 flex flex-col items-center gap-5">
                   <button
                     type="button"
                     onClick={resetForm}
