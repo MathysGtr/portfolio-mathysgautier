@@ -67,10 +67,10 @@ function Contact() {
 
         <div>
           <p className="eyebrow text-copper">Contact</p>
-          <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-20 font-display text-5xl leading-[1.05] sm:text-6xl">
             Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
-          <p className="mt-12 max-w-md text-base leading-relaxed text-muted-foreground">
+          <p className="mt-20 max-w-md text-base leading-relaxed text-muted-foreground">
             J’accueille avec beaucoup de plaisir les propositions de collaboration, de
             reportage ou même les questions !<br />
             Je réponds en général sous 1 à 3 jours.
@@ -80,7 +80,7 @@ function Contact() {
             href="https://www.linkedin.com/in/mathys-gautier-45570a277"
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-10 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
+            className="group mt-6 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
           >
             <svg
               aria-hidden

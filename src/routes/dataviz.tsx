@@ -123,12 +123,12 @@ function Dataviz() {
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
-        <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
+        <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-copper">Dataviz</p>
-          <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-20 font-display text-5xl leading-[1.05] sm:text-6xl">
             Visualisations de <em className="text-copper">données</em>
           </h1>
-          <p className="mt-12 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-20 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et accessibles ! <br /> #ViveLOpenData
           </p>
         </header>
@@ -141,7 +141,7 @@ function Dataviz() {
         return (
           <div
             key={project.id}
-            className={`${isFirst ? "mt-20" : "mt-16"} rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)] ${isLast ? "mb-16" : ""}`}
+            className={`${isFirst ? "mt-12" : "mt-16"} rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)] ${isLast ? "mb-16" : ""}`}
           >
             {eyebrow && <p className="eyebrow text-copper">{eyebrow}</p>}
             <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{project.title}</h2>

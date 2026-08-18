@@ -111,12 +111,12 @@ function Projets() {
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
-        <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
+        <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-copper">L’envers du décor</p>
-          <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-20 font-display text-5xl leading-[1.05] sm:text-6xl">
             Projets, <em className="text-copper">brouillons</em> &amp; ratures
           </h1>
-          <p className="mt-12 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-20 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Sont rassemblées ici mes productions réalisées en dehors des
             rédactions&nbsp;: exercices de cours, expérimentations et projets plus
             personnels — jamais publiés dans un média — mais assez révélatrices de
@@ -127,7 +127,7 @@ function Projets() {
 
 
       {projets.length === 0 ? (
-        <div className="mt-20 border-t border-border pt-16">
+        <div className="mt-12 border-t border-border pt-16">
           <p className="eyebrow">Bientôt en ligne</p>
           <h2 className="mt-4 max-w-xl font-serif text-3xl leading-snug">
             La sélection est en cours de préparation.
@@ -141,7 +141,7 @@ function Projets() {
         projets.map((projet) => (
           <div
             key={projet.id}
-            className="mt-16 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]"
+            className="mt-10 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]"
           >
             {projet.theme && <p className="eyebrow text-copper">{projet.theme.toUpperCase()}</p>}
             <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{projet.title}</h2>
