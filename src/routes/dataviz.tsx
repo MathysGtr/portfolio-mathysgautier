@@ -125,10 +125,10 @@ function Dataviz() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 py-16 sm:px-12 sm:py-20">
           <p className="eyebrow text-copper">Dataviz</p>
-          <h1 className="mt-10 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
             Visualisations de <em className="text-copper">données</em>
           </h1>
-          <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-12 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et accessibles ! <br /> #ViveLOpenData
           </p>
         </header>
