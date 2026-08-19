@@ -160,6 +160,8 @@ const navItems: ReadonlyArray<{
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const hasProjets = useHasProjets();
+  const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 120);
