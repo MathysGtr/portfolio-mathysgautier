@@ -11,6 +11,7 @@ import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
+import { useHasProjets } from "@/hooks/use-has-projets";
 
 
 function NotFoundComponent() {
