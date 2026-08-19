@@ -67,10 +67,10 @@ function Contact() {
 
         <div>
           <p className="eyebrow text-copper">Contact</p>
-          <h1 className="mt-20 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-28 font-display text-5xl leading-[1.05] sm:text-6xl">
             Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
-          <p className="mt-20 max-w-md text-base leading-relaxed text-muted-foreground">
+          <p className="mt-28 max-w-md text-base leading-relaxed text-muted-foreground">
             J’accueille avec beaucoup de plaisir les propositions de collaboration, de
             reportage ou même les questions !<br />
             Je réponds en général sous 1 à 3 jours.

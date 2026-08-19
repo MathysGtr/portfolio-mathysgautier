@@ -117,10 +117,10 @@ function Projets() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-copper">L’envers du décor</p>
-          <h1 className="mt-20 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <h1 className="mt-28 font-display text-5xl leading-[1.05] sm:text-6xl">
             Projets, <em className="text-copper">brouillons</em> &amp; ratures
           </h1>
-          <p className="mt-20 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-28 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Sont rassemblées ici mes productions réalisées en dehors des
             rédactions&nbsp;: exercices de cours, expérimentations et projets plus
             personnels — jamais publiés dans un média — mais assez révélatrices de
