@@ -22,7 +22,7 @@ export const STATIC_PAGES: ReadonlyArray<SearchEntry> = [
   { id: "page-/", category: "Pages", title: "Accueil", to: "/", keywords: "home mathys gautier datajournaliste" },
   { id: "page-/portfolio", category: "Pages", title: "Portfolio", to: "/portfolio", keywords: "articles presse podcasts publications" },
   { id: "page-/dataviz", category: "Pages", title: "Dataviz", to: "/dataviz", keywords: "visualisation données graphiques datawrapper" },
-  { id: "page-/projets", category: "Pages", title: "Projets", to: "/projets", keywords: "projets personnels enquêtes" },
+  
   { id: "page-/parcours", category: "Pages", title: "Parcours", to: "/parcours", keywords: "cv expériences formation compétences" },
   { id: "page-/contact", category: "Pages", title: "Contact", to: "/contact", keywords: "email téléphone réseaux" },
 ];
