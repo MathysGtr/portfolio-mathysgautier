@@ -11,6 +11,7 @@ import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
+import { useHasProjets } from "@/hooks/use-has-projets";
 
 
 function NotFoundComponent() {
@@ -159,6 +160,8 @@ const navItems: ReadonlyArray<{
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const hasProjets = useHasProjets();
+  const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 120);
@@ -178,7 +181,7 @@ function SiteHeader() {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-end">
           <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -207,7 +210,7 @@ function SiteHeader() {
         }`}
       >
         <ul className="glass flex flex-col items-center gap-1 rounded-full p-1.5">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.to}>
@@ -245,7 +248,7 @@ function SiteHeader() {
         className="fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <div className="mx-4 mb-4 flex h-[60px] items-center justify-around rounded-2xl glass shadow-lg">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link
