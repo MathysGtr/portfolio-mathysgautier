@@ -30,7 +30,11 @@ export const Route = createFileRoute("/projets")({
       { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Projets", "item": "https://mathysgautier.com/projets"}]}) },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(projetsQueryOptions),
+  loader: async ({ context }) => {
+    const projets = await context.queryClient.ensureQueryData(projetsQueryOptions);
+    // Onglet désactivé tant qu'aucun projet n'est publié.
+    if (projets.length === 0) throw notFound();
+  },
   errorComponent: ({ error }) => (
     <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
       {error.message}
