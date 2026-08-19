@@ -68,13 +68,13 @@ function Home() {
         <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
 
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
-          <h1 className="mt-6 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+          <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
             <span className="italic text-copper">les données,</span>
             <br />
             pour décrypter le réel.
           </h1>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-12 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé en sciences
             sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me spécialise progressivement dans le
             datajournalisme en me formant à l’investigation, l’OSINT et l’analyse de données.
