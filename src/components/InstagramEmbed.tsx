@@ -16,9 +16,7 @@ function loadInstagramEmbedScript(): Promise<void> {
   if (embedScriptPromise) return embedScriptPromise;
 
   embedScriptPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${EMBED_SRC}"]`,
-    );
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${EMBED_SRC}"]`);
     if (existing) {
       if (window.instgrm?.Embeds?.process) {
         resolve();

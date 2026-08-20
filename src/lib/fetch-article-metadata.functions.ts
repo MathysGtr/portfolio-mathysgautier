@@ -114,15 +114,13 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
     let html = "";
     let finalUrl = data.url;
     try {
-      const { response, finalUrl: resolvedUrl } =
-        await safeFetchFollowingRedirects(data.url, {
-          signal: controller.signal,
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.fr)",
-            Accept: "text/html,application/xhtml+xml",
-          },
-        });
+      const { response, finalUrl: resolvedUrl } = await safeFetchFollowingRedirects(data.url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.fr)",
+          Accept: "text/html,application/xhtml+xml",
+        },
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       finalUrl = resolvedUrl;
       html = await response.text();
@@ -167,11 +165,7 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
         return t ? decode(t) : null;
       })();
 
-    const excerpt = metaContent([
-      "og:description",
-      "twitter:description",
-      "description",
-    ]);
+    const excerpt = metaContent(["og:description", "twitter:description", "description"]);
 
     const dateRaw =
       metaContent([

@@ -35,9 +35,9 @@ export function CookieBanner() {
       <div className="glass mx-auto max-w-2xl rounded-2xl p-5 shadow-lg">
         <p className="font-serif text-lg">Nous utilisons des cookies</p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Ce site n’utilise que des données strictement nécessaires à son fonctionnement, ainsi qu’une mesure d’audience
-          interne (nombre de consultations des contenus), désactivée tant que vous ne l’avez pas acceptée. Aucun cookie
-          publicitaire, aucun traceur tiers.
+          Ce site n’utilise que des données strictement nécessaires à son fonctionnement, ainsi
+          qu’une mesure d’audience interne (nombre de consultations des contenus), désactivée tant
+          que vous ne l’avez pas acceptée. Aucun cookie publicitaire, aucun traceur tiers.
         </p>
 
         {preferences && (
@@ -52,7 +52,9 @@ export function CookieBanner() {
             <label className="flex items-start justify-between gap-4">
               <span>
                 <span className="block font-medium text-foreground">Mesure d’audience</span>
-                <span className="text-muted-foreground">Comptage anonyme des contenus consultés.</span>
+                <span className="text-muted-foreground">
+                  Comptage anonyme des contenus consultés.
+                </span>
               </span>
               <input
                 type="checkbox"

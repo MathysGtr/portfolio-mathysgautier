@@ -17,7 +17,7 @@ export function IntroOverlay() {
   const [visible, setVisible] = useState(() => !introDone);
   const [leaving, setLeaving] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-  
+
   const dismissingRef = useRef(false);
 
   const dismiss = useCallback(() => {
@@ -55,8 +55,6 @@ export function IntroOverlay() {
 
     // La lecture auto est fiabilisée par <AutoVideo /> (muted/playsinline posés
     // avant la source, relances sur visibilité et interaction).
-
-
 
     const t1 = window.setTimeout(() => setLeaving(true), delay);
     const t2 = window.setTimeout(() => {

@@ -11,15 +11,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ContentType } from "@/lib/content-views";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Range = "30d" | "1y" | "5y";
 
@@ -163,7 +155,12 @@ export function ContentViewsCell({
         toast.error("Lecture des vues impossible.");
         return;
       }
-      setSeries(buildSeries((data ?? []).map((r) => r.viewed_at as string), range));
+      setSeries(
+        buildSeries(
+          (data ?? []).map((r) => r.viewed_at as string),
+          range,
+        ),
+      );
     })();
     return () => {
       cancelled = true;
@@ -172,12 +169,7 @@ export function ContentViewsCell({
 
   return (
     <>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="px-2 font-normal"
-        onClick={() => setOpen(true)}
-      >
+      <Button size="sm" variant="ghost" className="px-2 font-normal" onClick={() => setOpen(true)}>
         {total === null ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : total}
       </Button>
 

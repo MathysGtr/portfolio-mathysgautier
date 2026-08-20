@@ -4,10 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/redaction/")({
   head: () => ({
-    meta: [
-      { title: "Rédaction" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Rédaction" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: RedactionAuth,
 });
@@ -48,7 +45,10 @@ function RedactionAuth() {
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
-          <label className="block text-xs uppercase tracking-widest text-muted-foreground" htmlFor="email">
+          <label
+            className="block text-xs uppercase tracking-widest text-muted-foreground"
+            htmlFor="email"
+          >
             E-mail
           </label>
           <input
@@ -62,7 +62,10 @@ function RedactionAuth() {
           />
         </div>
         <div>
-          <label className="block text-xs uppercase tracking-widest text-muted-foreground" htmlFor="password">
+          <label
+            className="block text-xs uppercase tracking-widest text-muted-foreground"
+            htmlFor="password"
+          >
             Mot de passe
           </label>
           <input
@@ -90,4 +93,3 @@ function RedactionAuth() {
     </section>
   );
 }
-

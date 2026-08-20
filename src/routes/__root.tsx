@@ -1,7 +1,23 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, Link, createRootRouteWithContext, useRouter, useRouterState, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  Link,
+  createRootRouteWithContext,
+  useRouter,
+  useRouterState,
+  HeadContent,
+  Scripts,
+} from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type LucideIcon } from "lucide-react";
+import {
+  Home,
+  Newspaper,
+  FolderOpen,
+  BarChart3,
+  Route as RouteIcon,
+  Mail,
+  type LucideIcon,
+} from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -13,14 +29,15 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <p className="eyebrow">Erreur 404</p>
         <h1 className="mt-4 font-serif text-6xl">Introuvable</h1>
-        <p className="mt-4 text-sm text-muted-foreground">Cette page n’existe pas ou a été déplacée.</p>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Cette page n’existe pas ou a été déplacée.
+        </p>
         <Link
           to="/"
           className="nav-link mt-8 inline-block text-sm tracking-wide micro-interactive active:scale-95"
@@ -44,7 +61,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       <div className="max-w-md text-center">
         <p className="eyebrow">Erreur</p>
         <h1 className="mt-4 font-serif text-4xl">Un incident est survenu</h1>
-        <p className="mt-3 text-sm text-muted-foreground">Rafraîchissez la page ou revenez à l’accueil.</p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Rafraîchissez la page ou revenez à l’accueil.
+        </p>
         <div className="mt-6 flex justify-center gap-4 text-sm">
           <button
             onClick={() => {
@@ -80,7 +99,7 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  // `frame-ancestors` est ignoré via <meta> : il est envoyé en en-tête HTTP (src/server.ts).
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -125,11 +144,17 @@ const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-as
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
         <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
-        <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
+        <link
+          rel="stylesheet"
+          href={appCss}
+          media="print"
+          data-async-css=""
+          suppressHydrationWarning
+        />
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
@@ -143,7 +168,6 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
-
 
 const navItems: ReadonlyArray<{
   to: string;
@@ -198,7 +222,6 @@ function SiteHeader() {
             <SearchButton />
             <ThemeToggle />
           </nav>
-
         </div>
       </header>
 
@@ -278,9 +301,9 @@ function SiteFooter() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-6xl px-6 pt-10 pb-6">
         <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
-          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la différence de R, Python ou encore des
-          logiciels de tableur — ce site a été créé à partir de l’intelligence artificielle (Lovable) et d’une série de
-          prompts.
+          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la différence de R,
+          Python ou encore des logiciels de tableur — ce site a été créé à partir de l’intelligence
+          artificielle (Lovable) et d’une série de prompts.
         </p>
 
         <div className="my-6 border-t border-border" />
@@ -309,8 +332,6 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hideChrome = pathname.startsWith("/redaction");
   useImageProtection();
-
-
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -109,9 +109,7 @@ export function Search() {
       bucket.push(item);
       grouped.set(item.category, bucket);
     }
-    return CATEGORY_ORDER.filter((c) => grouped.has(c)).map(
-      (c) => [c, grouped.get(c)!] as const,
-    );
+    return CATEGORY_ORDER.filter((c) => grouped.has(c)).map((c) => [c, grouped.get(c)!] as const);
   }, [query, entries, fuse]);
 
   function go(entry: SearchEntry) {

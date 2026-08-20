@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 
-
 export const Route = createFileRoute("/projets")({
   head: () => ({
     meta: [
@@ -26,8 +25,48 @@ export const Route = createFileRoute("/projets")({
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/projets" }],
     scripts: [
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Projets — Mathys Gautier", "description": "Brouillons, exercices et projets personnels de Mathys Gautier.", "url": "https://mathysgautier.com/projets", "isPartOf": {"@type": "WebSite", "name": "Mathys Gautier", "url": "https://mathysgautier.com"}, "about": {"@type": "Person", "name": "Mathys Gautier", "jobTitle": "Journaliste", "url": "https://mathysgautier.com"}}) },
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Projets", "item": "https://mathysgautier.com/projets"}]}) },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Projets — Mathys Gautier",
+          description: "Brouillons, exercices et projets personnels de Mathys Gautier.",
+          url: "https://mathysgautier.com/projets",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Mathys Gautier",
+            url: "https://mathysgautier.com",
+          },
+          about: {
+            "@type": "Person",
+            name: "Mathys Gautier",
+            jobTitle: "Journaliste",
+            url: "https://mathysgautier.com",
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Accueil",
+              item: "https://mathysgautier.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Projets",
+              item: "https://mathysgautier.com/projets",
+            },
+          ],
+        }),
+      },
     ],
   }),
   loader: async ({ context }) => {
@@ -109,7 +148,6 @@ function Projets() {
     return () => window.removeEventListener("message", handler);
   }, []);
 
-
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
@@ -121,14 +159,12 @@ function Projets() {
             Projets, <em className="text-copper">brouillons</em> &amp; ratures
           </h1>
           <p className="mt-28 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Sont rassemblées ici mes productions réalisées en dehors des
-            rédactions&nbsp;: exercices de cours, expérimentations et projets plus
-            personnels — jamais publiés dans un média — mais assez révélatrices de
-            mon ambition et de mon approche !
+            Sont rassemblées ici mes productions réalisées en dehors des rédactions&nbsp;: exercices
+            de cours, expérimentations et projets plus personnels — jamais publiés dans un média —
+            mais assez révélatrices de mon ambition et de mon approche !
           </p>
         </header>
       </div>
-
 
       {projets.length === 0 ? (
         <div className="mt-12 border-t border-border pt-16">
@@ -137,8 +173,8 @@ function Projets() {
             La sélection est en cours de préparation.
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Revenez prochainement : cette page accueillera petit à petit mes
-            projets universitaires et mes tentatives encore inabouties.
+            Revenez prochainement : cette page accueillera petit à petit mes projets universitaires
+            et mes tentatives encore inabouties.
           </p>
         </div>
       ) : (
@@ -166,7 +202,10 @@ function Projets() {
                 <iframe
                   title={projet.chart.title ?? projet.title}
                   aria-label={
-                    projet.chart.aria_label ?? projet.chart.ariaLabel ?? projet.chart.title ?? projet.title
+                    projet.chart.aria_label ??
+                    projet.chart.ariaLabel ??
+                    projet.chart.title ??
+                    projet.title
                   }
                   src={projet.chart.url}
                   scrolling="no"
@@ -185,7 +224,6 @@ function Projets() {
           </div>
         ))
       )}
-
     </section>
   );
 }

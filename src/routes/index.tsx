@@ -9,13 +9,15 @@ export const Route = createFileRoute("/")({
       { title: "Portfolio | Mathys Gautier, datajournaliste" },
       {
         name: "description",
-        content: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+        content:
+          "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
       },
       { name: "robots", content: "noimageindex" },
       { property: "og:title", content: "Portfolio | Mathys Gautier, datajournaliste" },
       {
         property: "og:description",
-        content: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+        content:
+          "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
       },
       { property: "og:url", content: "https://mathysgautier.com/" },
       { property: "og:site_name", content: "Mathys Gautier, portfolio" },
@@ -23,7 +25,7 @@ export const Route = createFileRoute("/")({
 
     links: [
       { rel: "canonical", href: "https://mathysgautier.com/" },
-      { rel: "preload", as: "image", href: identiteUrl, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: identiteUrl, fetchPriority: "high" },
     ],
     scripts: [
       {
@@ -35,7 +37,8 @@ export const Route = createFileRoute("/")({
           jobTitle: "Datajournaliste",
           url: "https://mathysgautier.com/",
           image: `https://mathysgautier.com${identiteUrl}`,
-          description: "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+          description:
+            "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
         }),
       },
       {
@@ -66,7 +69,6 @@ function Home() {
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto] lg:gap-20">
         <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
-
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
@@ -75,16 +77,17 @@ function Home() {
             pour décrypter le réel.
           </h1>
           <p className="mt-12 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé en sciences
-            sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me spécialise progressivement dans le
-            datajournalisme en me formant à l’investigation, l’OSINT et l’analyse de données.
+            Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé
+            en sciences sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me
+            spécialise progressivement dans le datajournalisme en me formant à l’investigation,
+            l’OSINT et l’analyse de données.
           </p>
 
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               to="/portfolio"
               className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-copper-700 px-6 py-3 font-semibold text-paper shadow-sm hover:bg-copper-800 sm:w-auto"
-              style={{ color: 'var(--paper)' }}
+              style={{ color: "var(--paper)" }}
             >
               Voir les articles parus
             </Link>
@@ -132,7 +135,10 @@ function Home() {
         <div className="order-3 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-end-2 lg:self-stretch">
           <div className="lg:sticky lg:top-24">
             <figure className="relative">
-              <div className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border" aria-hidden />
+              <div
+                className="absolute -inset-x-4 -inset-y-4 rounded-3xl border border-border"
+                aria-hidden
+              />
               <img
                 src={identiteUrl}
                 srcSet={`${identiteUrl} 637w, ${identite2xUrl} 1274w`}
@@ -154,12 +160,10 @@ function Home() {
           </div>
         </div>
 
-
         <div className="order-2 lg:order-none lg:col-span-2 lg:row-start-2">
           <HomeHighlights />
         </div>
       </div>
     </section>
-
   );
 }
