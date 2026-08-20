@@ -125,7 +125,7 @@ const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-as
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
         <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
