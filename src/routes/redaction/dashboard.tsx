@@ -959,7 +959,7 @@ function ArticleForm({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Gratuit">Gratuit</SelectItem>
-                  <SelectItem value="Abonnés">Abonnés</SelectItem>
+                  <SelectItem value="Premium">Premium</SelectItem>
                 </SelectContent>
               </Select>
             </div>
