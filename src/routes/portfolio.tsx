@@ -101,7 +101,7 @@ export const Route = createFileRoute("/portfolio")({
   component: Portfolio,
 });
 
-type Access = "Abonnés" | "Gratuit";
+type Access = "Premium" | "Gratuit";
 
 interface Article {
   id?: string;
@@ -276,7 +276,7 @@ function sortDesc(list: Article[]) {
   return [...favs, ...rest];
 }
 
-type Filter = "all" | "fav" | "gratuit" | "abonnes";
+type Filter = "all" | "fav" | "gratuit" | "premium";
 
 const portfolioQueryOptions = queryOptions({
   queryKey: ["portfolio"],
@@ -365,7 +365,7 @@ function Portfolio() {
   const { outlets, allArticles, parisien, citoyens, allChroniques, allEpisodes } = data;
 
   const hasFav = filters.has("fav");
-  const accessFilters = (["gratuit", "abonnes"] as const).filter((f) => filters.has(f));
+  const accessFilters = (["gratuit", "premium"] as const).filter((f) => filters.has(f));
 
   const scrollTop = () => {
     if (typeof window === "undefined") return;
@@ -399,7 +399,7 @@ function Portfolio() {
     let out = list;
     if (hasFav) out = out.filter((a) => a.favorite);
     if (accessFilters.length > 0) {
-      const labels = accessFilters.map((f) => (f === "gratuit" ? "Gratuit" : "Abonnés"));
+      const labels = accessFilters.map((f) => (f === "gratuit" ? "Gratuit" : "Premium"));
       out = out.filter((a) => labels.includes(a.access));
     }
     return out;
@@ -408,7 +408,7 @@ function Portfolio() {
   const applyEpisodeFilter = (list: Episode[]) => {
     let out = list;
     if (hasFav) out = out.filter((ep) => ep.favorite);
-    if (filters.has("abonnes") && !filters.has("gratuit")) return [];
+    if (filters.has("premium") && !filters.has("gratuit")) return [];
     return out;
   };
 
@@ -546,7 +546,7 @@ function Portfolio() {
           "border-red-600 bg-red-600 text-white",
         )}
         {filterBtn("gratuit", "Gratuit", "border-foreground bg-foreground text-background")}
-        {filterBtn("abonnes", "Abonnés", "border-foreground bg-foreground text-background")}
+        {filterBtn("premium", "Premium", "border-foreground bg-foreground text-background")}
       </div>
 
       {/* ------- MÉDIAS (boucle générique depuis media_outlets, triée par date la plus récente) ------- */}
@@ -642,7 +642,7 @@ function Portfolio() {
         }
 
         // ---- INSTAGRAM ----
-        if (types.includes("instagram") && !hasFav && !filters.has("abonnes")) {
+        if (types.includes("instagram") && !hasFav && !filters.has("premium")) {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length > 0) {
             blocks.push(
