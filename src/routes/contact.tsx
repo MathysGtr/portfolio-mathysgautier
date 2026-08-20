@@ -4,8 +4,6 @@ import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-
-
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
@@ -59,20 +57,17 @@ function Contact() {
     form?.reset();
   };
 
-
-
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-16">
-
         <div>
           <p className="eyebrow text-copper">Contact</p>
           <h1 className="mt-28 font-display text-5xl leading-[1.05] sm:text-6xl">
             Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
           <p className="mt-28 max-w-md text-base leading-relaxed text-muted-foreground">
-            J’accueille avec beaucoup de plaisir les propositions de collaboration, de
-            reportage ou même les questions !<br />
+            J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou
+            même les questions !<br />
             Je réponds en général sous 1 à 3 jours.
           </p>
 
@@ -103,15 +98,10 @@ function Contact() {
             </svg>
             <span>Me suivre sur X</span>
           </a>
-
-
-
         </div>
 
         {/* Séparateur : trait horizontal en mobile, vertical en desktop */}
         <div className="h-px w-full bg-border lg:h-full lg:w-px" aria-hidden />
-
-
 
         <form
           id="contact-form"
@@ -144,9 +134,7 @@ function Contact() {
             }
 
             const finalSubject =
-              subjectValue === "Autre" && subjectOther
-                ? subjectOther
-                : subjectValue;
+              subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
 
             const signature = `\n\n—\n${name}\nTél. : ${phone}`;
             const body = `${message}${signature}`;
@@ -162,22 +150,9 @@ function Contact() {
           }}
           className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
-
           <div className="space-y-6">
-            <Field
-              label="Nom et prénom"
-              name="name"
-              type="text"
-              required
-              error={errors.name}
-            />
-            <Field
-              label="Téléphone"
-              name="phone"
-              type="tel"
-              required
-              error={errors.phone}
-            />
+            <Field label="Nom et prénom" name="name" type="text" required error={errors.name} />
+            <Field label="Téléphone" name="phone" type="tel" required error={errors.phone} />
 
             <div>
               <label className="eyebrow" htmlFor="subject">
@@ -223,9 +198,7 @@ function Contact() {
                 rows={5}
                 className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
-              {errors.message && (
-                <p className="mt-2 text-xs text-red-500">{errors.message}</p>
-              )}
+              {errors.message && <p className="mt-2 text-xs text-red-500">{errors.message}</p>}
             </div>
             <Button
               type="submit"
@@ -234,7 +207,6 @@ function Contact() {
             >
               Envoyer
             </Button>
-
           </div>
 
           {sent && (
@@ -248,9 +220,8 @@ function Contact() {
                   Il ne reste plus qu’à envoyer.
                 </p>
                 <p className="mt-5 text-muted-foreground">
-                  Votre logiciel de messagerie s’est ouvert avec le message
-                  pré-rempli. Cliquez sur « Envoyer » depuis celui-ci pour
-                  finaliser l’envoi.
+                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Cliquez sur
+                  « Envoyer » depuis celui-ci pour finaliser l’envoi.
                 </p>
                 <p className="mt-5 text-sm text-muted-foreground">
                   Si rien ne se passe,{" "}
@@ -327,4 +298,3 @@ function Field({
     </div>
   );
 }
-

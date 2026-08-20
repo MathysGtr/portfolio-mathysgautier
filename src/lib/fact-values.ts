@@ -31,7 +31,12 @@ export function serializeFactValues(values: string[]): string {
 /** Texte brut pour les aperçus du dashboard. */
 export function factValuesToPlainText(value: string | null | undefined): string {
   return parseFactValues(value)
-    .map((v) => v.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim())
+    .map((v) =>
+      v
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
     .filter(Boolean)
     .join(" · ");
 }

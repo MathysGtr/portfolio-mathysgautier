@@ -12,7 +12,6 @@ import {
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
 
-
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -85,8 +84,6 @@ function normalizeDatawrapperUrl(raw: string | null | undefined): string | null 
   }
 }
 
-
-
 export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,
   head: () => ({
@@ -125,7 +122,6 @@ type Article = {
   updated_at: string;
 };
 
-
 type MediaOutlet = {
   id: string;
   slug: string;
@@ -134,7 +130,7 @@ type MediaOutlet = {
   place: string | null;
   period: string;
   content_type: string[];
-  
+
   is_published: boolean;
   created_at: string;
   updated_at: string;
@@ -161,7 +157,6 @@ type Dataviz = {
   created_at: string;
   updated_at: string;
 };
-
 
 function Dashboard() {
   const { user } = Route.useRouteContext();
@@ -237,7 +232,6 @@ function Dashboard() {
           <HighlightsSection />
         </TabsContent>
       </Tabs>
-
     </section>
   );
 }
@@ -260,7 +254,6 @@ const emptyArticle = {
   image_alt: "",
   media_type: "image" as ArticleMediaKind,
 };
-
 
 function ArticlesSection() {
   const [rows, setRows] = useState<Article[] | null>(null);
@@ -299,8 +292,7 @@ function ArticlesSection() {
     loadOutlets();
   }, []);
 
-  const outletTitle = (slug: string) =>
-    outlets.find((o) => o.slug === slug)?.title ?? slug;
+  const outletTitle = (slug: string) => outlets.find((o) => o.slug === slug)?.title ?? slug;
 
   async function handleDelete() {
     if (!deleteId) return;
@@ -318,7 +310,8 @@ function ArticlesSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Articles {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+          Articles{" "}
+          {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
           Ajouter un article
@@ -364,9 +357,7 @@ function ArticlesSection() {
                       <Badge variant="secondary">Brouillon</Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {r.date ?? "—"}
-                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{r.date ?? "—"}</TableCell>
                   <TableCell>
                     <ContentViewsCell contentType="article" contentId={r.id} title={r.title} />
                   </TableCell>
@@ -374,11 +365,7 @@ function ArticlesSection() {
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
                       Modifier
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => setDeleteId(r.id)}
-                    >
+                    <Button size="sm" variant="destructive" onClick={() => setDeleteId(r.id)}>
                       Supprimer
                     </Button>
                   </TableCell>
@@ -409,9 +396,7 @@ function ArticlesSection() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cet article ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est définitive.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Cette action est définitive.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
@@ -445,9 +430,7 @@ function MediasSection() {
   const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
 
   async function load() {
-    const { data, error } = await supabase
-      .from("media_outlets")
-      .select("*");
+    const { data, error } = await supabase.from("media_outlets").select("*");
     if (error) {
       toast.error("Erreur médias : " + error.message);
       return;
@@ -651,7 +634,10 @@ function MediaOutletForm({
             />
           </div>
           <div className="space-y-2">
-            <Label>Formats de contenu<Req /></Label>
+            <Label>
+              Formats de contenu
+              <Req />
+            </Label>
             <div className="flex flex-wrap gap-4">
               {CONTENT_TYPES.map((c) => {
                 const checked = form.content_type.includes(c.value);
@@ -724,7 +710,7 @@ function ArticleForm({
           image_url: initial.image_url ?? "",
           image_credit: initial.image_credit ?? "",
           image_alt: initial.image_alt ?? "",
-          media_type: ((initial.media_type as ArticleMediaKind) ?? "image"),
+          media_type: (initial.media_type as ArticleMediaKind) ?? "image",
         }
       : { ...emptyArticle },
   );
@@ -767,8 +753,6 @@ function ArticleForm({
     setCropFile(file);
   }
 
-
-
   function removeImage() {
     setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
     setImageError(null);
@@ -785,14 +769,9 @@ function ArticleForm({
       const blob = await res.blob();
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
       const known = ["webm", "mp4", "mov", "gif", "png", "jpg", "jpeg", "webp"];
-      const ext = known.includes(urlExt)
-        ? urlExt
-        : blob.type.startsWith("video/")
-          ? "webm"
-          : "png";
+      const ext = known.includes(urlExt) ? urlExt : blob.type.startsWith("video/") ? "webm" : "png";
       const type = blob.type || (ext === "webm" ? "video/webm" : "image/png");
       setCropFile(new File([blob], `media-actuel.${ext}`, { type }));
-
     } catch (err) {
       setImageError(
         "Modification impossible" +
@@ -802,9 +781,6 @@ function ArticleForm({
       setUploading(false);
     }
   }
-
-
-
 
   async function handleHrefBlur() {
     const url = form.href.trim();
@@ -897,7 +873,10 @@ function ArticleForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="a-title">Titre<Req /></Label>
+            <Label htmlFor="a-title">
+              Titre
+              <Req />
+            </Label>
             <Input
               id="a-title"
               required
@@ -937,7 +916,10 @@ function ArticleForm({
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="a-date">Date<Req /></Label>
+            <Label htmlFor="a-date">
+              Date
+              <Req />
+            </Label>
             <Input
               id="a-date"
               type="date"
@@ -949,26 +931,32 @@ function ArticleForm({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Média<Req /></Label>
-              <Select
-                value={form.outlet}
-                onValueChange={(v) => setForm({ ...form, outlet: v })}
-              >
-                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+              <Label>
+                Média
+                <Req />
+              </Label>
+              <Select value={form.outlet} onValueChange={(v) => setForm({ ...form, outlet: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner un média" />
+                </SelectTrigger>
                 <SelectContent>
                   {outlets.map((o) => (
-                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                    <SelectItem key={o.id} value={o.slug}>
+                      {o.title}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Accès<Req /></Label>
-              <Select
-                value={form.access}
-                onValueChange={(v) => setForm({ ...form, access: v })}
-              >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <Label>
+                Accès
+                <Req />
+              </Label>
+              <Select value={form.access} onValueChange={(v) => setForm({ ...form, access: v })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Gratuit">Gratuit</SelectItem>
                   <SelectItem value="Abonnés">Abonnés</SelectItem>
@@ -983,7 +971,9 @@ function ArticleForm({
                 value={form.section || "none"}
                 onValueChange={(v) => setForm({ ...form, section: v === "none" ? "" : v })}
               >
-                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue placeholder="—" />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">—</SelectItem>
                   <SelectItem value="Articles">Articles</SelectItem>
@@ -1004,8 +994,8 @@ function ArticleForm({
 
           <div className="space-y-3 rounded-md border border-border p-4">
             <Label htmlFor="a-image">
-              Média (PNG, JPG, GIF — 5 Mo max, convertis en WebP ; MP4, MOV, WebM — compressés,
-              50 Mo max)
+              Média (PNG, JPG, GIF — 5 Mo max, convertis en WebP ; MP4, MOV, WebM — compressés, 50
+              Mo max)
             </Label>
             <input
               ref={fileInputRef}
@@ -1055,7 +1045,6 @@ function ArticleForm({
                   <Button type="button" variant="outline" size="sm" onClick={removeImage}>
                     Retirer
                   </Button>
-
                 </div>
               </div>
             ) : (
@@ -1081,18 +1070,17 @@ function ArticleForm({
               onCancel={() => setCropFile(null)}
               onCropped={async (result) => {
                 setCropFile(null);
-                await uploadPicked(
-                  result.file,
-                  result.kind === "media" ? result.crop : null,
-                );
+                await uploadPicked(result.file, result.kind === "media" ? result.crop : null);
               }}
             />
-
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="a-image-credit">Crédit<Req /></Label>
+                  <Label htmlFor="a-image-credit">
+                    Crédit
+                    <Req />
+                  </Label>
                   <Input
                     id="a-image-credit"
                     required
@@ -1188,8 +1176,6 @@ function parseDatawrapperEmbed(raw: string): Omit<Chart, "caption"> | null {
   };
 }
 
-
-
 function DatavizSection() {
   const [rows, setRows] = useState<Dataviz[] | null>(null);
   const [editing, setEditing] = useState<Dataviz | null>(null);
@@ -1229,7 +1215,8 @@ function DatavizSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Dataviz {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+          Dataviz{" "}
+          {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
           Ajouter une dataviz
@@ -1277,11 +1264,7 @@ function DatavizSection() {
                     <Button size="sm" variant="outline" onClick={() => setEditing(r)}>
                       Modifier
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => setDeleteId(r.id)}
-                    >
+                    <Button size="sm" variant="destructive" onClick={() => setDeleteId(r.id)}>
                       Supprimer
                     </Button>
                   </TableCell>
@@ -1311,9 +1294,7 @@ function DatavizSection() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer ce projet ?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cette action est définitive.
-            </AlertDialogDescription>
+            <AlertDialogDescription>Cette action est définitive.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
@@ -1402,9 +1383,7 @@ function DatavizForm({
     const charts: Chart[] = [];
     for (const c of form.charts) {
       if (!c.url) {
-        toast.error(
-          "Chaque graphique doit contenir un code d'intégration Datawrapper valide.",
-        );
+        toast.error("Chaque graphique doit contenir un code d'intégration Datawrapper valide.");
         return;
       }
       const safeUrl = normalizeDatawrapperUrl(c.url);
@@ -1455,7 +1434,10 @@ function DatavizForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="d-title">Titre<Req /></Label>
+            <Label htmlFor="d-title">
+              Titre
+              <Req />
+            </Label>
             <Input
               id="d-title"
               required
@@ -1524,26 +1506,19 @@ function DatavizForm({
               </p>
             )}
             {form.charts.map((chart, idx) => (
-              <div
-                key={idx}
-                className="rounded-md border p-3 space-y-3 bg-muted/30"
-              >
+              <div key={idx} className="rounded-md border p-3 space-y-3 bg-muted/30">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">
                     Graphique #{idx + 1}
                   </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => removeChart(idx)}
-                  >
+                  <Button type="button" size="sm" variant="ghost" onClick={() => removeChart(idx)}>
                     Retirer
                   </Button>
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`d-embed-${idx}`} className="text-xs">
-                    Code d'intégration Datawrapper (iframe + script)<Req />
+                    Code d'intégration Datawrapper (iframe + script)
+                    <Req />
                   </Label>
                   <Textarea
                     id={`d-embed-${idx}`}
@@ -1554,9 +1529,7 @@ function DatavizForm({
                     onBlur={() => handleEmbedBlur(idx)}
                     placeholder='<iframe title="..." aria-label="..." src="https://datawrapper.dwcdn.net/..." height="400">…</iframe><script>…</script>'
                   />
-                  {chart.error && (
-                    <p className="text-xs text-destructive">{chart.error}</p>
-                  )}
+                  {chart.error && <p className="text-xs text-destructive">{chart.error}</p>}
                   {chart.url && !chart.error && (
                     <p className="text-xs text-muted-foreground break-all">
                       URL : {chart.url}
@@ -1606,7 +1579,6 @@ function DatavizForm({
           </DialogFooter>
         </form>
       </DialogContent>
-
     </Dialog>
   );
 }
@@ -1634,7 +1606,6 @@ const emptyInstagram = {
   date: "",
   is_published: false,
 };
-
 
 function InstagramSection() {
   const [rows, setRows] = useState<InstagramPost[] | null>(null);
@@ -1676,7 +1647,6 @@ function InstagramSection() {
   const outletTitle = (slug: string | null) =>
     (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
 
-
   async function handleDelete() {
     if (!deleteId) return;
     const { error } = await supabase.from("instagram_posts").delete().eq("id", deleteId);
@@ -1693,7 +1663,8 @@ function InstagramSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Instagram {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+          Instagram{" "}
+          {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
           Ajouter un post
@@ -1734,7 +1705,11 @@ function InstagramSection() {
                     {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
                   </TableCell>
                   <TableCell>
-                    {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                    {r.is_published ? (
+                      <Badge>Publié</Badge>
+                    ) : (
+                      <Badge variant="secondary">Brouillon</Badge>
+                    )}
                   </TableCell>
                   <TableCell>
                     <ContentViewsCell contentType="instagram" contentId={r.id} title={r.title} />
@@ -1750,7 +1725,6 @@ function InstagramSection() {
                 </TableRow>
               ))
             )}
-
           </TableBody>
         </Table>
       </div>
@@ -1770,7 +1744,6 @@ function InstagramSection() {
           }}
         />
       )}
-
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
@@ -1856,7 +1829,10 @@ function InstagramForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="i-title">Titre<Req /></Label>
+            <Label htmlFor="i-title">
+              Titre
+              <Req />
+            </Label>
             <Input
               id="i-title"
               required
@@ -1874,7 +1850,10 @@ function InstagramForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="i-embed">Code d’intégration Instagram<Req /></Label>
+            <Label htmlFor="i-embed">
+              Code d’intégration Instagram
+              <Req />
+            </Label>
             <Textarea
               id="i-embed"
               rows={4}
@@ -1910,20 +1889,24 @@ function InstagramForm({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
-              <Select
-                value={form.outlet}
-                onValueChange={(v) => setForm({ ...form, outlet: v })}
-              >
-                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+              <Select value={form.outlet} onValueChange={(v) => setForm({ ...form, outlet: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner un média" />
+                </SelectTrigger>
                 <SelectContent>
                   {outlets.map((o) => (
-                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                    <SelectItem key={o.id} value={o.slug}>
+                      {o.title}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="i-date">Date de publication<Req /></Label>
+              <Label htmlFor="i-date">
+                Date de publication
+                <Req />
+              </Label>
               <Input
                 id="i-date"
                 type="date"
@@ -1953,7 +1936,6 @@ function InstagramForm({
     </Dialog>
   );
 }
-
 
 /* ---------------- Podcast ---------------- */
 
@@ -2027,7 +2009,6 @@ function PodcastSection() {
   const outletTitle = (slug: string | null) =>
     (slug && outlets.find((o) => o.slug === slug)?.title) || slug || "—";
 
-
   async function handleDelete() {
     if (!deleteId) return;
     const { error } = await supabase.from("podcast_episodes").delete().eq("id", deleteId);
@@ -2044,7 +2025,8 @@ function PodcastSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Podcast {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+          Podcast{" "}
+          {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
           Ajouter un épisode
@@ -2087,7 +2069,11 @@ function PodcastSection() {
                     {r.date ? new Date(r.date).toLocaleDateString("fr-FR") : "—"}
                   </TableCell>
                   <TableCell>
-                    {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                    {r.is_published ? (
+                      <Badge>Publié</Badge>
+                    ) : (
+                      <Badge variant="secondary">Brouillon</Badge>
+                    )}
                   </TableCell>
                   <TableCell>
                     <ContentViewsCell contentType="podcast" contentId={r.id} title={r.title} />
@@ -2122,7 +2108,6 @@ function PodcastSection() {
           }}
         />
       )}
-
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
@@ -2201,7 +2186,6 @@ function PodcastForm({
     onSaved();
   }
 
-
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -2211,7 +2195,10 @@ function PodcastForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="p-label">Numéro d'épisode<Req /></Label>
+              <Label htmlFor="p-label">
+                Numéro d'épisode
+                <Req />
+              </Label>
               <Input
                 id="p-label"
                 required
@@ -2231,7 +2218,10 @@ function PodcastForm({
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre<Req /></Label>
+            <Label htmlFor="p-title">
+              Titre
+              <Req />
+            </Label>
             <Input
               id="p-title"
               required
@@ -2271,20 +2261,24 @@ function PodcastForm({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Média</Label>
-              <Select
-                value={form.outlet}
-                onValueChange={(v) => setForm({ ...form, outlet: v })}
-              >
-                <SelectTrigger><SelectValue placeholder="Sélectionner un média" /></SelectTrigger>
+              <Select value={form.outlet} onValueChange={(v) => setForm({ ...form, outlet: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner un média" />
+                </SelectTrigger>
                 <SelectContent>
                   {outlets.map((o) => (
-                    <SelectItem key={o.id} value={o.slug}>{o.title}</SelectItem>
+                    <SelectItem key={o.id} value={o.slug}>
+                      {o.title}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="p-date">Date de publication<Req /></Label>
+              <Label htmlFor="p-date">
+                Date de publication
+                <Req />
+              </Label>
               <Input
                 id="p-date"
                 type="date"
@@ -2395,7 +2389,8 @@ function ProjetsSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Projets {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
+          Projets{" "}
+          {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
           Ajouter un projet
@@ -2434,7 +2429,11 @@ function ProjetsSection() {
                     {r.visualization_type}
                   </TableCell>
                   <TableCell>
-                    {r.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
+                    {r.is_published ? (
+                      <Badge>Publié</Badge>
+                    ) : (
+                      <Badge variant="secondary">Brouillon</Badge>
+                    )}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(r.created_at).toLocaleDateString("fr-FR")}
@@ -2589,7 +2588,10 @@ function ProjetForm({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="p-title">Titre<Req /></Label>
+            <Label htmlFor="p-title">
+              Titre
+              <Req />
+            </Label>
             <Input
               id="p-title"
               required
@@ -2615,7 +2617,10 @@ function ProjetForm({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="p-vt">Type de visualisation<Req /></Label>
+            <Label htmlFor="p-vt">
+              Type de visualisation
+              <Req />
+            </Label>
             <Select
               value={form.visualization_type}
               onValueChange={(v) =>
@@ -2634,7 +2639,10 @@ function ProjetForm({
 
           {form.visualization_type === "instagram" ? (
             <div className="space-y-2">
-              <Label htmlFor="p-insta-embed">Code d’intégration Instagram<Req /></Label>
+              <Label htmlFor="p-insta-embed">
+                Code d’intégration Instagram
+                <Req />
+              </Label>
               <Textarea
                 id="p-insta-embed"
                 rows={4}
@@ -2666,12 +2674,12 @@ function ProjetForm({
                 </p>
               )}
             </div>
-
           ) : (
             <div className="rounded-md border p-3 space-y-3 bg-muted/30">
               <div className="space-y-1">
                 <Label htmlFor="p-embed" className="text-xs">
-                  Code d'intégration Datawrapper (iframe + script)<Req />
+                  Code d'intégration Datawrapper (iframe + script)
+                  <Req />
                 </Label>
                 <Textarea
                   id="p-embed"
@@ -2682,9 +2690,7 @@ function ProjetForm({
                   onBlur={handleEmbedBlur}
                   placeholder='<iframe title="..." aria-label="..." src="https://datawrapper.dwcdn.net/..." height="400">…</iframe><script>…</script>'
                 />
-                {form.chart_error && (
-                  <p className="text-xs text-destructive">{form.chart_error}</p>
-                )}
+                {form.chart_error && <p className="text-xs text-destructive">{form.chart_error}</p>}
                 {form.chart_url && !form.chart_error && (
                   <p className="text-xs text-muted-foreground break-all">
                     URL : {form.chart_url}

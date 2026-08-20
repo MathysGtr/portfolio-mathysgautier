@@ -127,8 +127,9 @@ function SortableRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: entry.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: entry.id,
+  });
 
   return (
     <div
@@ -154,11 +155,7 @@ function SortableRow({
           {entry.city ? ` — ${entry.city}` : ""} · {entry.period}
         </p>
       </div>
-      {entry.is_published ? (
-        <Badge>Publié</Badge>
-      ) : (
-        <Badge variant="secondary">Brouillon</Badge>
-      )}
+      {entry.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
       <Button size="sm" variant="outline" onClick={onEdit}>
         Modifier
       </Button>
@@ -175,9 +172,7 @@ function EntriesManager() {
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   async function load() {
     const { data, error } = await supabase
@@ -218,15 +213,10 @@ function EntriesManager() {
       ...r,
       display_order: i + 1,
     }));
-    setRows((prev) =>
-      (prev ?? []).map((r) => reordered.find((x) => x.id === r.id) ?? r),
-    );
+    setRows((prev) => (prev ?? []).map((r) => reordered.find((x) => x.id === r.id) ?? r));
     const results = await Promise.all(
       reordered.map((r) =>
-        supabase
-          .from("parcours_entries")
-          .update({ display_order: r.display_order })
-          .eq("id", r.id),
+        supabase.from("parcours_entries").update({ display_order: r.display_order }).eq("id", r.id),
       ),
     );
     const failed = results.find((res) => res.error);
@@ -384,9 +374,7 @@ function EntryForm({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>
-            {initial ? "Modifier l’expérience" : "Nouvelle expérience"}
-          </DialogTitle>
+          <DialogTitle>{initial ? "Modifier l’expérience" : "Nouvelle expérience"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -577,8 +565,9 @@ function SortableFactRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: fact.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: fact.id,
+  });
 
   return (
     <div
@@ -599,7 +588,9 @@ function SortableFactRow({
       </button>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{fact.label}</p>
-        <p className="truncate text-xs text-muted-foreground">{factValuesToPlainText(fact.value)}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {factValuesToPlainText(fact.value)}
+        </p>
       </div>
       {fact.is_published ? <Badge>Publié</Badge> : <Badge variant="secondary">Brouillon</Badge>}
       <Button size="sm" variant="outline" onClick={onEdit}>
@@ -618,9 +609,7 @@ function FactsManager() {
   const [creating, setCreating] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   async function load() {
     const { data, error } = await supabase
@@ -666,10 +655,7 @@ function FactsManager() {
     setRows((prev) => (prev ?? []).map((r) => reordered.find((x) => x.id === r.id) ?? r));
     const results = await Promise.all(
       reordered.map((r) =>
-        supabase
-          .from("parcours_facts")
-          .update({ display_order: r.display_order })
-          .eq("id", r.id),
+        supabase.from("parcours_facts").update({ display_order: r.display_order }).eq("id", r.id),
       ),
     );
     const failed = results.find((res) => res.error);
@@ -778,8 +764,9 @@ export type ParcoursCategory = {
 };
 
 function SortableCategoryRow({ category }: { category: ParcoursCategory }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: category.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: category.id,
+  });
   return (
     <div
       ref={setNodeRef}
@@ -804,9 +791,7 @@ function SortableCategoryRow({ category }: { category: ParcoursCategory }) {
 
 function CategoriesManager() {
   const [rows, setRows] = useState<ParcoursCategory[] | null>(null);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   async function load() {
     const { data, error } = await supabase
@@ -865,10 +850,7 @@ function CategoriesManager() {
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
           >
-            <SortableContext
-              items={rows.map((r) => r.id)}
-              strategy={verticalListSortingStrategy}
-            >
+            <SortableContext items={rows.map((r) => r.id)} strategy={verticalListSortingStrategy}>
               {rows.map((r) => (
                 <SortableCategoryRow key={r.id} category={r} />
               ))}
@@ -879,7 +861,6 @@ function CategoriesManager() {
     </div>
   );
 }
-
 
 function FactForm({
   initial,
@@ -941,10 +922,7 @@ function FactForm({
               Catégorie
               <Req />
             </Label>
-            <Select
-              value={form.category}
-              onValueChange={(v) => setForm({ ...form, category: v })}
-            >
+            <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

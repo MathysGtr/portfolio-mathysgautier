@@ -34,58 +34,57 @@ export const Route = createFileRoute("/portfolio")({
       | { allArticles: OutletArticle[]; outlets: MediaOutlet[] }
       | undefined;
     return {
-
-    meta: [
-      { title: "Mes réalisations — Mathys Gautier" },
-      {
-        name: "description",
-        content:
-          "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
-      },
-      { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Mes réalisations — Mathys Gautier" },
-      {
-        property: "og:description",
-        content: "Datajournalisme, PQR, vidéo et podcast — une sélection classée par expérience.",
-      },
-      { property: "og:url", content: "https://mathysgautier.com/portfolio" },
-    ],
-    links: [{ rel: "canonical", href: "https://mathysgautier.com/portfolio" }],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Portfolio de Mathys Gautier",
-          url: "/portfolio",
-          author: { "@type": "Person", name: "Mathys Gautier" },
-          about: "Datajournalisme, PQR, vidéo et podcast",
-          mainEntity: {
-            "@type": "ItemList",
-            itemListElement: (data?.allArticles ?? []).map((a, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              item: {
-                "@type": "NewsArticle",
-                headline: a.title,
-                name: a.title,
-                url: a.href,
-                datePublished: a.date,
-                description: a.excerpt,
-                image: a.imageUrl ? [a.imageUrl] : undefined,
-                author: { "@type": "Person", name: "Mathys Gautier" },
-                publisher: {
-                  "@type": "Organization",
-                  name: (data?.outlets ?? []).find((o) => o.slug === a.outlet)?.title ?? a.outlet,
+      meta: [
+        { title: "Mes réalisations — Mathys Gautier" },
+        {
+          name: "description",
+          content:
+            "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
+        },
+        { name: "robots", content: "noimageindex" },
+        { property: "og:title", content: "Mes réalisations — Mathys Gautier" },
+        {
+          property: "og:description",
+          content: "Datajournalisme, PQR, vidéo et podcast — une sélection classée par expérience.",
+        },
+        { property: "og:url", content: "https://mathysgautier.com/portfolio" },
+      ],
+      links: [{ rel: "canonical", href: "https://mathysgautier.com/portfolio" }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Portfolio de Mathys Gautier",
+            url: "/portfolio",
+            author: { "@type": "Person", name: "Mathys Gautier" },
+            about: "Datajournalisme, PQR, vidéo et podcast",
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: (data?.allArticles ?? []).map((a, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                item: {
+                  "@type": "NewsArticle",
+                  headline: a.title,
+                  name: a.title,
+                  url: a.href,
+                  datePublished: a.date,
+                  description: a.excerpt,
+                  image: a.imageUrl ? [a.imageUrl] : undefined,
+                  author: { "@type": "Person", name: "Mathys Gautier" },
+                  publisher: {
+                    "@type": "Organization",
+                    name: (data?.outlets ?? []).find((o) => o.slug === a.outlet)?.title ?? a.outlet,
+                  },
+                  isAccessibleForFree: a.access === "Gratuit",
                 },
-                isAccessibleForFree: a.access === "Gratuit",
-              },
-            })),
-          },
-        }),
-      },
-    ],
+              })),
+            },
+          }),
+        },
+      ],
     };
   },
 
@@ -127,7 +126,7 @@ interface MediaOutlet {
   title: string;
   place: string | null;
   period: string;
-  
+
   content_type: string[];
 }
 
@@ -198,7 +197,6 @@ function formatDateLabel(iso: string): string {
   return `${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-
 function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
   return (
     <a
@@ -260,7 +258,9 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         )}
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
 
-        {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
+        {a.coauthor && (
+          <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>
+        )}
       </div>
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
         Lire l’article
@@ -284,7 +284,9 @@ const portfolioQueryOptions = queryOptions({
     const [articlesRes, igRes, podcastRes, outletsRes] = await Promise.all([
       supabase
         .from("articles")
-        .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
+        .select(
+          "id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type",
+        )
         .eq("is_published", true),
       supabase
         .from("instagram_posts")
@@ -410,7 +412,6 @@ function Portfolio() {
     return out;
   };
 
-
   // Scroll vers un article ciblé depuis la palette de commande (hash de l'URL).
   useEffect(() => {
     if (allArticles.length === 0) return;
@@ -475,7 +476,6 @@ function Portfolio() {
     </button>
   );
 
-
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
@@ -489,12 +489,15 @@ function Portfolio() {
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-28 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes productions parues !
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes
+              productions parues !
             </p>
           </div>
 
           <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
-            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m’ont accueilli</p>
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
+              Ils m’ont accueilli
+            </p>
             <ul className="mt-6 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
@@ -512,7 +515,9 @@ function Portfolio() {
                     aria-label={`Aller à la section ${l.alt}`}
                     className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
                   >
-                    <span className="border-b border-border transition group-hover:border-muted-foreground">{l.alt}</span>
+                    <span className="border-b border-border transition group-hover:border-muted-foreground">
+                      {l.alt}
+                    </span>
                   </a>
                   {i < arr.length - 1 && (
                     <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
@@ -528,7 +533,9 @@ function Portfolio() {
 
       {/* ------- FILTRES ------- */}
       <div className="relative sm:sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Filtre
+        </span>
         {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
         {filterBtn(
           "fav",
@@ -572,7 +579,11 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi
+                            key={a.href}
+                            id={articleAnchorId(a.href)}
+                            className="scroll-mt-24"
+                          >
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
                         ))}
@@ -590,7 +601,11 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                          <RevealLi
+                            key={a.href}
+                            id={articleAnchorId(a.href)}
+                            className="scroll-mt-24"
+                          >
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
                         ))}
@@ -600,7 +615,9 @@ function Portfolio() {
                 </>
               ) : (
                 <div className="mt-10">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
+                    Articles
+                  </p>
                   {listSorted.length === 0 ? (
                     <p className="mt-4 text-sm italic text-muted-foreground">
                       Aucun article ne correspond à ce filtre.
@@ -608,7 +625,11 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                        <RevealLi
+                          key={a.href}
+                          id={articleAnchorId(a.href)}
+                          className="scroll-mt-24"
+                        >
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                         </RevealLi>
                       ))}
@@ -621,12 +642,7 @@ function Portfolio() {
         }
 
         // ---- INSTAGRAM ----
-        if (
-          types.includes("instagram") &&
-          !hasFav &&
-          !filters.has("abonnes")
-
-        ) {
+        if (types.includes("instagram") && !hasFav && !filters.has("abonnes")) {
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length > 0) {
             blocks.push(
@@ -732,13 +748,14 @@ function Portfolio() {
                             </span>
                           )}
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
+                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                          {ep.excerpt}
+                        </p>
                       </div>
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                         <span>{ep.duration}</span>
                       </div>
                     </RevealLi>
-
                   ))}
                 </ol>
               </div>,
@@ -775,7 +792,6 @@ function Portfolio() {
           </MediaSection>
         );
       })}
-
     </section>
   );
 }

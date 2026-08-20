@@ -27,8 +27,48 @@ export const Route = createFileRoute("/parcours")({
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/parcours" }],
     scripts: [
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "ProfilePage", "name": "Mon Parcours — Mathys Gautier", "description": "Parcours et CV de Mathys Gautier, journaliste et datajournaliste.", "url": "https://mathysgautier.com/parcours", "isPartOf": {"@type": "WebSite", "name": "Mathys Gautier", "url": "https://mathysgautier.com"}, "about": {"@type": "Person", "name": "Mathys Gautier", "jobTitle": "Journaliste", "url": "https://mathysgautier.com"}}) },
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Parcours", "item": "https://mathysgautier.com/parcours"}]}) },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          name: "Mon Parcours — Mathys Gautier",
+          description: "Parcours et CV de Mathys Gautier, journaliste et datajournaliste.",
+          url: "https://mathysgautier.com/parcours",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Mathys Gautier",
+            url: "https://mathysgautier.com",
+          },
+          about: {
+            "@type": "Person",
+            name: "Mathys Gautier",
+            jobTitle: "Journaliste",
+            url: "https://mathysgautier.com",
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Accueil",
+              item: "https://mathysgautier.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Parcours",
+              item: "https://mathysgautier.com/parcours",
+            },
+          ],
+        }),
+      },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(parcoursQueryOptions),
@@ -37,7 +77,9 @@ export const Route = createFileRoute("/parcours")({
       {error.message}
     </div>
   ),
-  notFoundComponent: () => <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Parcours,
 });
 
@@ -86,7 +128,9 @@ function toEntry(r: EntryRow): Entry {
     type: r.type ?? undefined,
     city: r.city ?? undefined,
     logo: r.logo_url && r.logo_alt ? { url: r.logo_url, alt: r.logo_alt } : undefined,
-    bullets: Array.isArray(r.bullets) ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string") : [],
+    bullets: Array.isArray(r.bullets)
+      ? (r.bullets as unknown[]).filter((b): b is string => typeof b === "string")
+      : [],
     href: r.href ?? undefined,
   };
 }
@@ -104,7 +148,9 @@ const parcoursQueryOptions = queryOptions({
     const [entriesRes, factsRes, categoriesRes] = await Promise.all([
       supabase
         .from("parcours_entries")
-        .select("id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order")
+        .select(
+          "id,category,period,duration,role,place,type,city,logo_url,logo_alt,bullets,href,display_order",
+        )
         .eq("is_published", true)
         .order("display_order", { ascending: true }),
       supabase
@@ -130,9 +176,20 @@ const parcoursQueryOptions = queryOptions({
 
 const FACT_SLUGS = new Set(["competences", "langues"]);
 
-function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k: string; v: string }[] }) {
+function FactBlock({
+  id,
+  title,
+  facts,
+}: {
+  id: string;
+  title: string;
+  facts: { k: string; v: string }[];
+}) {
   return (
-    <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
+    <div
+      id={id}
+      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+    >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <dl className="grid gap-8 sm:grid-cols-2">
         {facts.map((c) => {
@@ -162,13 +219,21 @@ function FactBlock({ id, title, facts }: { id: string; title: string; facts: { k
 
 function Section({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
   return (
-    <div id={id} className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]">
+    <div
+      id={id}
+      className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
+    >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
       <ol className="space-y-10">
         {entries.map((e) => (
-          <li key={`${e.role}-${e.period}`} className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8">
+          <li
+            key={`${e.role}-${e.period}`}
+            className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
+          >
             <div className="flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{e.period}</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                {e.period}
+              </p>
               {e.type && (
                 <span className="self-start rounded-full bg-copper-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
                   {e.type}
@@ -218,7 +283,8 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
 
 function Parcours() {
   const { data } = useSuspenseQuery(parcoursQueryOptions);
-  const entriesBy = (category: string) => data.entries.filter((e) => e.category === category).map(toEntry);
+  const entriesBy = (category: string) =>
+    data.entries.filter((e) => e.category === category).map(toEntry);
   const factsBy = (category: string) =>
     data.facts.filter((f) => f.category === category).map((f) => ({ k: f.label, v: f.value }));
 
@@ -236,8 +302,8 @@ function Parcours() {
             <em className="text-copper">parcours</em>
           </h1>
           <p className="mt-28 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours dans le journalisme
-            et ailleurs.
+            Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours
+            dans le journalisme et ailleurs.
           </p>
           <a
             href={cvUrl}
@@ -254,8 +320,13 @@ function Parcours() {
       </div>
 
       {/* ------- SOMMAIRE ------- */}
-      <nav aria-label="Sommaire du parcours" className="flex flex-wrap items-center gap-3 border-y border-border py-4">
-        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Sommaire</span>
+      <nav
+        aria-label="Sommaire du parcours"
+        className="flex flex-wrap items-center gap-3 border-y border-border py-4"
+      >
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+          Sommaire
+        </span>
         {sections.map((s) => (
           <a
             key={s.id}

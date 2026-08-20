@@ -25,7 +25,6 @@ export function bitrateFor(width: number, height: number, fps = MAX_VIDEO_FPS): 
   return Math.round(Math.min(1_500_000, Math.max(350_000, bits)));
 }
 
-
 /** Zone de recadrage exprimée en pixels de la source. */
 export type CropRect = { x: number; y: number; width: number; height: number };
 
@@ -61,8 +60,15 @@ export function resolveOutputSize(
   crop?: CropSpec | null,
 ): { width: number; height: number; rect: CropRect } {
   const fit = (w: number, h: number) => {
-    const scale = Math.min(1, MAX_VIDEO_WIDTH / (w || MAX_VIDEO_WIDTH), MAX_VIDEO_HEIGHT / (h || MAX_VIDEO_HEIGHT));
-    return { width: even((w || MAX_VIDEO_WIDTH) * scale), height: even((h || MAX_VIDEO_HEIGHT) * scale) };
+    const scale = Math.min(
+      1,
+      MAX_VIDEO_WIDTH / (w || MAX_VIDEO_WIDTH),
+      MAX_VIDEO_HEIGHT / (h || MAX_VIDEO_HEIGHT),
+    );
+    return {
+      width: even((w || MAX_VIDEO_WIDTH) * scale),
+      height: even((h || MAX_VIDEO_HEIGHT) * scale),
+    };
   };
   if (crop) {
     const { width, height } = fit(
@@ -74,7 +80,6 @@ export function resolveOutputSize(
   const { width, height } = fit(srcWidth, srcHeight);
   return { width, height, rect: { x: 0, y: 0, width: srcWidth, height: srcHeight } };
 }
-
 
 type FrameSink = {
   add: (source: CanvasImageSource, timestampUs: number, durationUs: number) => Promise<void>;
@@ -208,8 +213,10 @@ export async function encodeGifWithWebCodecs(
 /* ------------------------------------------------------------------ */
 
 function trackProcessorAvailable(): boolean {
-  return typeof (globalThis as unknown as { MediaStreamTrackProcessor?: unknown })
-    .MediaStreamTrackProcessor !== "undefined";
+  return (
+    typeof (globalThis as unknown as { MediaStreamTrackProcessor?: unknown })
+      .MediaStreamTrackProcessor !== "undefined"
+  );
 }
 
 /**
@@ -237,17 +244,14 @@ export async function encodeVideoWithWebCodecs(
       video.onerror = () => reject(new Error("Vidéo illisible."));
     });
 
-    const { width, height, rect } = resolveOutputSize(
-      video.videoWidth,
-      video.videoHeight,
-      crop,
-    );
+    const { width, height, rect } = resolveOutputSize(video.videoWidth, video.videoHeight, crop);
     const { canvas, ctx } = makeCanvas(width, height);
     const sink = await createWebmSink(width, height);
 
     if (trackProcessorAvailable()) {
-      const stream = (video as HTMLVideoElement & { captureStream: () => MediaStream })
-        .captureStream();
+      const stream = (
+        video as HTMLVideoElement & { captureStream: () => MediaStream }
+      ).captureStream();
       const [track] = stream.getVideoTracks();
       if (!track) throw new Error("Flux vidéo indisponible.");
       const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
@@ -317,4 +321,3 @@ export async function encodeVideoWithWebCodecs(
     URL.revokeObjectURL(objectUrl);
   }
 }
-

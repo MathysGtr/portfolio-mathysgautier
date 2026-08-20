@@ -17,14 +17,55 @@ export const Route = createFileRoute("/dataviz")({
 
       {
         property: "og:description",
-        content: "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
+        content:
+          "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
       },
       { property: "og:url", content: "https://mathysgautier.com/dataviz" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/dataviz" }],
     scripts: [
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Visualisations de données — Mathys Gautier", "description": "Datavisualisations et infographies journalistiques de Mathys Gautier.", "url": "https://mathysgautier.com/dataviz", "isPartOf": {"@type": "WebSite", "name": "Mathys Gautier", "url": "https://mathysgautier.com"}, "about": {"@type": "Person", "name": "Mathys Gautier", "jobTitle": "Journaliste", "url": "https://mathysgautier.com"}}) },
-      { type: "application/ld+json", children: JSON.stringify({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://mathysgautier.com/"}, {"@type": "ListItem", "position": 2, "name": "Dataviz", "item": "https://mathysgautier.com/dataviz"}]}) },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Visualisations de données — Mathys Gautier",
+          description: "Datavisualisations et infographies journalistiques de Mathys Gautier.",
+          url: "https://mathysgautier.com/dataviz",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Mathys Gautier",
+            url: "https://mathysgautier.com",
+          },
+          about: {
+            "@type": "Person",
+            name: "Mathys Gautier",
+            jobTitle: "Journaliste",
+            url: "https://mathysgautier.com",
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Accueil",
+              item: "https://mathysgautier.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Dataviz",
+              item: "https://mathysgautier.com/dataviz",
+            },
+          ],
+        }),
+      },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
@@ -33,14 +74,18 @@ export const Route = createFileRoute("/dataviz")({
       {error.message}
     </div>
   ),
-  notFoundComponent: () => <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>
+  ),
   component: Dataviz,
 });
 
 function ToolsRow({ tools }: { tools: string[] }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Outils utilisés</span>
+      <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
+        Outils utilisés
+      </span>
       <div className="flex flex-wrap items-center gap-2">
         {tools.map((name) => (
           <span
@@ -79,7 +124,9 @@ const datavizQueryOptions = queryOptions({
   queryFn: async (): Promise<DatavizProject[]> => {
     const { data, error } = await supabase
       .from("dataviz_projects")
-      .select("id,title,publication_type,date_label,description,tools,charts,display_order,created_at")
+      .select(
+        "id,title,publication_type,date_label,description,tools,charts,display_order,created_at",
+      )
       .eq("is_published", true)
       .order("display_order", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: true });
@@ -129,7 +176,9 @@ function Dataviz() {
             Visualisations de <em className="text-copper">données</em>
           </h1>
           <p className="mt-28 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition que les données soient publiques et accessibles ! <br /> #ViveLOpenData
+            Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de
+            belles infographies pour mieux contextualiser et expliquer des phénomènes... à condition
+            que les données soient publiques et accessibles ! <br /> #ViveLOpenData
           </p>
         </header>
       </div>
@@ -137,7 +186,9 @@ function Dataviz() {
       {projects.map((project, i) => {
         const isLast = i === projects.length - 1;
         const isFirst = i === 0;
-        const eyebrow = [project.publication_type?.toUpperCase(), project.date_label].filter(Boolean).join("\u00A0— ");
+        const eyebrow = [project.publication_type?.toUpperCase(), project.date_label]
+          .filter(Boolean)
+          .join("\u00A0— ");
         return (
           <div
             key={project.id}
@@ -146,7 +197,9 @@ function Dataviz() {
             {eyebrow && <p className="eyebrow text-copper">{eyebrow}</p>}
             <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{project.title}</h2>
             {project.description && (
-              <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">{project.description}</p>
+              <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">
+                {project.description}
+              </p>
             )}
 
             {project.tools.length > 0 && (
@@ -170,7 +223,9 @@ function Dataviz() {
                       data-external="1"
                     />
                     {chart.caption && (
-                      <figcaption className="mt-2 px-2 text-xs text-muted-foreground">{chart.caption}</figcaption>
+                      <figcaption className="mt-2 px-2 text-xs text-muted-foreground">
+                        {chart.caption}
+                      </figcaption>
                     )}
                   </figure>
                 ))}

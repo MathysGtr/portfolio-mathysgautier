@@ -165,7 +165,9 @@ export function MediaSection({
           <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">{period}</p>
         </div>
         {place && <p className="mt-2 text-sm italic text-muted-foreground">{place}</p>}
-        {intro && <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>}
+        {intro && (
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-foreground/80">{intro}</p>
+        )}
         <div
           className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-border/70"
           role="progressbar"

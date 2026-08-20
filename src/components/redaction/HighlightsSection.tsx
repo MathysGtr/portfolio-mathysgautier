@@ -285,9 +285,7 @@ function HighlightForm({
       setOptions(
         (res.data ?? []).map((r: { id: string; title: string; date: string | null }) => ({
           id: r.id,
-          label: r.date
-            ? `${r.title} — ${new Date(r.date).toLocaleDateString("fr-FR")}`
-            : r.title,
+          label: r.date ? `${r.title} — ${new Date(r.date).toLocaleDateString("fr-FR")}` : r.title,
         })),
       );
     })();
@@ -335,11 +333,7 @@ function HighlightForm({
       const blob = await res.blob();
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
       const known = ["webm", "mp4", "mov", "gif", "png", "jpg", "jpeg", "webp"];
-      const ext = known.includes(urlExt)
-        ? urlExt
-        : blob.type.startsWith("video/")
-          ? "webm"
-          : "png";
+      const ext = known.includes(urlExt) ? urlExt : blob.type.startsWith("video/") ? "webm" : "png";
       const type = blob.type || (ext === "webm" ? "video/webm" : "image/png");
       setCropFile(new File([blob], `media-actuel.${ext}`, { type }));
     } catch (err) {

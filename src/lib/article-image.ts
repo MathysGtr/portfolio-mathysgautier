@@ -84,7 +84,6 @@ export async function convertToWebp(file: File | Blob, crop?: CropSpec | null): 
   return encodeCanvasWebp(canvas);
 }
 
-
 /* --- WebP animé : muxage manuel des frames encodées par le canvas --- */
 
 function u24(value: number): number[] {
@@ -161,10 +160,7 @@ function buildAnimatedWebp(
 }
 
 /** Convertit un GIF animé en WebP animé ; retombe sur une image fixe si impossible. */
-export async function convertGifToAnimatedWebp(
-  file: File,
-  crop?: CropSpec | null,
-): Promise<Blob> {
+export async function convertGifToAnimatedWebp(file: File, crop?: CropSpec | null): Promise<Blob> {
   const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
   if (!Decoder) return convertToWebp(file, crop);
 
@@ -267,17 +263,12 @@ export async function compressVideo(
       return { blob: file, extension, contentType: file.type || "video/mp4" };
     }
 
-
     await new Promise<void>((resolve, reject) => {
       video.onloadedmetadata = () => resolve();
       video.onerror = () => reject(new Error("Vidéo illisible."));
     });
 
-    const { width, height, rect } = resolveOutputSize(
-      video.videoWidth,
-      video.videoHeight,
-      crop,
-    );
+    const { width, height, rect } = resolveOutputSize(video.videoWidth, video.videoHeight, crop);
 
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -342,10 +333,7 @@ type EncodedMedia =
  * Encode un GIF animé en vidéo WebM via WebCodecs (déterministe, frame par frame).
  * Repli sur le WebP animé si WebCodecs est indisponible.
  */
-export async function encodeGifToVideo(
-  file: File,
-  crop?: CropSpec | null,
-): Promise<EncodedMedia> {
+export async function encodeGifToVideo(file: File, crop?: CropSpec | null): Promise<EncodedMedia> {
   try {
     const encoded = await encodeGifWithWebCodecs(file, crop);
     if (encoded.blob.size < MIN_ENCODED_VIDEO_BYTES) {

@@ -81,8 +81,14 @@ export function HomeHighlights() {
   if (data.highlights.length === 0) return null;
 
   return (
-    <section aria-labelledby="highlights-title" className="mt-20 border-t border-border pt-16 max-sm:-mt-16 max-sm:pt-16">
-      <h2 id="highlights-title" className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
+    <section
+      aria-labelledby="highlights-title"
+      className="mt-20 border-t border-border pt-16 max-sm:-mt-16 max-sm:pt-16"
+    >
+      <h2
+        id="highlights-title"
+        className="font-display text-3xl tracking-tight text-foreground sm:text-4xl"
+      >
         À la une
       </h2>
       <div className="mt-8 space-y-16">
@@ -140,9 +146,9 @@ export function HomeHighlights() {
                     )}
                   </div>
                   {h.image_credit && (
-                  <figcaption className="mt-2 mb-6 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                    Crédits : {h.image_credit}
-                  </figcaption>
+                    <figcaption className="mt-2 mb-6 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                      Crédits : {h.image_credit}
+                    </figcaption>
                   )}
                 </figure>
               )}

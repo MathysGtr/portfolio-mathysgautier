@@ -56,7 +56,8 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
 function canvasToUrl(canvas: HTMLCanvasElement): Promise<string> {
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      (blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Aperçu impossible."))),
+      (blob) =>
+        blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Aperçu impossible.")),
       "image/png",
     ),
   );
@@ -143,7 +144,11 @@ function outputSize(rect: { width: number; height: number }, format: CropFormat)
   };
 }
 
-async function exportCrop(src: string, rect: { x: number; y: number; width: number; height: number }, out: { width: number; height: number }): Promise<File> {
+async function exportCrop(
+  src: string,
+  rect: { x: number; y: number; width: number; height: number },
+  out: { width: number; height: number },
+): Promise<File> {
   const img = await loadImage(src);
   const canvas = document.createElement("canvas");
   canvas.width = out.width;
@@ -283,8 +288,10 @@ export function ImageCropDialog({
         <DialogHeader>
           <DialogTitle>{animated ? "Recadrer la vidéo" : "Recadrer l’image"}</DialogTitle>
           <DialogDescription>
-            Au zoom minimum, le média est entier : zoomez seulement si vous voulez cadrer plus serré.
-            {animated && " L’aperçu est figé sur une frame ; le recadrage s’applique à toute la séquence."}
+            Au zoom minimum, le média est entier : zoomez seulement si vous voulez cadrer plus
+            serré.
+            {animated &&
+              " L’aperçu est figé sur une frame ; le recadrage s’applique à toute la séquence."}
           </DialogDescription>
         </DialogHeader>
 
@@ -306,7 +313,10 @@ export function ImageCropDialog({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-          <div ref={boxRef} className="relative h-[320px] w-full overflow-hidden rounded-md bg-muted">
+          <div
+            ref={boxRef}
+            className="relative h-[320px] w-full overflow-hidden rounded-md bg-muted"
+          >
             {src ? (
               <Cropper
                 image={src}

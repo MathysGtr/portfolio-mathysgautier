@@ -66,7 +66,13 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
       aria-hidden={ariaHidden}
       className={className}
     >
-      <track kind="captions" srcLang="fr" label="Sans dialogue" default src="data:text/vtt,WEBVTT" />
+      <track
+        kind="captions"
+        srcLang="fr"
+        label="Sans dialogue"
+        default
+        src="data:text/vtt,WEBVTT"
+      />
     </video>
   );
 }

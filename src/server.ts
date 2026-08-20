@@ -78,7 +78,11 @@ function withResponseHeaders(request: Request, response: Response): Response {
     if (cacheControl) headers.set("cache-control", cacheControl);
   }
 
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 export default {
@@ -96,4 +100,3 @@ export default {
     }
   },
 };
-
