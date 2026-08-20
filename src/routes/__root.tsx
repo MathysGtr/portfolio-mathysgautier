@@ -99,7 +99,7 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  // `frame-ancestors` est ignoré via <meta> : il est envoyé en en-tête HTTP (src/server.ts).
   "upgrade-insecure-requests",
 ].join("; ");
 

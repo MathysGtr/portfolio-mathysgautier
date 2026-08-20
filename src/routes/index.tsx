@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
 
     links: [
       { rel: "canonical", href: "https://mathysgautier.com/" },
-      { rel: "preload", as: "image", href: identiteUrl, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: identiteUrl, fetchPriority: "high" },
     ],
     scripts: [
       {
