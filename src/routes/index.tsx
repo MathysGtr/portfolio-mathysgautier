@@ -152,7 +152,7 @@ function Home() {
               />
               <figcaption className="mt-4 flex justify-between text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 <span>
-                  Crédits : <span className="font-medium text-foreground">MESSIRE OUISTITI</span>
+                  Crédits : <span className="font-medium text-foreground">DR</span>
                 </span>
                 <span>Paris — 2025</span>
               </figcaption>
