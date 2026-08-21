@@ -176,8 +176,7 @@ export async function encodeGifWithWebCodecs(
   if (!webCodecsAvailable() || !imageDecoderAvailable()) {
     throw new Error("WebCodecs indisponible.");
   }
-  const Decoder = (globalThis as unknown as { ImageDecoder: any }).ImageDecoder;
-  const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+  const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: "image/gif" });
   await decoder.tracks.ready;
   await decoder.completed;
   const track = decoder.tracks.selectedTrack;
@@ -249,14 +248,10 @@ export async function encodeVideoWithWebCodecs(
     const sink = await createWebmSink(width, height);
 
     if (trackProcessorAvailable()) {
-      const stream = (
-        video as HTMLVideoElement & { captureStream: () => MediaStream }
-      ).captureStream();
-      const [track] = stream.getVideoTracks();
+      const stream = video.captureStream?.();
+      const track = stream?.getVideoTracks()[0];
       if (!track) throw new Error("Flux vidéo indisponible.");
-      const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
-        .MediaStreamTrackProcessor;
-      const reader = new Processor({ track }).readable.getReader();
+      const reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
 
       const ended = new Promise<void>((resolve) => {
         video.onended = () => resolve();
@@ -271,7 +266,7 @@ export async function encodeVideoWithWebCodecs(
       for (;;) {
         const { done, value } = await reader.read();
         if (done || !value) break;
-        const frame = value as VideoFrame;
+        const frame = value;
         if (base === null) base = frame.timestamp;
         const tUs = frame.timestamp - base;
         if (tUs - lastKeptUs < minStepUs - 1_000) {
@@ -283,7 +278,7 @@ export async function encodeVideoWithWebCodecs(
         sink.add(canvas, tUs, Math.max(minStepUs, frame.duration ?? minStepUs));
         frame.close();
       }
-      stream.getTracks().forEach((t) => t.stop());
+      stream?.getTracks().forEach((t) => t.stop());
       return sink.finish();
     }
 

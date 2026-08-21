@@ -161,11 +161,10 @@ function buildAnimatedWebp(
 
 /** Convertit un GIF animé en WebP animé ; retombe sur une image fixe si impossible. */
 export async function convertGifToAnimatedWebp(file: File, crop?: CropSpec | null): Promise<Blob> {
-  const Decoder = (globalThis as unknown as { ImageDecoder?: any }).ImageDecoder;
-  if (!Decoder) return convertToWebp(file, crop);
+  if (typeof ImageDecoder === "undefined") return convertToWebp(file, crop);
 
   try {
-    const decoder = new Decoder({ data: await file.arrayBuffer(), type: "image/gif" });
+    const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: "image/gif" });
     await decoder.tracks.ready;
     await decoder.completed;
     const track = decoder.tracks.selectedTrack;
@@ -248,7 +247,7 @@ export async function compressVideo(
   video.playsInline = true;
 
   try {
-    if (!mimeType || typeof (video as any).captureStream !== "function") {
+    if (!mimeType || typeof video.captureStream !== "function") {
       // Recompression impossible : on ne peut pas rendre un fichier non recadré.
       if (crop) {
         throw new Error(
