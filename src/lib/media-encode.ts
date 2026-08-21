@@ -248,14 +248,10 @@ export async function encodeVideoWithWebCodecs(
     const sink = await createWebmSink(width, height);
 
     if (trackProcessorAvailable()) {
-      const stream = (
-        video as HTMLVideoElement & { captureStream: () => MediaStream }
-      ).captureStream();
-      const [track] = stream.getVideoTracks();
+      const stream = video.captureStream?.();
+      const track = stream?.getVideoTracks()[0];
       if (!track) throw new Error("Flux vidéo indisponible.");
-      const Processor = (globalThis as unknown as { MediaStreamTrackProcessor: any })
-        .MediaStreamTrackProcessor;
-      const reader = new Processor({ track }).readable.getReader();
+      const reader = new MediaStreamTrackProcessor({ track }).readable.getReader();
 
       const ended = new Promise<void>((resolve) => {
         video.onended = () => resolve();
