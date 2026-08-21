@@ -278,7 +278,7 @@ export async function encodeVideoWithWebCodecs(
         sink.add(canvas, tUs, Math.max(minStepUs, frame.duration ?? minStepUs));
         frame.close();
       }
-      stream.getTracks().forEach((t) => t.stop());
+      stream?.getTracks().forEach((t) => t.stop());
       return sink.finish();
     }
 
