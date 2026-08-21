@@ -266,7 +266,7 @@ export async function encodeVideoWithWebCodecs(
       for (;;) {
         const { done, value } = await reader.read();
         if (done || !value) break;
-        const frame = value as VideoFrame;
+        const frame = value;
         if (base === null) base = frame.timestamp;
         const tUs = frame.timestamp - base;
         if (tUs - lastKeptUs < minStepUs - 1_000) {
