@@ -247,7 +247,7 @@ export async function compressVideo(
   video.playsInline = true;
 
   try {
-    if (!mimeType || typeof (video as any).captureStream !== "function") {
+    if (!mimeType || typeof video.captureStream !== "function") {
       // Recompression impossible : on ne peut pas rendre un fichier non recadré.
       if (crop) {
         throw new Error(
