@@ -11,6 +11,8 @@ import {
   type CropSpec,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
+import { MfaSetup } from "@/components/MfaSetup";
+
 
 import { Loader2 } from "lucide-react";
 
