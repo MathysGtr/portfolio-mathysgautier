@@ -110,18 +110,22 @@ function Home() {
 
           <dl className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-8 pb-8 max-sm:pt-4 max-sm:pb-4">
             {[
-              { k: "5", v: "expériences dans les médias", to: "/parcours" as const },
-              { k: "18", v: "podcasts réalisés et en ligne", to: "/portfolio" as const },
+              { k: "5", v: "expériences dans les médias", to: "/parcours" as const, hash: "journalisme" as const },
+              { k: "18", v: "podcasts réalisés et en ligne", to: "/portfolio" as const, hash: "section-radio-germaine" as const },
               { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
               <div key={s.v} className="group">
                 <dt className="font-serif text-3xl transition-colors group-hover:text-copper">
                   <Link
                     to={s.to}
+                    hash={s.hash}
                     aria-label={`${s.k} ${s.v}`}
                     className="block micro-interactive active:scale-[0.98]"
                   >
-                    {s.k}
+                    <span className="relative">
+                      {s.k}
+                      <span className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-copper transition-transform duration-300 group-hover:scale-x-100" />
+                    </span>
                   </Link>
                 </dt>
                 <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
