@@ -97,8 +97,15 @@ export const Route = createFileRoute("/redaction/dashboard")({
     if (error || !data.user) {
       throw redirect({ to: "/redaction" });
     }
+    // Double authentification : si un facteur TOTP est enrôlé, la session doit
+    // être élevée en aal2 (code à 6 chiffres validé) pour accéder au dashboard.
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      throw redirect({ to: "/redaction" });
+    }
     return { user: data.user };
   },
+
   component: Dashboard,
 });
 
