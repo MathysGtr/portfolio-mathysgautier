@@ -198,6 +198,12 @@ function Dashboard() {
         </Button>
       </div>
 
+      <div className="mt-6">
+        <MfaSetup />
+      </div>
+
+
+
       <Tabs defaultValue="medias" className="mt-8">
         <TabsList>
           <TabsTrigger value="medias">Médias</TabsTrigger>
