@@ -15,10 +15,16 @@ function RedactionAuth() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Facteur TOTP à valider quand la 2FA est active sur le compte. */
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [code, setCode] = useState("");
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/redaction/dashboard", replace: true });
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") return;
+      navigate({ to: "/redaction/dashboard", replace: true });
     });
   }, [navigate]);
 
@@ -29,6 +35,17 @@ function RedactionAuth() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+        const { data: factors, error: fErr } = await supabase.auth.mfa.listFactors();
+        if (fErr) throw fErr;
+        const totp = factors?.totp?.find((f) => f.status === "verified");
+        if (!totp) throw new Error("Aucune application d’authentification enrôlée.");
+        setMfaFactorId(totp.id);
+        return;
+      }
+
       navigate({ to: "/redaction/dashboard", replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur inconnue");
@@ -37,59 +54,135 @@ function RedactionAuth() {
     }
   }
 
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mfaFactorId) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const { data: challenge, error: cErr } = await supabase.auth.mfa.challenge({
+        factorId: mfaFactorId,
+      });
+      if (cErr) throw cErr;
+      const { error: vErr } = await supabase.auth.mfa.verify({
+        factorId: mfaFactorId,
+        challengeId: challenge.id,
+        code: code.trim(),
+      });
+      if (vErr) throw vErr;
+      navigate({ to: "/redaction/dashboard", replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Code invalide");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCancelMfa() {
+    await supabase.auth.signOut();
+    setMfaFactorId(null);
+    setCode("");
+    setPassword("");
+  }
+
   return (
     <section className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-6 py-16">
       <p className="eyebrow text-copper">Espace privé</p>
       <h1 className="mt-4 font-serif text-4xl">Rédaction</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Connexion à l'espace de rédaction.</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {mfaFactorId
+          ? "Saisis le code à 6 chiffres de ton application d’authentification."
+          : "Connexion à l'espace de rédaction."}
+      </p>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-        <div>
-          <label
-            className="block text-xs uppercase tracking-widest text-muted-foreground"
-            htmlFor="email"
+      {mfaFactorId ? (
+        <form onSubmit={handleVerify} className="mt-8 space-y-4">
+          <div>
+            <label
+              className="block text-xs uppercase tracking-widest text-muted-foreground"
+              htmlFor="otp"
+            >
+              Code de vérification
+            </label>
+            <input
+              id="otp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm tracking-[0.4em]"
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading || code.trim().length < 6}
+            className="w-full rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
           >
-            E-mail
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label
-            className="block text-xs uppercase tracking-widest text-muted-foreground"
-            htmlFor="password"
+            {loading ? "…" : "Vérifier"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleCancelMfa()}
+            className="w-full rounded-md border border-border px-4 py-2 text-sm"
           >
-            Mot de passe
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            minLength={6}
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm"
-          />
-        </div>
+            Annuler
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <div>
+            <label
+              className="block text-xs uppercase tracking-widest text-muted-foreground"
+              htmlFor="email"
+            >
+              E-mail
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label
+              className="block text-xs uppercase tracking-widest text-muted-foreground"
+              htmlFor="password"
+            >
+              Mot de passe
+            </label>
+            <input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm"
+            />
+          </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
-        >
-          {loading ? "…" : "Se connecter"}
-        </button>
-      </form>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
+          >
+            {loading ? "…" : "Se connecter"}
+          </button>
+        </form>
+      )}
     </section>
   );
 }
+
