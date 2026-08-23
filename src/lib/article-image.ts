@@ -358,7 +358,8 @@ export async function encodeGifToVideo(file: File, crop?: CropSpec | null): Prom
 async function uploadBlob(blob: Blob, path: string, contentType: string): Promise<string> {
   const { error } = await supabase.storage
     .from(ARTICLE_IMAGES_BUCKET)
-    .upload(path, blob, { contentType, upsert: false });
+    // Les chemins sont uniques (jamais réécrits) : cache navigateur/CDN d'un an.
+    .upload(path, blob, { contentType, upsert: false, cacheControl: "31536000" });
   if (error) throw error;
 
   const { data: signed, error: signErr } = await supabase.storage
