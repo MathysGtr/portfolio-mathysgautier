@@ -215,23 +215,24 @@ function Contact() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="eyebrow mt-6">Application mail ouverte</p>
-                <p className="mt-6 font-serif text-2xl leading-snug">
-                  Il ne reste plus qu’à envoyer.
+                <p className="mt-6 font-serif text-2xl leading-snug font-bold">
+                  Une dernière étape…
                 </p>
                 <p className="mt-5 text-muted-foreground">
-                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Cliquez sur
-                  « Envoyer » depuis celui-ci pour finaliser l’envoi.
+                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Il ne reste plus qu’à cliquer sur « Envoyer » dans votre application.
                 </p>
                 <p className="mt-5 text-sm text-muted-foreground">
-                  Si rien ne se passe,{" "}
+                  Si cela ne fonctionne pas, envoyez un mail directement à{" "}
                   <a
                     href="mailto:mathys.gautier@sciencespo.fr"
                     className="text-copper underline underline-offset-4 transition-colors hover:text-copper-700"
                   >
-                    envoyez un mail directement
+                    mathys.gautier@sciencespo.fr
                   </a>
                   .
+                </p>
+                <p className="mt-5 text-sm text-muted-foreground">
+                  Je vous recontacterai d’ici peu !
                 </p>
 
                 <div className="mt-10 flex flex-col items-center gap-5">
