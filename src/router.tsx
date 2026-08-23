@@ -3,7 +3,17 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        // Les contenus changent rarement : on évite les refetch à chaque navigation.
+        staleTime: 5 * 60 * 1000,
+        // Conservé assez longtemps pour alimenter le cache persistant (24 h).
+        gcTime: 24 * 60 * 60 * 1000,
+        refetchOnWindowFocus: false,
+      },
+    },
+  });
 
   const router = createRouter({
     routeTree,
