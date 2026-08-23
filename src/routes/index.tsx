@@ -115,7 +115,7 @@ function Home() {
               { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
               <div key={s.v} className="group">
-                <dt className="font-serif text-3xl transition-colors group-hover:text-copper">
+                <dt className="font-serif text-3xl text-copper">
                   <Link
                     to={s.to}
                     hash={s.hash}
@@ -124,7 +124,7 @@ function Home() {
                   >
                     <span className="relative">
                       {s.k}
-                      <span className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-copper transition-transform duration-300 group-hover:scale-x-100" />
+                      <span className="absolute inset-x-0 -bottom-1 h-px bg-copper" />
                     </span>
                   </Link>
                 </dt>
