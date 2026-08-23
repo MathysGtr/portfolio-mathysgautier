@@ -73,7 +73,9 @@ function withResponseHeaders(request: Request, response: Response): Response {
     const cacheControl = IMMUTABLE_ASSET.test(pathname)
       ? "public, max-age=31536000, immutable"
       : contentType.includes("text/html")
-        ? "public, max-age=0, s-maxage=600, must-revalidate"
+        ? // Le CDN sert la page en cache pendant 60 s, puis continue de la servir
+          // (jusqu'à 24 h) le temps de récupérer la version fraîche en arrière-plan.
+          "public, max-age=0, s-maxage=60, stale-while-revalidate=86400, must-revalidate"
         : null;
     if (cacheControl) headers.set("cache-control", cacheControl);
   }
