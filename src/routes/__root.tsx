@@ -336,6 +336,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <QueryPersistence />
       {pathname === "/" && <IntroOverlay />}
       <Search />
       <CookieBanner />
