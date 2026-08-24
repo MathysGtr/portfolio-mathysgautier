@@ -70,13 +70,13 @@ function Home() {
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto] lg:gap-20">
         <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
           <p className="eyebrow uppercase text-copper">Datajournaliste en devenir</p>
-          <h1 className="mt-16 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+          <h1 className="mt-20 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
             <span className="italic text-copper">les données,</span>
             <br />
             pour décrypter le réel.
           </h1>
-          <p className="mt-16 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-20 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé
             en sciences sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me
             spécialise progressivement dans le datajournalisme en me formant à l’investigation,
