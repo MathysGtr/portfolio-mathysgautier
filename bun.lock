@@ -97,6 +97,7 @@
     },
   },
   "overrides": {
+    "@tanstack/query-core": "5.101.4",
     "@tanstack/router-core": "1.171.21",
     "js-yaml": "^4.3.1",
   },
