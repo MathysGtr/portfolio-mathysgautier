@@ -309,6 +309,38 @@ function SiteFooter() {
 
         <div className="my-6 border-t border-border" />
 
+        <nav aria-label="Plan du site" className="mb-6">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <li>
+              <Link to="/" className="underline-offset-4 hover:text-copper">
+                Accueil
+              </Link>
+            </li>
+            <li>
+              <Link to="/portfolio" className="underline-offset-4 hover:text-copper">
+                Mes réalisations journalistiques
+              </Link>
+            </li>
+            <li>
+              <Link to="/dataviz" className="underline-offset-4 hover:text-copper">
+                Visualisations de données
+              </Link>
+            </li>
+            <li>
+              <Link to="/parcours" className="underline-offset-4 hover:text-copper">
+                Mon parcours
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="underline-offset-4 hover:text-copper">
+                Me contacter
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <div className="my-6 border-t border-border" />
+
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="font-serif text-3xl leading-none tracking-tight">
