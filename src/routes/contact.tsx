@@ -147,6 +147,41 @@ function Contact() {
             </svg>
             <span>Me suivre sur X</span>
           </a>
+
+          <div className="mt-10 max-w-md space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <h2 className="font-serif text-lg text-foreground">Pour quels sujets m’écrire&nbsp;?</h2>
+            <p>
+              Journaliste et datajournaliste, je travaille sur des sujets qui mêlent enquête de
+              terrain et exploitation de bases de données : politiques publiques, environnement,
+              société, sport. J’interviens aussi bien pour des reportages écrits que pour des
+              formats radio, des infographies ou des visualisations interactives.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>Idées de reportage ou de sujets d’enquête à creuser ensemble.</li>
+              <li>Propositions de pige pour un média, une rédaction ou un magazine.</li>
+              <li>
+                Collaborations data : nettoyage, analyse et mise en forme de jeux de données.
+              </li>
+              <li>Interviews, interventions et questions sur mes travaux publiés.</li>
+            </ul>
+            <p>
+              Avant d’écrire, vous pouvez parcourir{" "}
+              <Link to="/portfolio" className="text-copper underline underline-offset-4">
+                mes réalisations journalistiques
+              </Link>
+              , mes{" "}
+              <Link to="/dataviz" className="text-copper underline underline-offset-4">
+                visualisations de données
+              </Link>{" "}
+              ou{" "}
+              <Link to="/parcours" className="text-copper underline underline-offset-4">
+                mon parcours professionnel
+              </Link>
+              . Le formulaire ci-contre ouvre directement votre logiciel de messagerie avec un
+              message pré-rempli ; vous pouvez aussi m’écrire par téléphone si vous préférez un
+              échange de vive voix.
+            </p>
+          </div>
         </div>
 
         {/* Séparateur : trait horizontal en mobile, vertical en desktop */}
