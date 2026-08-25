@@ -23,6 +23,55 @@ export const Route = createFileRoute("/contact")({
       { property: "og:url", content: "https://mathysgautier.com/contact" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/contact" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact — Mathys Gautier, journaliste",
+          description:
+            "Contacter Mathys Gautier, journaliste et datajournaliste : reportages, piges, collaborations data et interviews.",
+          url: "https://mathysgautier.com/contact",
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Mathys Gautier",
+            url: "https://mathysgautier.com",
+          },
+          about: {
+            "@type": "Person",
+            name: "Mathys Gautier",
+            jobTitle: "Journaliste",
+            url: "https://mathysgautier.com",
+            sameAs: [
+              "https://www.linkedin.com/in/mathys-gautier-45570a277",
+              "https://x.com/mathysgtr",
+            ],
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Accueil",
+              item: "https://mathysgautier.com/",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Contact",
+              item: "https://mathysgautier.com/contact",
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: Contact,
 });
