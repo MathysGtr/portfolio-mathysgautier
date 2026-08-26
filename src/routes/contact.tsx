@@ -43,10 +43,7 @@ export const Route = createFileRoute("/contact")({
             name: "Mathys Gautier",
             jobTitle: "Journaliste",
             url: "https://mathysgautier.com",
-            sameAs: [
-              "https://www.linkedin.com/in/mathys-gautier-45570a277",
-              "https://x.com/mathysgtr",
-            ],
+            sameAs: ["https://www.linkedin.com/in/mathys-gautier-45570a277", "https://x.com/mathysgtr"],
           },
         }),
       },
@@ -115,8 +112,8 @@ function Contact() {
             Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
           </h1>
           <p className="mt-16 max-w-md text-base leading-relaxed text-muted-foreground">
-            J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou
-            même les questions !<br />
+            J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou même les questions !
+            <br />
             Je réponds en général sous 1 à 3 jours.
           </p>
 
@@ -150,22 +147,14 @@ function Contact() {
 
           <div className="mt-10 max-w-md space-y-4 text-sm leading-relaxed text-muted-foreground">
             <h2 className="font-serif text-lg text-foreground">Pour quels sujets m’écrire&nbsp;?</h2>
-            <p>
-              Journaliste et datajournaliste, je travaille sur des sujets qui mêlent enquête de
-              terrain et exploitation de bases de données : politiques publiques, environnement,
-              société, sport. J’interviens aussi bien pour des reportages écrits que pour des
-              formats radio, des infographies ou des visualisations interactives.
-            </p>
             <ul className="list-disc space-y-1 pl-5">
-              <li>Idées de reportage ou de sujets d’enquête à creuser ensemble.</li>
-              <li>Propositions de pige pour un média, une rédaction ou un magazine.</li>
-              <li>
-                Collaborations data : nettoyage, analyse et mise en forme de jeux de données.
-              </li>
-              <li>Interviews, interventions et questions sur mes travaux publiés.</li>
+              <li>Idées de reportages ou de sujets d’enquête à creuser ensemble.</li>
+              <li>Propositions de pige pour uune rédaction.</li>
+              <li>Collaborations data : nettoyage, analyse et mise en forme de jeux de données.</li>
+              <li>Interviews, interventions et questions sur mes différents travaux publiés.</li>
             </ul>
             <p>
-              Avant d’écrire, vous pouvez parcourir{" "}
+              Avant de me contacter, vous pouvez parcourir{" "}
               <Link to="/portfolio" className="text-copper underline underline-offset-4">
                 mes réalisations journalistiques
               </Link>
@@ -177,9 +166,8 @@ function Contact() {
               <Link to="/parcours" className="text-copper underline underline-offset-4">
                 mon parcours professionnel
               </Link>
-              . Le formulaire ci-contre ouvre directement votre logiciel de messagerie avec un
-              message pré-rempli ; vous pouvez aussi m’écrire par téléphone si vous préférez un
-              échange de vive voix.
+              . Le formulaire ci-contre vous permettra, une fois rempli, d'ouvrir directement votre logiciel de
+              messagerie avec un message pré-rempli.
             </p>
           </div>
         </div>
@@ -217,8 +205,7 @@ function Contact() {
               return;
             }
 
-            const finalSubject =
-              subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
+            const finalSubject = subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
 
             const signature = `\n\n—\n${name}\nTél. : ${phone}`;
             const body = `${message}${signature}`;
@@ -299,11 +286,10 @@ function Contact() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="mt-6 font-serif text-2xl leading-snug font-bold">
-                  Une dernière étape…
-                </p>
+                <p className="mt-6 font-serif text-2xl leading-snug font-bold">Une dernière étape…</p>
                 <p className="mt-5 text-muted-foreground">
-                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Il ne reste plus qu’à cliquer sur « Envoyer » dans votre application.
+                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Il ne reste plus qu’à cliquer
+                  sur « Envoyer » dans votre application.
                 </p>
                 <p className="mt-5 text-sm text-muted-foreground">
                   Si cela ne fonctionne pas, envoyez un mail directement à{" "}
@@ -315,9 +301,7 @@ function Contact() {
                   </a>
                   .
                 </p>
-                <p className="mt-5 text-sm text-muted-foreground">
-                  Je vous recontacterai d’ici peu !
-                </p>
+                <p className="mt-5 text-sm text-muted-foreground">Je vous recontacterai d’ici peu !</p>
 
                 <div className="mt-10 flex flex-col items-center gap-5">
                   <button
