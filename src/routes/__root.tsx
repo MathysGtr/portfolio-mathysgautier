@@ -86,30 +86,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 const SUPABASE_ORIGIN = "https://onzpbltcttdgsiiyqlwj.supabase.co";
 
-/** CSP restreinte aux sources réellement utilisées (Instagram, Datawrapper, backend, polices auto-hébergées). */
-const CSP = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${import.meta.env.DEV ? " 'unsafe-eval'" : ""} https://static.cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net`,
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data:",
-  "img-src 'self' data: blob: https:",
-  `media-src 'self' data: blob: ${SUPABASE_ORIGIN}`,
-  `connect-src 'self' ${SUPABASE_ORIGIN} wss://onzpbltcttdgsiiyqlwj.supabase.co https://static.cloudflareinsights.com https://cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${import.meta.env.DEV ? " ws: http://localhost:*" : ""}`,
-  "frame-src 'self' https://www.instagram.com https://datawrapper.dwcdn.net https://open.spotify.com https://podcasts.apple.com https://embed.podcasts.apple.com",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  // `frame-ancestors` est ignoré via <meta> : il est envoyé en en-tête HTTP (src/server.ts).
-  "upgrade-insecure-requests",
-].join("; ");
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { httpEquiv: "Content-Security-Policy", content: CSP },
       { name: "author", content: "Mathys Gautier" },
       { name: "google-site-verification", content: "haHoEDbHaZ1Yp4y36VoWgEzIDT7Wx4lZJXIu_z8ktpU" },
       { property: "og:type", content: "website" },
