@@ -296,12 +296,12 @@ function Parcours() {
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
-          <p className="eyebrow text-copper">Curriculum vitæ</p>
-          <h1 className="mt-28 font-display text-5xl leading-[1.05] sm:text-6xl">
+          <p className="eyebrow text-copper mb-12">Curriculum vitæ</p>
+          <h1 className="font-display text-5xl leading-[1.05] sm:text-6xl">
             <span className="text-foreground">Mon </span>
             <em className="text-copper">parcours</em>
           </h1>
-          <p className="mt-28 max-w-2xl text-base leading-relaxed text-muted-foreground">
+          <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours
             dans le journalisme et ailleurs.
           </p>
