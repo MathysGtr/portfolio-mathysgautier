@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { buildCsp, createNonce, injectNonce } from "./lib/csp";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -52,13 +53,35 @@ const SECURITY_HEADERS: Record<string, string> = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
   "x-frame-options": "DENY",
   "cross-origin-resource-policy": "same-origin",
-  // frame-ancestors n'est pas pris en compte via <meta> : on l'envoie en en-tête.
-  "content-security-policy": "frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "cross-origin-opener-policy": "same-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 };
+
+async function withCspNonce(response: Response): Promise<Response> {
+  const contentType = response.headers.get("content-type") ?? "";
+  const nonce = createNonce();
+  const headers = new Headers(response.headers);
+  headers.set("content-security-policy", buildCsp(nonce));
+
+  if (!contentType.includes("text/html")) {
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  // Le HTML est mis en tampon pour pouvoir estampiller chaque balise inline avec le nonce.
+  const html = injectNonce(await response.text(), nonce);
+  headers.delete("content-length");
+  return new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 function withResponseHeaders(request: Request, response: Response): Response {
   const { pathname } = new URL(request.url);
@@ -92,7 +115,8 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withResponseHeaders(request, await normalizeCatastrophicSsrResponse(response));
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return withResponseHeaders(request, await withCspNonce(normalized));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
