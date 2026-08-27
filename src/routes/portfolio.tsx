@@ -10,15 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 
 /** <li> avec fondu à l'entrée dans le viewport (désactivé si prefers-reduced-motion). */
-function RevealLi({
-  id,
-  className = "",
-  children,
-}: {
-  id?: string;
-  className?: string;
-  children: ReactNode;
-}) {
+function RevealLi({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
   const { ref, className: revealClass } = useReveal<HTMLLIElement>();
   return (
     <li ref={ref} id={id} className={`${className} ${revealClass}`}>
@@ -30,9 +22,7 @@ function RevealLi({
 export const Route = createFileRoute("/portfolio")({
   head: ({ loaderData }) => {
     // Le typage du loader n'est pas encore résolu ici (référence circulaire) : on le décrit.
-    const data = loaderData as unknown as
-      | { allArticles: OutletArticle[]; outlets: MediaOutlet[] }
-      | undefined;
+    const data = loaderData as unknown as { allArticles: OutletArticle[]; outlets: MediaOutlet[] } | undefined;
     return {
       meta: [
         { title: "Mes réalisations — Mathys Gautier" },
@@ -95,9 +85,7 @@ export const Route = createFileRoute("/portfolio")({
       {error.message}
     </div>
   ),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>
-  ),
+  notFoundComponent: () => <div className="mx-auto max-w-6xl px-6 py-24 text-sm">Contenu introuvable.</div>,
   component: Portfolio,
 });
 
@@ -241,12 +229,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
               {a.mediaType === "video" ? (
                 <AutoVideo src={a.imageUrl} className="img-zoom block h-auto w-full" ariaHidden />
               ) : (
-                <img
-                  src={a.imageUrl}
-                  alt={a.imageAlt ?? ""}
-                  loading="lazy"
-                  className="img-zoom block h-auto w-full"
-                />
+                <img src={a.imageUrl} alt={a.imageAlt ?? ""} loading="lazy" className="img-zoom block h-auto w-full" />
               )}
             </div>
             {a.imageCredit && (
@@ -258,9 +241,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         )}
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
 
-        {a.coauthor && (
-          <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>
-        )}
+        {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
       </div>
       <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
         Lire l’article
@@ -302,10 +283,7 @@ const portfolioQueryOptions = queryOptions({
         .eq("is_published", true)
         .order("display_order", { ascending: true, nullsFirst: false })
         .order("created_at", { ascending: true }),
-      supabase
-        .from("media_outlets")
-        .select("slug,eyebrow,title,place,period,content_type")
-        .eq("is_published", true),
+      supabase.from("media_outlets").select("slug,eyebrow,title,place,period,content_type").eq("is_published", true),
     ]);
     if (articlesRes.error) throw articlesRes.error;
     if (igRes.error) throw igRes.error;
@@ -440,15 +418,9 @@ function Portfolio() {
     const maxDate = (o: MediaOutlet): string => {
       const types = o.content_type ?? [];
       const dates: string[] = [
-        ...(types.includes("articles")
-          ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date)
-          : []),
-        ...(types.includes("instagram")
-          ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date)
-          : []),
-        ...(types.includes("podcast")
-          ? allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date)
-          : []),
+        ...(types.includes("articles") ? allArticles.filter((a) => a.outlet === o.slug).map((a) => a.date) : []),
+        ...(types.includes("instagram") ? allChroniques.filter((c) => c.outlet === o.slug).map((c) => c.date) : []),
+        ...(types.includes("podcast") ? allEpisodes.filter((e) => e.outlet === o.slug).map((e) => e.date) : []),
       ].filter(Boolean);
       if (dates.length === 0) return "";
       return dates.reduce((a, b) => (a > b ? a : b));
@@ -484,20 +456,17 @@ function Portfolio() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper mb-12">Portfolio</p>
+            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">Portfolio</p>
             <h1 className="mt-12 font-display text-5xl leading-[1.02] sm:text-6xl">
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes
-              productions parues !
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes productions parues !
             </p>
           </div>
 
           <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
-            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">
-              Ils m’ont accueilli
-            </p>
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m’ont accueilli</p>
             <ul className="mt-6 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
@@ -533,9 +502,7 @@ function Portfolio() {
 
       {/* ------- FILTRES ------- */}
       <div className="relative sm:sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-          Filtre
-        </span>
+        <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
         {filterBtn("all", "Tout", "border-foreground bg-foreground text-background")}
         {filterBtn(
           "fav",
@@ -579,11 +546,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                         {inSection("Articles").map((a) => (
-                          <RevealLi
-                            key={a.href}
-                            id={articleAnchorId(a.href)}
-                            className="scroll-mt-24"
-                          >
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
                         ))}
@@ -601,11 +564,7 @@ function Portfolio() {
                     ) : (
                       <ul className="mt-4 grid gap-px sm:grid-cols-2">
                         {inSection("Dossiers").map((a) => (
-                          <RevealLi
-                            key={a.href}
-                            id={articleAnchorId(a.href)}
-                            className="scroll-mt-24"
-                          >
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
                         ))}
@@ -615,9 +574,7 @@ function Portfolio() {
                 </>
               ) : (
                 <div className="mt-10">
-                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">
-                    Articles
-                  </p>
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-muted-foreground">Articles</p>
                   {listSorted.length === 0 ? (
                     <p className="mt-4 text-sm italic text-muted-foreground">
                       Aucun article ne correspond à ce filtre.
@@ -625,11 +582,7 @@ function Portfolio() {
                   ) : (
                     <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
                       {listSorted.map((a) => (
-                        <RevealLi
-                          key={a.href}
-                          id={articleAnchorId(a.href)}
-                          className="scroll-mt-24"
-                        >
+                        <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                           <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                         </RevealLi>
                       ))}
@@ -649,10 +602,7 @@ function Portfolio() {
               <div key="instagram" className="mt-10 grid gap-10 lg:grid-cols-2">
                 {list.map((v) => (
                   <Reveal key={v.reelUrl}>
-                    <article
-                      className="flex flex-col gap-4"
-                      onPointerDown={() => recordContentView("instagram", v.id)}
-                    >
+                    <article className="flex flex-col gap-4" onPointerDown={() => recordContentView("instagram", v.id)}>
                       <div className="flex justify-center">
                         <InstagramEmbed url={v.reelUrl} title={v.title} />
                       </div>
@@ -748,9 +698,7 @@ function Portfolio() {
                             </span>
                           )}
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                          {ep.excerpt}
-                        </p>
+                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{ep.excerpt}</p>
                       </div>
                       <div className="hidden shrink-0 flex-col items-end gap-1 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground sm:flex">
                         <span>{ep.duration}</span>
