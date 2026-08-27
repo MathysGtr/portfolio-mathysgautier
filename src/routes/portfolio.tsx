@@ -457,7 +457,7 @@ function Portfolio() {
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
             <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">Portfolio</p>
-            <h1 className="!mt-12 font-display text-5xl leading-[1.02] sm:text-6xl">
+            <h1 className="mt-12 font-display text-5xl leading-[1.02] sm:text-6xl">
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
