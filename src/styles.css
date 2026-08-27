@@ -445,3 +445,14 @@ video:not([controls])::-webkit-media-controls-start-playback-button {
     transform: none !important;
   }
 }
+
+/* === ESPACEMENT GARANTI ENTRE EYEBROW ET H1 === */
+.eyebrow + h1 {
+  margin-top: 3rem !important; /* 48px */
+}
+
+/* Espacement entre h1 et description */
+h1 + p:not(.eyebrow) {
+  margin-top: 4rem !important; /* 64px */
+}
+
