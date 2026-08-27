@@ -3,6 +3,16 @@ const SUPABASE_WS = "wss://onzpbltcttdgsiiyqlwj.supabase.co";
 
 const IS_DEV = import.meta.env.DEV;
 
+/** Domaines de scripts tiers explicitement autorisés (plus de `https:` générique). */
+const SCRIPT_HOSTS = [
+  "https://www.instagram.com",
+  "https://*.instagram.com",
+  "https://*.cdninstagram.com",
+  "https://datawrapper.dwcdn.net",
+  "https://static.cloudflareinsights.com",
+  "https://cloudflareinsights.com",
+].join(" ");
+
 /** Génère un nonce aléatoire (base64) pour la requête courante. */
 export function createNonce(): string {
   const bytes = new Uint8Array(16);
