@@ -23,7 +23,7 @@ export function createNonce(): string {
 export function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https: ${IS_DEV ? "'unsafe-eval' " : ""}`.trim(),
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_HOSTS} ${IS_DEV ? "'unsafe-eval' " : ""}`.trim(),
     `style-src 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' data:",
