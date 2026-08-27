@@ -9,15 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Home,
-  Newspaper,
-  FolderOpen,
-  BarChart3,
-  Route as RouteIcon,
-  Mail,
-  type LucideIcon,
-} from "lucide-react";
+import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type LucideIcon } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -36,13 +28,8 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <p className="eyebrow">Erreur 404</p>
         <h1 className="mt-4 font-serif text-6xl">Introuvable</h1>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Cette page n’existe pas ou a été déplacée.
-        </p>
-        <Link
-          to="/"
-          className="nav-link mt-8 inline-block text-sm tracking-wide micro-interactive active:scale-95"
-        >
+        <p className="mt-4 text-sm text-muted-foreground">Cette page n’existe pas ou a été déplacée.</p>
+        <Link to="/" className="nav-link mt-8 inline-block text-sm tracking-wide micro-interactive active:scale-95">
           Retour à l’accueil
         </Link>
       </div>
@@ -62,9 +49,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
       <div className="max-w-md text-center">
         <p className="eyebrow">Erreur</p>
         <h1 className="mt-4 font-serif text-4xl">Un incident est survenu</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Rafraîchissez la page ou revenez à l’accueil.
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground">Rafraîchissez la page ou revenez à l’accueil.</p>
         <div className="mt-6 flex justify-center gap-4 text-sm">
           <button
             onClick={() => {
@@ -130,13 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
         <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
-        <link
-          rel="stylesheet"
-          href={appCss}
-          media="print"
-          data-async-css=""
-          suppressHydrationWarning
-        />
+        <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
@@ -283,42 +262,10 @@ function SiteFooter() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-6xl px-6 pt-10 pb-6">
         <p className="max-w-3xl text-xs leading-relaxed text-muted-foreground">
-          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la différence de R,
-          Python ou encore des logiciels de tableur — ce site a été créé à partir de l’intelligence
-          artificielle (Lovable) et d’une série de prompts.
+          N’ayant pas l’ambition de « maîtriser » le CSS et le JavaScript — à la différence de R, Python ou encore des
+          logiciels de tableur — ce site a été créé à partir de l’intelligence artificielle (Lovable) et d’une série de
+          prompts.
         </p>
-
-        <div className="my-6 border-t border-border" />
-
-        <nav aria-label="Plan du site" className="mb-6">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
-            <li>
-              <Link to="/" className="underline-offset-4 hover:text-copper">
-                Accueil
-              </Link>
-            </li>
-            <li>
-              <Link to="/portfolio" className="underline-offset-4 hover:text-copper">
-                Mes réalisations journalistiques
-              </Link>
-            </li>
-            <li>
-              <Link to="/dataviz" className="underline-offset-4 hover:text-copper">
-                Visualisations de données
-              </Link>
-            </li>
-            <li>
-              <Link to="/parcours" className="underline-offset-4 hover:text-copper">
-                Mon parcours
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" className="underline-offset-4 hover:text-copper">
-                Me contacter
-              </Link>
-            </li>
-          </ul>
-        </nav>
 
         <div className="my-6 border-t border-border" />
 
