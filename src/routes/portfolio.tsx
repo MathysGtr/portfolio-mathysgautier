@@ -452,26 +452,24 @@ function Portfolio() {
       {label}
     </button>
   );
-
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
+      <div className="relative rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div className="pt-12">
-            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">Portfolio</p>
-            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl">
+          <header className="max-w-3xl">
+            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper mb-12">Portfolio</p>
+            <h1 className="mt-12 font-display text-5xl leading-[1.02] sm:text-6xl">
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts...
+              Du datajournalisme aux podcasts : une liste (presque) exhaustive de mes différentes productions parues !
             </p>
-          </div>
-
-          <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
-            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m’ont accueilli</p>
+          </header>
+          <div className="flex flex-col justify-center lg:row-start-1">
+            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m'ont accueilli</p>
             <ul className="mt-6 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               {[
                 { alt: "Le Parisien", href: "#section-parisien" },
@@ -504,7 +502,6 @@ function Portfolio() {
           </div>
         </div>
       </div>
-
       {/* ------- FILTRES ------- */}
       <div className="relative sm:sticky top-0 z-30 mt-10 -mx-6 flex flex-wrap items-center gap-3 border-y border-border bg-background/95 px-6 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <span className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Filtre</span>
