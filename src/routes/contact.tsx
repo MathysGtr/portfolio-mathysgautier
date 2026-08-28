@@ -285,20 +285,20 @@ function Contact() {
               <div className="max-w-sm rounded-2xl border border-border bg-background p-10 text-center shadow-lg">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
                   <Check className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <p className="mb-6">Une dernière étape…</p>
-                <p className="mb-6">
-                  Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Il ne reste plus qu’à cliquer
-                  sur « Envoyer » dans votre application.
-                </p>
-                <p className="mb-6">
-                  Si cela ne fonctionne pas, envoyez un mail directement à{" "}
-                  <a href="mailto:mathys.gautier@sciencespo.fr" className="underline border-b border-foreground">
-                    mathys.gautier@sciencespo.fr
-                  </a>
-                  .
-                </p>
-                <p>Je vous recontacterai d’ici peu !</p>
+                <div className="space-y-6 text-center">
+  <p className="font-semibold">Une dernière étape…</p>
+  <p>
+    Votre logiciel de messagerie s’est ouvert avec le message pré-rempli.
+    Il ne reste plus qu’à cliquer sur « Envoyer » dans votre application.
+  </p>
+  <p>
+    Si cela ne fonctionne pas, envoyez un mail directement à{" "}
+    <a href="mailto:mathys.gautier@sciencespo.fr" className="underline" style={{ textDecoration: 'underline' }}>
+      mathys.gautier@sciencespo.fr
+    </a>.
+  </p>
+  <p>Je vous recontacterai d’ici peu !</p>
+</div>
                 <div className="mt-10 flex flex-col items-center gap-5">
                   <button
                     type="button"
