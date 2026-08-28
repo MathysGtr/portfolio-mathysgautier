@@ -460,16 +460,15 @@ function Portfolio() {
         <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div className="pt-12">
+          <div>
             <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">Portfolio</p>
-            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl">
+            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl" style={{ marginTop: "3rem" }}>
               Mes <em className="text-copper">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
               Du datajournalisme aux podcasts...
             </p>
           </div>
-
           <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
             <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m’ont accueilli</p>
             <ul className="mt-6 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
