@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import Fuse from "fuse.js";
-import { Search as SearchIcon } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -20,8 +19,6 @@ import {
   type SearchEntry,
 } from "@/data/search-index";
 
-const OPEN_EVENT = "mg:open-search";
-
 const CATEGORY_ORDER: ReadonlyArray<SearchCategory> = [
   "Pages",
   "Articles",
@@ -30,16 +27,15 @@ const CATEGORY_ORDER: ReadonlyArray<SearchCategory> = [
   "Projets",
 ];
 
-function isTextInputActive(): boolean {
-  const el = document.activeElement as HTMLElement | null;
-  if (!el) return false;
-  const tag = el.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return el.isContentEditable;
-}
-export function Search() {
+export default function SearchDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const setOpen = onOpenChange;
   const [query, setQuery] = useState("");
   const [remote, setRemote] = useState<SearchEntry[]>([]);
 
@@ -58,23 +54,6 @@ export function Search() {
       cancelled = true;
     };
   }, [open, remote.length]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        if (isTextInputActive() && !open) return;
-        e.preventDefault();
-        setOpen((v) => !v);
-      }
-    };
-    const onOpen = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener(OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener(OPEN_EVENT, onOpen);
-    };
-  }, [open]);
 
   const entries = useMemo(() => [...STATIC_PAGES, ...remote], [remote]);
 
