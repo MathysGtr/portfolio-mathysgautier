@@ -11,7 +11,6 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ContentType } from "@/lib/content-views";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 type Range = "30d" | "1y" | "5y";
 
@@ -201,22 +200,18 @@ export function ContentViewsCell({
                 <Loader2 className="h-4 w-4 animate-spin" />
               </div>
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11 }}
-                    interval={range === "30d" ? 4 : range === "1y" ? 6 : 5}
-                  />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip
-                    labelFormatter={(l) => `${l}`}
-                    formatter={(v) => [`${v ?? 0}`, "vues"]}
-                  />
-                  <Bar dataKey="count" fill="var(--copper)" radius={[2, 2, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div>
+                }
+              >
+                <ViewsChart
+                  series={series}
+                  interval={range === "30d" ? 4 : range === "1y" ? 6 : 5}
+                />
+              </Suspense>
             )}
           </div>
         </DialogContent>
