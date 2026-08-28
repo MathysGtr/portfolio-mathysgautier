@@ -386,7 +386,12 @@ function Portfolio() {
   const applyEpisodeFilter = (list: Episode[]) => {
     let out = list;
     if (hasFav) out = out.filter((ep) => ep.favorite);
-    if (filters.has("premium") && !filters.has("gratuit")) return [];
+
+    // Masquer les podcasts UNIQUEMENT si Premium est activé SEUL
+    if (filters.has("premium") && !filters.has("gratuit")) {
+      return [];
+    }
+
     return out;
   };
 
@@ -595,7 +600,12 @@ function Portfolio() {
         }
 
         // ---- INSTAGRAM ----
-        if (types.includes("instagram") && !hasFav && !filters.has("premium")) {
+        if (types.includes("instagram") && !hasFav) {
+          // Masquer les chroniques UNIQUEMENT si Premium est activé SEUL
+          if (filters.has("premium") && !filters.has("gratuit")) {
+            return null;
+          }
+
           const list = allChroniques.filter((c) => c.outlet === o.slug);
           if (list.length > 0) {
             blocks.push(
