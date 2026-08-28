@@ -298,7 +298,6 @@ function Contact() {
     </a>.
   </p>
   <p>Je vous recontacterai d’ici peu !</p>
-</div>
                 <div className="mt-10 flex flex-col items-center gap-5">
                   <button
                     type="button"
