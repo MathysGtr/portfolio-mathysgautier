@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,8 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import type { ContentType } from "@/lib/content-views";
+
+const ViewsChart = lazy(() => import("@/components/redaction/ViewsChart"));
 
 type Range = "30d" | "1y" | "5y";
 

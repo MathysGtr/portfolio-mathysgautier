@@ -10,8 +10,10 @@ import {
   type ArticleMediaKind,
   type CropSpec,
 } from "@/lib/article-image";
-import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
-import { MfaSetup } from "@/components/MfaSetup";
+const ImageCropDialog = lazy(() =>
+  import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
+);
+const MfaSetup = lazy(() => import("@/components/MfaSetup").then((m) => ({ default: m.MfaSetup })));
 
 
 import { Loader2 } from "lucide-react";
@@ -56,7 +58,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ParcoursSection } from "@/components/redaction/ParcoursSection";
+const ParcoursSection = lazy(() =>
+  import("@/components/redaction/ParcoursSection").then((m) => ({ default: m.ParcoursSection })),
+);
 import { ContentViewsCell } from "@/components/redaction/ContentViews";
 import { HighlightsSection } from "@/components/redaction/HighlightsSection";
 
@@ -199,7 +203,9 @@ function Dashboard() {
       </div>
 
       <div className="mt-6">
-        <MfaSetup />
+        <Suspense fallback={null}>
+          <MfaSetup />
+        </Suspense>
       </div>
 
 
@@ -241,7 +247,9 @@ function Dashboard() {
           <ProjetsSection />
         </TabsContent>
         <TabsContent value="parcours" className="mt-6">
-          <ParcoursSection />
+          <Suspense fallback={null}>
+            <ParcoursSection />
+          </Suspense>
         </TabsContent>
         <TabsContent value="highlights" className="mt-6">
           <HighlightsSection />
@@ -1080,6 +1088,7 @@ function ArticleForm({
             )}
             {imageError && <p className="text-xs text-destructive">{imageError}</p>}
 
+            <Suspense fallback={null}>
             <ImageCropDialog
               file={cropFile}
               onCancel={() => setCropFile(null)}
@@ -1088,6 +1097,7 @@ function ArticleForm({
                 await uploadPicked(result.file, result.kind === "media" ? result.crop : null);
               }}
             />
+            </Suspense>
 
             {form.image_url && (
               <div className="grid gap-4 sm:grid-cols-2">
