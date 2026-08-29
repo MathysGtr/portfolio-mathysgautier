@@ -151,12 +151,12 @@ function Projets() {
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
-        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
-          <p className="eyebrow text-copper mb-12">L’envers du décor</p>
+          <p className="eyebrow text-ocean mb-12">L’envers du décor</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Projets, <em className="text-copper">brouillons</em> &amp; ratures
+            Projets, <em className="text-ocean">brouillons</em> &amp; ratures
           </h1>
           <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Sont rassemblées ici mes productions réalisées en dehors des rédactions&nbsp;: exercices
@@ -183,7 +183,7 @@ function Projets() {
             key={projet.id}
             className="mt-10 rounded-3xl border border-border bg-paper p-6 sm:p-10 shadow-[0_10px_40px_-24px_rgba(28,42,63,0.25)]"
           >
-            {projet.theme && <p className="eyebrow text-copper">{projet.theme.toUpperCase()}</p>}
+            {projet.theme && <p className="eyebrow text-ocean">{projet.theme.toUpperCase()}</p>}
             <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{projet.title}</h2>
             {projet.description && (
               <p className="mt-6 max-w-3xl text-muted-foreground whitespace-pre-line">

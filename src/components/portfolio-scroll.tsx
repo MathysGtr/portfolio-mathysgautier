@@ -67,12 +67,12 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
 
 /** Échelle de bleus du site : du palier le plus clair au plus soutenu. */
 const ACCENT_STEPS = [
-  "var(--copper-200)",
-  "var(--copper-300)",
-  "var(--copper-400)",
-  "var(--copper-500)",
-  "var(--copper-600)",
-  "var(--copper-700)",
+  "var(--ocean-200)",
+  "var(--ocean-300)",
+  "var(--ocean-400)",
+  "var(--ocean-500)",
+  "var(--ocean-600)",
+  "var(--ocean-700)",
 ] as const;
 
 export function accentForIndex(index: number): string {

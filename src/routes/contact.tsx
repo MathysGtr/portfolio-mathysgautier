@@ -107,9 +107,9 @@ function Contact() {
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-16">
         <div>
-          <p className="eyebrow text-copper mb-12">Contact</p>
+          <p className="eyebrow text-ocean mb-12">Contact</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Une piste, <em className="text-copper">une idée,</em> un projet&nbsp;?
+            Une piste, <em className="text-ocean">une idée,</em> un projet&nbsp;?
           </h1>
           <p className="mt-16 max-w-md text-base leading-relaxed text-muted-foreground">
             J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou même les questions !
@@ -121,7 +121,7 @@ function Contact() {
             href="https://www.linkedin.com/in/mathys-gautier-45570a277"
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-6 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
+            className="group mt-6 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-ocean hover:text-ocean hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
           >
             <svg
               aria-hidden
@@ -137,7 +137,7 @@ function Contact() {
             href="https://x.com/mathysgtr?s=11"
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-4 ml-0 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-copper hover:text-copper hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)] sm:ml-3"
+            className="group mt-4 ml-0 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-ocean hover:text-ocean hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)] sm:ml-3"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-current">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z" />
@@ -155,15 +155,15 @@ function Contact() {
             </ul>
             <p>
               Avant de me contacter, vous pouvez parcourir{" "}
-              <Link to="/portfolio" className="text-copper underline underline-offset-4">
+              <Link to="/portfolio" className="text-ocean underline underline-offset-4">
                 mes réalisations journalistiques
               </Link>
               , mes{" "}
-              <Link to="/dataviz" className="text-copper underline underline-offset-4">
+              <Link to="/dataviz" className="text-ocean underline underline-offset-4">
                 visualisations de données
               </Link>{" "}
               ou{" "}
-              <Link to="/parcours" className="text-copper underline underline-offset-4">
+              <Link to="/parcours" className="text-ocean underline underline-offset-4">
                 mon parcours professionnel
               </Link>
               . Le formulaire ci-contre vous permettra, une fois rempli, d'ouvrir directement votre logiciel de
@@ -274,7 +274,7 @@ function Contact() {
             <Button
               type="submit"
               isLoading={isLoading}
-              className="w-full rounded-full bg-copper px-6 py-3 text-sm text-paper hover:bg-copper-700"
+              className="w-full rounded-full bg-ocean px-6 py-3 text-sm text-paper hover:bg-ocean-700"
             >
               Envoyer
             </Button>
@@ -283,7 +283,7 @@ function Contact() {
           {sent && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/95 p-8 backdrop-blur-sm animate-in fade-in duration-300">
               <div className="max-w-sm rounded-2xl border border-border bg-background p-10 text-center shadow-lg">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-copper/10 text-copper">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ocean/10 text-ocean">
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div className="mt-6 space-y-6 text-center text-sm text-muted-foreground">
@@ -329,7 +329,7 @@ function Contact() {
 }
 
 function RequiredMark() {
-  return <span className="ml-0.5 text-copper">*</span>;
+  return <span className="ml-0.5 text-ocean">*</span>;
 }
 
 function Field({

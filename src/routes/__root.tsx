@@ -174,7 +174,7 @@ function SiteHeader() {
                 className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
-                  className: "text-copper bg-copper-50",
+                  className: "text-ocean bg-ocean-50",
                 }}
               >
                 {item.label}
@@ -206,7 +206,7 @@ function SiteHeader() {
                   className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
                   activeOptions={{ exact: item.to === "/" }}
                   activeProps={{
-                    className: "text-copper bg-copper-50",
+                    className: "text-ocean bg-ocean-50",
                   }}
                 >
                   <Icon className="h-4 w-4" strokeWidth={1.75} />
@@ -243,7 +243,7 @@ function SiteHeader() {
                 className="flex h-11 w-11 items-center justify-center rounded-full text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
-                  className: "text-copper bg-copper-50",
+                  className: "text-ocean bg-ocean-50",
                 }}
               >
                 <Icon className="h-5 w-5" strokeWidth={1.75} />
@@ -274,7 +274,7 @@ function SiteFooter() {
           <div>
             <p className="font-serif text-3xl leading-none tracking-tight">
               <span className="font-light text-foreground/70">Mathys</span>{" "}
-              <em className="font-semibold not-italic text-copper">Gautier</em>
+              <em className="font-semibold not-italic text-ocean">Gautier</em>
             </p>
           </div>
           <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">

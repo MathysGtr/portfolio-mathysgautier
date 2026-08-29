@@ -202,7 +202,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <span className="flex items-center gap-2">
             {a.dateLabel}
             {isNew && (
-              <span className="rounded-full bg-copper px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.2em] text-paper">
+              <span className="rounded-full bg-ocean px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.2em] text-paper">
                 Nouveau
               </span>
             )}
@@ -243,7 +243,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
 
         {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
       </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-copper group-hover:underline">
+      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-ocean group-hover:underline">
         Lire l’article
       </p>
     </a>
@@ -457,13 +457,13 @@ function Portfolio() {
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       {/* ------- COVER ------- */}
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
-        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-copper">Portfolio</p>
+            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-ocean">Portfolio</p>
             <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl" style={{ marginTop: "3rem" }}>
-              Mes <em className="text-copper">réalisations</em>
+              Mes <em className="text-ocean">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
               Du datajournalisme aux podcasts...
@@ -480,13 +480,13 @@ function Portfolio() {
                 { alt: "France Télévisions", href: "/parcours#journalisme" },
               ].map((l, i, arr) => (
                 <li key={l.alt} className="flex items-center gap-x-4">
-                  <span aria-hidden className="inline text-copper-500 sm:hidden">
+                  <span aria-hidden className="inline text-ocean-500 sm:hidden">
                     •
                   </span>
                   <a
                     href={l.href}
                     aria-label={`Aller à la section ${l.alt}`}
-                    className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-copper sm:text-xl"
+                    className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
                   >
                     <span className="border-b border-border transition group-hover:border-muted-foreground">
                       {l.alt}

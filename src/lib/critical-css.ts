@@ -7,14 +7,14 @@
 export const CRITICAL_CSS = `
 :root{
 --paper:oklch(0.96 0.012 85);--ink:oklch(0.26 0.045 258);
---copper:oklch(0.525 0.1146 238.7);--rule:oklch(0.86 0.015 80);
+--ocean:oklch(0.525 0.1146 238.7);--rule:oklch(0.86 0.015 80);
 --background:var(--paper);--foreground:var(--ink);--border:var(--rule);
 --font-sans:"Manrope Variable","Manrope",ui-sans-serif,system-ui,sans-serif;
 --font-serif:"EB Garamond Variable","EB Garamond","Times New Roman",serif;
 --font-display:"Cormorant Garamond Variable","Cormorant Garamond","Times New Roman",serif;
 }
 html.dark{--paper:oklch(0.21 0.03 258);--ink:oklch(0.95 0.008 85);
---copper:oklch(0.74 0.115 238.7);--rule:oklch(0.34 0.022 258);}
+--ocean:oklch(0.74 0.115 238.7);--rule:oklch(0.34 0.022 258);}
 *,*::before,*::after{box-sizing:border-box}
 html{font-family:var(--font-sans);-webkit-font-smoothing:antialiased;line-height:1.5}
 body{margin:0;background-color:var(--background);color:var(--foreground);

@@ -235,7 +235,7 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
                 {e.period}
               </p>
               {e.type && (
-                <span className="self-start rounded-full bg-copper-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-copper">
+                <span className="self-start rounded-full bg-ocean-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-ocean">
                   {e.type}
                 </span>
               )}
@@ -246,7 +246,7 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
                 {e.href ? (
                   <a
                     href={e.href}
-                    className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-copper"
+                    className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-ocean"
                   >
                     {e.role}
                   </a>
@@ -293,13 +293,13 @@ function Parcours() {
   return (
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-24">
       <div className="relative mb-8 overflow-hidden rounded-3xl border border-border bg-background">
-        <div className="absolute inset-x-0 top-0 h-px bg-copper" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-copper" aria-hidden />
+        <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
-          <p className="eyebrow text-copper mb-12">Curriculum vitæ</p>
+          <p className="eyebrow text-ocean mb-12">Curriculum vitæ</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
             <span className="text-foreground">Mon </span>
-            <em className="text-copper">parcours</em>
+            <em className="text-ocean">parcours</em>
           </h1>
           <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours
@@ -308,12 +308,12 @@ function Parcours() {
           <a
             href={cvUrl}
             download="CV-Mathys-Gautier.pdf"
-            className="group mt-6 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-copper"
+            className="group mt-6 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-ocean"
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             <span className="relative">
               Télécharger le CV
-              <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+              <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
             </span>
           </a>
         </header>
