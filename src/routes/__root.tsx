@@ -21,6 +21,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
 import { QueryPersistence } from "@/components/QueryPersistence";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
