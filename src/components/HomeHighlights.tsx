@@ -100,7 +100,7 @@ export function HomeHighlights() {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-copper"
+              className="transition-colors hover:text-ocean"
             >
               {h.title}
             </a>
@@ -110,7 +110,7 @@ export function HomeHighlights() {
           return (
             <article key={h.id} className="flex flex-col items-center space-y-10 text-center">
               <div className="flex flex-col items-center">
-                <span className="rounded-full border border-copper/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-copper">
+                <span className="rounded-full border border-ocean/50 px-2.5 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-ocean">
                   {label}
                 </span>
                 <h3 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">{title}</h3>

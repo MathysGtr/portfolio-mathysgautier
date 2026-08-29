@@ -97,7 +97,7 @@ export function IntroOverlay() {
           e.stopPropagation();
           dismiss();
         }}
-        className="absolute top-4 right-4 z-10 rounded-full border border-foreground/10 bg-paper/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-foreground/70 backdrop-blur-sm transition-colors hover:bg-paper hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-copper"
+        className="absolute top-4 right-4 z-10 rounded-full border border-foreground/10 bg-paper/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-foreground/70 backdrop-blur-sm transition-colors hover:bg-paper hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean"
       >
         Passer l’intro
       </button>
@@ -105,7 +105,7 @@ export function IntroOverlay() {
       {videoFailed ? (
         <div className="flex flex-col items-center gap-4" role="status">
           <span
-            className="h-12 w-12 animate-spin rounded-full border-2 border-foreground/20 border-t-copper"
+            className="h-12 w-12 animate-spin rounded-full border-2 border-foreground/20 border-t-ocean"
             aria-hidden
           />
           <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">

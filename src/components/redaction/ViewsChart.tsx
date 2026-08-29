@@ -11,7 +11,7 @@ export default function ViewsChart({ series, interval }: { series: ViewsPoint[];
         <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={interval} />
         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
         <Tooltip labelFormatter={(l) => `${l}`} formatter={(v) => [`${v ?? 0}`, "vues"]} />
-        <Bar dataKey="count" fill="var(--copper)" radius={[2, 2, 0, 0]} />
+        <Bar dataKey="count" fill="var(--ocean)" radius={[2, 2, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -87,7 +87,7 @@ function RedactionAuth() {
 
   return (
     <section className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-6 py-16">
-      <p className="eyebrow text-copper">Espace privé</p>
+      <p className="eyebrow text-ocean">Espace privé</p>
       <h1 className="mt-4 font-serif text-4xl">Rédaction</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {mfaFactorId

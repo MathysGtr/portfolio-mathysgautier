@@ -69,10 +69,10 @@ function Home() {
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto] lg:gap-20">
         <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
-          <p className="eyebrow uppercase text-copper mb-12">Datajournaliste en devenir</p>
+          <p className="eyebrow uppercase text-ocean mb-12">Datajournaliste en devenir</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
-            <span className="italic text-copper">les données,</span>
+            <span className="italic text-ocean">les données,</span>
             <br />
             pour décrypter le réel.
           </h1>
@@ -86,7 +86,7 @@ function Home() {
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
             <Link
               to="/portfolio"
-              className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-copper-700 px-6 py-3 font-semibold text-paper shadow-sm hover:bg-copper-800 sm:w-auto"
+              className="micro-button group inline-flex w-full items-center justify-center rounded-full bg-ocean-700 px-6 py-3 font-semibold text-paper shadow-sm hover:bg-ocean-800 sm:w-auto"
               style={{ color: "var(--paper)" }}
             >
               Voir les articles parus
@@ -103,7 +103,7 @@ function Home() {
             >
               <span className="relative">
                 Prendre contact
-                <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-copper transition-transform duration-300 group-hover:scale-x-75" />
+                <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
               </span>
             </Link>
           </div>
@@ -115,7 +115,7 @@ function Home() {
               { k: "1000+", v: "lignes de code sur RStudio", to: "/dataviz" as const },
             ].map((s) => (
               <div key={s.v} className="group">
-                <dt className="font-serif text-3xl text-copper">
+                <dt className="font-serif text-3xl text-ocean">
                   <Link
                     to={s.to}
                     hash={s.hash}
@@ -124,7 +124,7 @@ function Home() {
                   >
                     <span className="relative">
                       {s.k}
-                      <span className="absolute inset-x-0 -bottom-1 h-px bg-copper" />
+                      <span className="absolute inset-x-0 -bottom-1 h-px bg-ocean" />
                     </span>
                   </Link>
                 </dt>

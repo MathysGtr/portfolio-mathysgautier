@@ -34,17 +34,17 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-rule: var(--rule);
-  --color-copper: var(--copper);
-  --color-copper-50: var(--copper-50);
-  --color-copper-100: var(--copper-100);
-  --color-copper-200: var(--copper-200);
-  --color-copper-300: var(--copper-300);
-  --color-copper-400: var(--copper-400);
-  --color-copper-500: var(--copper-500);
-  --color-copper-600: var(--copper-600);
-  --color-copper-700: var(--copper-700);
-  --color-copper-800: var(--copper-800);
-  --color-copper-900: var(--copper-900);
+  --color-ocean: var(--ocean);
+  --color-ocean-50: var(--ocean-50);
+  --color-ocean-100: var(--ocean-100);
+  --color-ocean-200: var(--ocean-200);
+  --color-ocean-300: var(--ocean-300);
+  --color-ocean-400: var(--ocean-400);
+  --color-ocean-500: var(--ocean-500);
+  --color-ocean-600: var(--ocean-600);
+  --color-ocean-700: var(--ocean-700);
+  --color-ocean-800: var(--ocean-800);
+  --color-ocean-900: var(--ocean-900);
   --color-stone: var(--stone);
   /* Titres et titres de section : EB Garamond (serif) */
   --font-serif: "EB Garamond Variable", "EB Garamond", "Times New Roman", serif;
@@ -63,19 +63,19 @@
   --ink: oklch(0.26 0.045 258);       /* bleu nuit #1c2a3f */
 
   /* Échelle d'accent (bleu #1979ac = palier 600) */
-  --copper-50: oklch(0.972 0.014 238.7);
-  --copper-100: oklch(0.938 0.03 238.7);
-  --copper-200: oklch(0.882 0.055 238.7);
-  --copper-300: oklch(0.808 0.082 238.7);
-  --copper-400: oklch(0.716 0.102 238.7);
-  --copper-500: oklch(0.632 0.112 238.7);
+  --ocean-50: oklch(0.972 0.014 238.7);
+  --ocean-100: oklch(0.938 0.03 238.7);
+  --ocean-200: oklch(0.882 0.055 238.7);
+  --ocean-300: oklch(0.808 0.082 238.7);
+  --ocean-400: oklch(0.716 0.102 238.7);
+  --ocean-500: oklch(0.632 0.112 238.7);
   /* Légèrement assombri par rapport à #1979ac pour atteindre 4.5:1 sur l'ivoire (WCAG AA) */
-  --copper-600: oklch(0.525 0.1146 238.7);
-  --copper-700: oklch(0.468 0.1 238.7);
-  --copper-800: oklch(0.386 0.082 238.7);
-  --copper-900: oklch(0.31 0.064 238.7);
+  --ocean-600: oklch(0.525 0.1146 238.7);
+  --ocean-700: oklch(0.468 0.1 238.7);
+  --ocean-800: oklch(0.386 0.082 238.7);
+  --ocean-900: oklch(0.31 0.064 238.7);
 
-  --copper: var(--copper-600);
+  --ocean: var(--ocean-600);
   --stone: oklch(0.487 0.018 255);    /* gris pierre assombri : 4.5:1 sur l'ivoire */
   --rule: oklch(0.86 0.015 80);
 
@@ -91,13 +91,13 @@
   --secondary-foreground: var(--ink);
   --muted: oklch(0.93 0.015 80);
   --muted-foreground: var(--stone);
-  --accent: var(--copper);
+  --accent: var(--ocean);
   --accent-foreground: var(--paper);
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: var(--paper);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--copper);
+  --ring: var(--ocean);
   color-scheme: light;
 }
 
@@ -107,18 +107,18 @@
   --paper: oklch(0.21 0.028 258);     /* bleu nuit profond */
   --ink: oklch(0.95 0.008 85);        /* ivoire */
 
-  --copper-50: oklch(0.28 0.045 238.7);
-  --copper-100: oklch(0.33 0.06 238.7);
-  --copper-200: oklch(0.4 0.075 238.7);
-  --copper-300: oklch(0.48 0.09 238.7);
-  --copper-400: oklch(0.57 0.105 238.7);
-  --copper-500: oklch(0.66 0.115 238.7);
-  --copper-600: oklch(0.74 0.115 238.7);
-  --copper-700: oklch(0.8 0.1 238.7);
-  --copper-800: oklch(0.86 0.08 238.7);
-  --copper-900: oklch(0.92 0.05 238.7);
+  --ocean-50: oklch(0.28 0.045 238.7);
+  --ocean-100: oklch(0.33 0.06 238.7);
+  --ocean-200: oklch(0.4 0.075 238.7);
+  --ocean-300: oklch(0.48 0.09 238.7);
+  --ocean-400: oklch(0.57 0.105 238.7);
+  --ocean-500: oklch(0.66 0.115 238.7);
+  --ocean-600: oklch(0.74 0.115 238.7);
+  --ocean-700: oklch(0.8 0.1 238.7);
+  --ocean-800: oklch(0.86 0.08 238.7);
+  --ocean-900: oklch(0.92 0.05 238.7);
 
-  --copper: var(--copper-600);
+  --ocean: var(--ocean-600);
   --stone: oklch(0.74 0.015 255);     /* gris clair lisible sur fond sombre */
   --rule: oklch(0.34 0.022 258);
 
@@ -134,13 +134,13 @@
   --secondary-foreground: var(--ink);
   --muted: oklch(0.27 0.03 258);
   --muted-foreground: var(--stone);
-  --accent: var(--copper);
+  --accent: var(--ocean);
   --accent-foreground: oklch(0.18 0.03 258);
   --destructive: oklch(0.62 0.19 27);
   --destructive-foreground: oklch(0.18 0.03 258);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--copper);
+  --ring: var(--ocean);
 }
 
 html {
@@ -411,7 +411,7 @@ video:not([controls])::-webkit-media-controls-start-playback-button {
     left: 0;
     width: 0;
     height: 1.5px;
-    background-color: var(--copper);
+    background-color: var(--ocean);
     transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .nav-link:hover::after,
@@ -427,7 +427,7 @@ video:not([controls])::-webkit-media-controls-start-playback-button {
   .focus-ring:focus-visible {
     box-shadow:
       0 0 0 2px var(--background),
-      0 0 0 4px var(--copper);
+      0 0 0 4px var(--ocean);
   }
 
   /* Images : zoom contenu dans un conteneur masqué */

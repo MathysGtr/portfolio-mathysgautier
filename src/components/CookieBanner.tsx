@@ -60,7 +60,7 @@ export function CookieBanner() {
                 type="checkbox"
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-copper"
+                className="mt-1 h-4 w-4 accent-ocean"
                 aria-label="Autoriser la mesure d’audience"
               />
             </label>
@@ -87,7 +87,7 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => decide(preferences ? analytics : true)}
-            className="rounded-full bg-copper px-5 py-2 text-paper transition-colors hover:bg-copper-700"
+            className="rounded-full bg-ocean px-5 py-2 text-paper transition-colors hover:bg-ocean-700"
           >
             {preferences ? "Enregistrer" : "Tout accepter"}
           </button>
