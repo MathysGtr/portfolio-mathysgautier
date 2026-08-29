@@ -315,7 +315,6 @@ function RootComponent() {
         {!hideChrome && <SiteFooter />}
       </div>
       <Toaster />
-      <Outlet />
     </QueryClientProvider>
   );
 }
