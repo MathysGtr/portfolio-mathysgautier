@@ -17,6 +17,7 @@ import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as RedactionIndexRouteImport } from './routes/redaction/index'
 import { Route as RedactionDashboardRouteImport } from './routes/redaction/dashboard'
+import { Route as ApiPublicTrackViewRouteImport } from './routes/api/public/track-view'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const RedactionDashboardRoute = RedactionDashboardRouteImport.update({
   path: '/redaction/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTrackViewRoute = ApiPublicTrackViewRouteImport.update({
+  id: '/api/public/track-view',
+  path: '/api/public/track-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/projets': typeof ProjetsRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
+  '/api/public/track-view': typeof ApiPublicTrackViewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/projets': typeof ProjetsRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction': typeof RedactionIndexRoute
+  '/api/public/track-view': typeof ApiPublicTrackViewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/projets': typeof ProjetsRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
+  '/api/public/track-view': typeof ApiPublicTrackViewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/projets'
     | '/redaction/dashboard'
     | '/redaction/'
+    | '/api/public/track-view'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/projets'
     | '/redaction/dashboard'
     | '/redaction'
+    | '/api/public/track-view'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/projets'
     | '/redaction/dashboard'
     | '/redaction/'
+    | '/api/public/track-view'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   ProjetsRoute: typeof ProjetsRoute
   RedactionDashboardRoute: typeof RedactionDashboardRoute
   RedactionIndexRoute: typeof RedactionIndexRoute
+  ApiPublicTrackViewRoute: typeof ApiPublicTrackViewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedactionDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/track-view': {
+      id: '/api/public/track-view'
+      path: '/api/public/track-view'
+      fullPath: '/api/public/track-view'
+      preLoaderRoute: typeof ApiPublicTrackViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjetsRoute: ProjetsRoute,
   RedactionDashboardRoute: RedactionDashboardRoute,
   RedactionIndexRoute: RedactionIndexRoute,
+  ApiPublicTrackViewRoute: ApiPublicTrackViewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
