@@ -37,8 +37,6 @@ export type CropSpec = {
 
 export type EncodedVideo = { blob: Blob; extension: string; contentType: string };
 
-const VP9_CODEC = "vp09.00.10.08";
-const VP8_CODEC = "vp8";
 
 export function webCodecsAvailable(): boolean {
   const g = globalThis as unknown as { VideoEncoder?: unknown; VideoFrame?: unknown };
