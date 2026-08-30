@@ -340,7 +340,7 @@ const portfolioQueryOptions = queryOptions({
 function Portfolio() {
   const [filters, setFilters] = useState<ReadonlySet<Exclude<Filter, "all">>>(new Set());
   const { data } = useSuspenseQuery(portfolioQueryOptions);
-  const { outlets, allArticles, parisien, citoyens, allChroniques, allEpisodes } = data;
+  const { outlets, allArticles, allChroniques, allEpisodes } = data;
 
   const hasFav = filters.has("fav");
   const accessFilters = (["gratuit", "premium"] as const).filter((f) => filters.has(f));
