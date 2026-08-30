@@ -1,4 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
 import { hasAnalyticsConsent } from "@/lib/consent";
 
 const STORAGE_KEY = "content-views-session";
@@ -33,15 +32,19 @@ export function recordContentView(contentType: ContentType, contentId: string | 
   if (ids.has(key)) return;
   ids.add(key);
   persist(ids);
-  void supabase
-    .from("content_views")
-    .insert({ content_id: contentId, content_type: contentType })
-    .then(({ error }) => {
-      if (error) {
-        // Échec : on autorise une nouvelle tentative plus tard dans la session.
-        const current = seen();
-        current.delete(key);
-        persist(current);
-      }
+  void fetch("/api/public/track-view", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ contentId, contentType }),
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+    })
+    .catch(() => {
+      // Échec (erreur réseau ou limite de débit) : on autorise une nouvelle
+      // tentative plus tard dans la session.
+      const current = seen();
+      current.delete(key);
+      persist(current);
     });
 }
