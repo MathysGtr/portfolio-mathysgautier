@@ -33,10 +33,12 @@ export async function allowRequest(
 ): Promise<boolean> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const rpc = supabaseAdmin.rpc as unknown as (
-      fn: string,
-      args: Record<string, unknown>,
-    ) => Promise<{ data: boolean | null; error: unknown }>;
+    const rpc = (
+      supabaseAdmin.rpc as unknown as (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: boolean | null; error: unknown }>
+    ).bind(supabaseAdmin);
     const { data, error } = await rpc("consume_rate_limit", {
       _bucket: `${scope}:${clientIp(request)}`,
       _limit: limit,
