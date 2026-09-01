@@ -1,6 +1,7 @@
 /**
  * Gestion du consentement RGPD (stockage local, aucun cookie tiers).
  * Catégories : "necessary" (toujours actif) et "analytics" (mesure d'audience interne).
+ * Le consentement expire au bout de 13 mois (recommandation CNIL).
  */
 
 export type ConsentCategories = {
@@ -13,6 +14,8 @@ export type ConsentState = ConsentCategories & { date: string; version: number }
 const STORAGE_KEY = "mg-cookie-consent";
 export const CONSENT_VERSION = 1;
 export const CONSENT_EVENT = "mg-consent-change";
+/** Durée de validité du consentement : 13 mois. */
+export const CONSENT_MAX_AGE_MS = 13 * 30 * 24 * 60 * 60 * 1000;
 
 export function readConsent(): ConsentState | null {
   if (typeof window === "undefined") return null;
@@ -21,10 +24,17 @@ export function readConsent(): ConsentState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ConsentState>;
     if (parsed?.version !== CONSENT_VERSION) return null;
+    const date = typeof parsed.date === "string" ? parsed.date : new Date().toISOString();
+    const age = Date.now() - new Date(date).getTime();
+    if (!Number.isFinite(age) || age > CONSENT_MAX_AGE_MS) {
+      // Consentement périmé : on le supprime pour redemander l'accord.
+      window.localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
     return {
       necessary: true,
       analytics: Boolean(parsed.analytics),
-      date: typeof parsed.date === "string" ? parsed.date : new Date().toISOString(),
+      date,
       version: CONSENT_VERSION,
     };
   } catch {
