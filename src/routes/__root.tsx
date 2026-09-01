@@ -16,7 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CRITICAL_CSS } from "../lib/critical-css";
 import { Search, SearchButton } from "@/components/Search";
 import { IntroOverlay } from "@/components/IntroOverlay";
-import { CookieBanner } from "@/components/CookieBanner";
+import { CookieBanner, CookiePreferencesButton } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
@@ -281,7 +281,12 @@ function SiteFooter() {
             INVESTIGATION · DATA · VISUALISATION
           </p>
         </div>
-        <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
+        <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <nav aria-label="Liens légaux" className="flex flex-wrap items-center gap-4">
+            <Link to="/mentions-legales">Mentions légales</Link>
+            <Link to="/confidentialite">Politique de confidentialité</Link>
+            <CookiePreferencesButton className="underline underline-offset-4 transition-colors hover:text-foreground" />
+          </nav>
           <p>© {new Date().getFullYear()} — Tous droits réservés</p>
         </div>
       </div>
