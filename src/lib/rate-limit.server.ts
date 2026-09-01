@@ -22,7 +22,22 @@ export function clientIp(request: Request): string {
 }
 
 /**
- * Incrémente le compteur pour `scope` + IP.
+ * RGPD : l'adresse IP n'est jamais stockée en clair. On conserve uniquement une
+ * empreinte irréversible (SHA-256 salé), purgée automatiquement au bout d'une heure.
+ */
+async function hashedIp(request: Request): Promise<string> {
+  const salt =
+    process.env["RATE_LIMIT_SALT"] || process.env["SUPABASE_SERVICE_ROLE_KEY"] || "mg-rate-limit";
+  const bytes = new TextEncoder().encode(`${salt}:${clientIp(request)}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 32);
+}
+
+/**
+ * Incrémente le compteur pour `scope` + empreinte IP.
  * Renvoie `true` si la requête est autorisée, `false` si la limite est atteinte.
  * En cas d'erreur de base, on laisse passer (fail-open) pour ne pas casser le site.
  */
@@ -40,7 +55,7 @@ export async function allowRequest(
       ) => Promise<{ data: boolean | null; error: unknown }>
     ).bind(supabaseAdmin);
     const { data, error } = await rpc("consume_rate_limit", {
-      _bucket: `${scope}:${clientIp(request)}`,
+      _bucket: `${scope}:${await hashedIp(request)}`,
       _limit: limit,
       _window_seconds: windowSeconds,
     });
