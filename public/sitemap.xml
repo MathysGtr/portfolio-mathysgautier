@@ -37,4 +37,18 @@
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
+  <!-- Mentions légales -->
+  <url>
+    <loc>https://mathysgautier.com/mentions-legales</loc>
+    <lastmod>2026-09-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <!-- Politique de confidentialité -->
+  <url>
+    <loc>https://mathysgautier.com/confidentialite</loc>
+    <lastmod>2026-09-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>
