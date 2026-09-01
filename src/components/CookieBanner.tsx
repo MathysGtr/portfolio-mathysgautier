@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 
-import { CONSENT_EVENT, readConsent, saveConsent } from "@/lib/consent";
+import { CONSENT_EVENT, readConsent, resetConsent, saveConsent } from "@/lib/consent";
+
+/**
+ * Bouton de révocation/gestion du consentement : réaffiche le bandeau.
+ */
+export function CookiePreferencesButton({ className = "" }: { className?: string }) {
+  return (
+    <button type="button" onClick={() => resetConsent()} className={className}>
+      Gérer mes cookies
+    </button>
+  );
+}
 
 /**
  * Banner de consentement RGPD, auto-hébergé (aucun script tiers, compatible CSP stricte).
@@ -37,7 +48,8 @@ export function CookieBanner() {
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Ce site n’utilise que des données strictement nécessaires à son fonctionnement, ainsi
           qu’une mesure d’audience interne (nombre de consultations des contenus), désactivée tant
-          que vous ne l’avez pas acceptée. Aucun cookie publicitaire, aucun traceur tiers.
+          que vous ne l’avez pas acceptée. Aucun cookie publicitaire, aucun traceur tiers. Votre
+          choix est conservé 13 mois et reste modifiable à tout moment.
         </p>
 
         {preferences && (
@@ -45,7 +57,15 @@ export function CookieBanner() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="font-medium text-foreground">Strictement nécessaires</p>
-                <p className="text-muted-foreground">Indispensables à l’affichage du site.</p>
+                <p className="text-muted-foreground">
+                  Indispensables à l’affichage du site, stockés dans votre navigateur uniquement :
+                </p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+                  <li>préférence de thème clair/sombre ;</li>
+                  <li>mémorisation de ce choix de consentement (13 mois) ;</li>
+                  <li>cache de navigation des contenus (affichage plus rapide) ;</li>
+                  <li>animation d’introduction déjà vue (session en cours).</li>
+                </ul>
               </div>
               <span className="whitespace-nowrap text-muted-foreground">Toujours actifs</span>
             </div>
@@ -53,7 +73,8 @@ export function CookieBanner() {
               <span>
                 <span className="block font-medium text-foreground">Mesure d’audience</span>
                 <span className="text-muted-foreground">
-                  Comptage anonyme des contenus consultés.
+                  Comptage anonyme des contenus consultés, sans adresse IP ni identifiant de
+                  visiteur.
                 </span>
               </span>
               <input
