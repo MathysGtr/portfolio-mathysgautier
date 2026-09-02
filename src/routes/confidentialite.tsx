@@ -28,7 +28,7 @@ function Confidentialite() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <p className="eyebrow">RGPD</p>
       <h1 className="mt-12 font-serif text-5xl">Politique de confidentialité</h1>
-      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <p className="mb-20 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Ce site est conçu pour fonctionner avec le minimum de données personnelles : aucun compte,
         aucune publicité, aucun traceur publicitaire, aucun service d’analyse tiers.
       </p>
