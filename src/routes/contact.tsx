@@ -210,7 +210,7 @@ function Contact() {
 
             const finalSubject = subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
 
-            const signature = `\n\n—\n${name}\nTél. : ${phone}`;
+            const signature = `\n\n—\n${name}\nTél. : ${phoneRaw}`;
             const body = `${message}${signature}`;
 
             const mailto =
