@@ -307,7 +307,10 @@ function Contact() {
                   </p>
                   <p>
                     Si cela ne fonctionne pas, envoyez un mail directement à{" "}
-                    <a href="mailto:mathys.gautier@sciencespo.fr" className="underline">
+                    <a
+                      href="mailto:mathys.gautier@sciencespo.fr"
+                      className="text-ocean underline underline-offset-4 decoration-ocean decoration-2"
+                    >
                       mathys.gautier@sciencespo.fr
                     </a>
                     .
