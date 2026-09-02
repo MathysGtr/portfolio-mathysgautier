@@ -226,7 +226,15 @@ function Contact() {
         >
           <div className="space-y-6">
             <Field label="Nom et prénom" name="name" type="text" required error={errors.name} />
-            <Field label="Téléphone" name="phone" type="tel" required error={errors.phone} />
+            <Field
+              label="Téléphone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              pattern="[\d\s\-\.\+\(\)]{7,}"
+              required
+              error={errors.phone}
+            />
 
             <div>
               <label className="eyebrow" htmlFor="subject">
