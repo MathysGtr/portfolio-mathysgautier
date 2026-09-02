@@ -69,15 +69,7 @@ function Confidentialite() {
           </div>
         </section>
 
-        <section>
-          <h2 className="font-serif text-2xl">Journalisation technique et anti-abus</h2>
-          <p className="mt-3 text-muted-foreground">
-            Pour empêcher les abus sur les points d’entrée publics, le serveur calcule une empreinte
-            irréversible (SHA-256 avec sel secret) de l’adresse IP appelante. L’adresse IP elle-même
-            n’est jamais stockée, et les empreintes sont automatiquement supprimées au bout d’une
-            heure. Base légale : intérêt légitime à la sécurité du site.
-          </p>
-        </section>
+
 
         <section>
           <h2 className="font-serif text-2xl">Contenus tiers intégrés</h2>
