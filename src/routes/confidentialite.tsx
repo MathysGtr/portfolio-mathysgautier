@@ -15,7 +15,7 @@ export const Route = createFileRoute("/confidentialite")({
       {
         property: "og:description",
         content:
-          "Cookies, mesure d’audience interne, journalisation technique et droits RGPD sur mathysgautier.com.",
+          "Cookies, mesure d’audience interne et droits RGPD sur mathysgautier.com.",
       },
       { name: "robots", content: "index, follow" },
     ],
