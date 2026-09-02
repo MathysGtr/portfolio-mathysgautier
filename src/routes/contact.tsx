@@ -347,6 +347,8 @@ function Field({
   label,
   name,
   type,
+  inputMode,
+  pattern,
   required,
   value,
   onChange,
@@ -355,6 +357,8 @@ function Field({
   label: string;
   name: string;
   type: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  pattern?: string;
   required?: boolean;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -369,6 +373,8 @@ function Field({
         id={name}
         name={name}
         type={type}
+        inputMode={inputMode}
+        pattern={pattern}
         required={required}
         value={value}
         onChange={onChange}
