@@ -183,7 +183,7 @@ function Contact() {
             setIsLoading(true);
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
-            const phone = String(formData.get("phone") ?? "").trim();
+            const phoneRaw = String(formData.get("phone") ?? "").trim();
             const subjectValue = String(formData.get("subject") ?? "");
             const subjectOther = String(formData.get("subject_other") ?? "").trim();
             const message = String(formData.get("message") ?? "").trim();
@@ -192,8 +192,11 @@ function Contact() {
             if (name.length === 0) {
               newErrors.name = "Veuillez saisir votre nom et prénom.";
             }
-            if (phone.length === 0) {
+            const phoneDigits = phoneRaw.replace(/\D/g, "");
+            if (phoneRaw.length === 0) {
               newErrors.phone = "Veuillez saisir votre numéro de téléphone.";
+            } else if (!/^[\d\s\-\.\+\(\)]{7,}$/.test(phoneRaw) || phoneDigits.length < 7) {
+              newErrors.phone = "Le numéro doit contenir au moins 7 chiffres.";
             }
             if (message.length <= 30) {
               newErrors.message = "Le message doit contenir plus de 30 caractères.";
