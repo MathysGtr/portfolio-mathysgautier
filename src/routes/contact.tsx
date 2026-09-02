@@ -183,7 +183,7 @@ function Contact() {
             setIsLoading(true);
             const formData = new FormData(e.currentTarget);
             const name = String(formData.get("name") ?? "").trim();
-            const phone = String(formData.get("phone") ?? "").trim();
+            const phoneRaw = String(formData.get("phone") ?? "").trim();
             const subjectValue = String(formData.get("subject") ?? "");
             const subjectOther = String(formData.get("subject_other") ?? "").trim();
             const message = String(formData.get("message") ?? "").trim();
@@ -192,8 +192,11 @@ function Contact() {
             if (name.length === 0) {
               newErrors.name = "Veuillez saisir votre nom et prénom.";
             }
-            if (phone.length === 0) {
+            const phoneDigits = phoneRaw.replace(/\D/g, "");
+            if (phoneRaw.length === 0) {
               newErrors.phone = "Veuillez saisir votre numéro de téléphone.";
+            } else if (!/^[\d\s\-\.\+\(\)]{7,}$/.test(phoneRaw) || phoneDigits.length < 7) {
+              newErrors.phone = "Le numéro doit contenir au moins 7 chiffres.";
             }
             if (message.length <= 30) {
               newErrors.message = "Le message doit contenir plus de 30 caractères.";
@@ -207,7 +210,7 @@ function Contact() {
 
             const finalSubject = subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
 
-            const signature = `\n\n—\n${name}\nTél. : ${phone}`;
+            const signature = `\n\n—\n${name}\nTél. : ${phoneRaw}`;
             const body = `${message}${signature}`;
 
             const mailto =
@@ -223,7 +226,15 @@ function Contact() {
         >
           <div className="space-y-6">
             <Field label="Nom et prénom" name="name" type="text" required error={errors.name} />
-            <Field label="Téléphone" name="phone" type="tel" required error={errors.phone} />
+            <Field
+              label="Téléphone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              pattern="[\d\s\-\.\+\(\)]{7,}"
+              required
+              error={errors.phone}
+            />
 
             <div>
               <label className="eyebrow" htmlFor="subject">
@@ -336,6 +347,8 @@ function Field({
   label,
   name,
   type,
+  inputMode,
+  pattern,
   required,
   value,
   onChange,
@@ -344,6 +357,8 @@ function Field({
   label: string;
   name: string;
   type: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  pattern?: string;
   required?: boolean;
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -358,6 +373,8 @@ function Field({
         id={name}
         name={name}
         type={type}
+        inputMode={inputMode}
+        pattern={pattern}
         required={required}
         value={value}
         onChange={onChange}
