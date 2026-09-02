@@ -26,7 +26,7 @@ function MentionsLegales() {
     <div className="mx-auto max-w-3xl px-6 py-16">
       <p className="eyebrow">Informations légales</p>
       <h1 className="mt-12 font-serif text-5xl">Mentions légales</h1>
-      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <p className="mb-20 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Informations relatives à l’éditeur, à l’hébergement et aux conditions d’utilisation de ce
         site personnel, conformément à la loi pour la confiance dans l’économie numérique (LCEN).
       </p>
