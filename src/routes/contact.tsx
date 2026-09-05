@@ -43,7 +43,7 @@ export const Route = createFileRoute("/contact")({
             name: "Mathys Gautier",
             jobTitle: "Journaliste",
             url: "https://mathysgautier.com",
-            sameAs: ["https://www.linkedin.com/in/mathys-gautier-45570a277", "https://x.com/mathysgtr"],
+            sameAs: ["https://www.linkedin.com/in/mathys-gautier", "https://x.com/mathysgtr"],
           },
         }),
       },
