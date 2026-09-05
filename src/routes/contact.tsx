@@ -118,7 +118,7 @@ function Contact() {
           </p>
 
           <a
-            href="https://www.linkedin.com/in/mathys-gautier-45570a277"
+            href="https://www.linkedin.com/in/mathys-gautier"
             target="_blank"
             rel="noopener noreferrer"
             className="group mt-6 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-ocean hover:text-ocean hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)]"
