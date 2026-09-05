@@ -72,9 +72,9 @@ function Home() {
           <p className="eyebrow uppercase text-ocean mb-12">Datajournaliste en devenir</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
             Fouiller et croiser <br />
-            <span className="italic text-ocean">les données, pour</span>
+            <span className="italic text-ocean">les données,</span>
             <br />
-            mieux décrypter le réel.
+            pour décrypter le réel.
           </h1>
           <p className="mt-16 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé
