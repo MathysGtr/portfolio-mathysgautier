@@ -1,0 +1,1 @@
+DROP POLICY "Authenticated can record a view" ON public.content_views;
