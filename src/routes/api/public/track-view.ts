@@ -26,6 +26,29 @@ export const Route = createFileRoute("/api/public/track-view")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+        // On n'enregistre une vue que pour un contenu réellement publié :
+        // un identifiant inventé ne peut donc pas gonfler les compteurs.
+        const table = {
+          article: "articles",
+          instagram: "instagram_posts",
+          podcast: "podcast_episodes",
+        }[parsed.contentType] as "articles" | "instagram_posts" | "podcast_episodes";
+
+        const { data: content } = await supabaseAdmin
+          .from(table)
+          .select("id")
+          .eq("id", parsed.contentId)
+          .eq("is_published", true)
+          .maybeSingle();
+
+        if (!content) {
+          return new Response(JSON.stringify({ error: "Contenu introuvable" }), {
+            status: 404,
+            headers: { "content-type": "application/json", "cache-control": "no-store" },
+          });
+        }
+
         const { error } = await supabaseAdmin
           .from("content_views")
           .insert({ content_id: parsed.contentId, content_type: parsed.contentType });
