@@ -115,13 +115,16 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <style dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
+        {/* Le nonce CSP est ajouté au HTML par le serveur (src/server.ts) après le rendu :
+            React ne le connaît pas, d'où `suppressHydrationWarning` pour éviter un
+            décalage d'hydratation (et le re-rendu client qui effacerait le nonce). */}
+        <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
         <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
       </head>
       <body>
         {children}
