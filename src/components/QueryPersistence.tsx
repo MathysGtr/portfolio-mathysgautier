@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { dehydrate, hydrate, useQueryClient } from "@tanstack/react-query";
 
 const CACHE_KEY = "mg-query-cache";
