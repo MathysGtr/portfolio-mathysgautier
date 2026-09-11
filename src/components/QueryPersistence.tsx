@@ -30,7 +30,9 @@ function isPersistedQueryCache(value: unknown): value is PersistedQueryCache {
 export function QueryPersistence() {
   const queryClient = useQueryClient();
 
-  useEffect(() => {
+  // useLayoutEffect : la restauration a lieu AVANT le premier affichage,
+  // ce qui évite tout changement visuel tardif après le rendu initial.
+  useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -43,7 +45,14 @@ export function QueryPersistence() {
           persisted.buster === CACHE_BUSTER &&
           Date.now() - persisted.timestamp <= CACHE_MAX_AGE
         ) {
-          hydrate(queryClient, persisted.state);
+          // On ne restaure que les requêtes absentes du cache : les données
+          // fraîches du rendu serveur ne sont jamais écrasées par du cache local.
+          const cache = queryClient.getQueryCache();
+          const state = {
+            ...persisted.state,
+            queries: (persisted.state.queries ?? []).filter((query) => !cache.get(query.queryHash)),
+          };
+          hydrate(queryClient, state);
         } else {
           window.localStorage.removeItem(CACHE_KEY);
         }
