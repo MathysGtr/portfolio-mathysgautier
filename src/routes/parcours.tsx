@@ -218,62 +218,82 @@ function FactBlock({
 }
 
 function Section({ id, title, entries }: { id: string; title: string; entries: Entry[] }) {
+  const groups = entries.reduce<{ place: string; entries: Entry[] }[]>((result, entry) => {
+    const existingGroup = result.find((group) => group.place === entry.place);
+    if (existingGroup) {
+      existingGroup.entries.push(entry);
+    } else {
+      result.push({ place: entry.place, entries: [entry] });
+    }
+    return result;
+  }, []);
+
   return (
     <div
       id={id}
       className="grid scroll-mt-24 gap-8 border-t border-border py-12 lg:grid-cols-[240px_1fr]"
     >
       <h2 className="font-serif text-3xl leading-tight">{title}</h2>
-      <ol className="space-y-10">
-        {entries.map((e) => (
-          <li
-            key={`${e.role}-${e.period}`}
-            className="grid gap-3 sm:grid-cols-[180px_1fr] sm:gap-8"
-          >
-            <div className="flex flex-col gap-3">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                {e.period}
-              </p>
-              {e.type && (
-                <span className="self-start rounded-full bg-ocean-50 px-3 py-1 text-xs uppercase tracking-[0.18em] text-ocean">
-                  {e.type}
-                </span>
-              )}
-            </div>
+      <ol className="space-y-14">
+        {groups.map((group) => (
+          <li key={group.place}>
+            <h3 className="font-serif text-2xl font-semibold leading-tight text-foreground">
+              {group.place}
+            </h3>
 
-            <div>
-              <h3 className="font-serif text-xl leading-snug">
-                {e.href ? (
-                  <a
-                    href={e.href}
-                    className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-ocean"
-                  >
-                    {e.role}
-                  </a>
-                ) : (
-                  e.role
-                )}
-              </h3>
-              {e.place && (
-                <p className="mt-2 text-sm italic text-muted-foreground">
-                  {e.place}
-                  {e.city && <span className="not-italic"> — {e.city}</span>}
-                </p>
-              )}
+            <ol className="relative mt-7 ml-1 space-y-10 border-l border-ocean/35 pl-7 sm:ml-3 sm:pl-10">
+              {group.entries.map((e) => (
+                <li key={`${e.role}-${e.period}`} className="relative">
+                  <span
+                    aria-hidden
+                    className="absolute top-2 -left-[2.05rem] h-2 w-2 rounded-full bg-ocean ring-4 ring-background sm:-left-[2.8rem]"
+                  />
 
-              {e.bullets.length > 0 && (
-                <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
-                  {e.bullets.map((b, i) => (
-                    <li key={i}>
-                      <span
-                        className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
-                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(b) }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                    <h4 className="font-serif text-xl leading-snug">
+                      {e.href ? (
+                        <a
+                          href={e.href}
+                          className="font-[inherit] underline decoration-muted-foreground underline-offset-4 transition hover:text-ocean"
+                        >
+                          {e.role}
+                        </a>
+                      ) : (
+                        e.role
+                      )}
+                    </h4>
+                    <p className="shrink-0 text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                      {e.period}
+                    </p>
+                  </div>
+
+                  {(e.type || e.city || e.duration) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+                      {e.type && (
+                        <span className="rounded-full bg-ocean-50 px-3 py-1 uppercase tracking-[0.18em] text-ocean">
+                          {e.type}
+                        </span>
+                      )}
+                      {e.city && <span>{e.city}</span>}
+                      {e.duration && <span>{e.duration}</span>}
+                    </div>
+                  )}
+
+                  {e.bullets.length > 0 && (
+                    <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
+                      {e.bullets.map((b, i) => (
+                        <li key={i}>
+                          <span
+                            className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
+                            dangerouslySetInnerHTML={{ __html: sanitizeRichText(b) }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
           </li>
         ))}
       </ol>
