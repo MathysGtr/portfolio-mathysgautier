@@ -34,7 +34,10 @@ export function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_HOSTS} ${IS_DEV ? "'unsafe-eval' " : ""}`.trim(),
-    `style-src 'self' 'nonce-${nonce}'`,
+    // Certaines feuilles inline sont injectées à l'exécution par des libs (Sonner, Vite en dev)
+    // sans pouvoir porter de nonce : `unsafe-inline` reste nécessaire pour les styles.
+    // Le risque est limité (pas d'exécution de script) et `script-src` reste strict.
+    "style-src 'self' 'unsafe-inline'",
     "style-src-attr 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data: blob: https:",
