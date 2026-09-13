@@ -488,9 +488,7 @@ function Portfolio() {
                     aria-label={`Aller à la section ${l.alt}`}
                     className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
                   >
-                    <span className="border-b border-border transition group-hover:border-muted-foreground">
-                      {l.alt}
-                    </span>
+                    {l.alt}
                   </a>
                   {i < arr.length - 1 && (
                     <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
