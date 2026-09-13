@@ -61,7 +61,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Réessayer
           </button>
-          <a href="/" className="border-b border-foreground pb-1">
+          <a href="/" className="pb-1">
             Accueil
           </a>
         </div>

@@ -101,10 +101,7 @@ function Home() {
               to="/contact"
               className="group inline-flex w-full items-center justify-center px-6 py-3 text-foreground micro-interactive active:scale-95 sm:w-auto"
             >
-              <span className="relative">
-                Prendre contact
-                <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
-              </span>
+              Prendre contact
             </Link>
           </div>
 
@@ -122,10 +119,7 @@ function Home() {
                     aria-label={`${s.k} ${s.v}`}
                     className="block micro-interactive active:scale-[0.98]"
                   >
-                    <span className="relative">
-                      {s.k}
-                      <span className="absolute inset-x-0 -bottom-1 h-px bg-ocean" />
-                    </span>
+                    {s.k}
                   </Link>
                 </dt>
                 <dd className="mt-2 text-xs uppercase tracking-[0.18em] text-muted-foreground transition-colors group-hover:text-foreground">
