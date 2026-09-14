@@ -172,20 +172,12 @@ html {
   nav, button, label, input, select, textarea, .eyebrow {
     font-family: var(--font-sans);
   }
-  /* Tous les liens textuels sont soulignés, sauf les boutons, navigation et cartes. */
+  /* Tous les liens sont soulignés, y compris dans la navigation et les cartes. */
   a {
-    text-decoration: underline;
+    text-decoration-line: underline !important;
+    text-decoration-color: var(--ocean) !important;
     text-underline-offset: 4px;
-    text-decoration-thickness: 1px;
-  }
-  nav a,
-  .micro-button,
-  [role="button"],
-  a.liquid-glass,
-  a.icon-only,
-  a[aria-label]:has(> svg:only-child),
-  .no-underline {
-    text-decoration: none;
+    text-decoration-thickness: 1.5px !important;
   }
   ::selection {
     background: var(--ink);
