@@ -22,6 +22,6 @@ font-feature-settings:"ss01","kern";min-height:100vh}
 h1,h2,h3{font-family:var(--font-serif);font-weight:600;letter-spacing:-0.015em;margin:0}
 p{margin:0}
 img,video{max-width:100%;height:auto;display:block}
-a{color:inherit;text-decoration:none}
+a{color:inherit;text-decoration-line:underline;text-decoration-color:var(--ocean);text-decoration-thickness:1.5px;text-underline-offset:4px}
 [hidden]{display:none!important}
 `.trim();
