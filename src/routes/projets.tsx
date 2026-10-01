@@ -76,7 +76,7 @@ export const Route = createFileRoute("/projets")({
   },
   errorComponent: ({ error }) => (
     <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
-      {error.message}
+      {error instanceof Error ? error.message : "Une erreur est survenue."}
     </div>
   ),
   notFoundComponent: () => (
