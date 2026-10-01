@@ -483,13 +483,24 @@ function Portfolio() {
                   <span aria-hidden className="inline text-ocean-500 sm:hidden">
                     •
                   </span>
-                  <a
-                    href={l.href}
-                    aria-label={`Aller à la section ${l.alt}`}
-                    className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
-                  >
-                    {l.alt}
-                  </a>
+                  {l.href.startsWith("/") ? (
+                    <Link
+                      to="/parcours"
+                      hash="journalisme"
+                      aria-label={`Aller à la section ${l.alt}`}
+                      className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
+                    >
+                      {l.alt}
+                    </Link>
+                  ) : (
+                    <a
+                      href={l.href}
+                      aria-label={`Aller à la section ${l.alt}`}
+                      className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
+                    >
+                      {l.alt}
+                    </a>
+                  )}
                   {i < arr.length - 1 && (
                     <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
                       —

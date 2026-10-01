@@ -149,7 +149,7 @@ function Contact() {
             <h2 className="font-serif text-lg text-foreground">Pour quels sujets m’écrire&nbsp;?</h2>
             <ul className="list-disc space-y-1 pl-5">
               <li>Idées de reportages ou de sujets d’enquête à creuser ensemble.</li>
-              <li>Propositions de pige pour uune rédaction.</li>
+              <li>Propositions de pige pour une rédaction.</li>
               <li>Collaborations data : nettoyage, analyse et mise en forme de jeux de données.</li>
               <li>Interviews, interventions et questions sur mes différents travaux publiés.</li>
             </ul>
