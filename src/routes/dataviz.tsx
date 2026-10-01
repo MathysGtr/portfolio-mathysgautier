@@ -71,7 +71,7 @@ export const Route = createFileRoute("/dataviz")({
   loader: ({ context }) => context.queryClient.ensureQueryData(datavizQueryOptions),
   errorComponent: ({ error }) => (
     <div role="alert" className="mx-auto max-w-6xl px-6 py-24 text-sm">
-      {error.message}
+      {error instanceof Error ? error.message : "Une erreur est survenue."}
     </div>
   ),
   notFoundComponent: () => (
