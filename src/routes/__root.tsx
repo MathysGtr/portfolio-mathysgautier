@@ -7,6 +7,7 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type LucideIcon } from "lucide-react";
