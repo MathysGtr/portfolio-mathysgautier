@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Public can read published article images" ON storage.objects;
