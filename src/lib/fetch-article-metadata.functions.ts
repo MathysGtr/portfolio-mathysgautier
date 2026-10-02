@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+const OWNER_USER_ID = "b06ca5ae-8294-4c34-a9f6-67134ce8e4a7";
+
 export type ArticleMetadata = {
   title: string | null;
   excerpt: string | null;
@@ -107,7 +109,9 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
     }
     return { url: parsed.toString() };
   })
-  .handler(async ({ data }): Promise<ArticleMetadata> => {
+  .handler(async ({ data, context }): Promise<ArticleMetadata> => {
+    // Réservé au compte rédaction : aucun autre utilisateur ne peut déclencher de requête sortante.
+    if (context.userId !== OWNER_USER_ID) throw new Error("Accès refusé");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
 
