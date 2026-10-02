@@ -1,3 +1,4 @@
+import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -146,24 +147,7 @@ const datavizQueryOptions = queryOptions({
 function Dataviz() {
   const { data: projects } = useSuspenseQuery(datavizQueryOptions);
 
-  useEffect(() => {
-    const handler = (e: MessageEvent) => {
-      const data = e.data as { [key: string]: unknown };
-      if (data && typeof data === "object" && "datawrapper-height" in data) {
-        const heights = data["datawrapper-height"] as Record<string, number>;
-        const iframes = document.querySelectorAll("iframe");
-        for (const id in heights) {
-          iframes.forEach((frame) => {
-            if (frame.contentWindow === e.source) {
-              frame.style.height = `${heights[id]}px`;
-            }
-          });
-        }
-      }
-    };
-    window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
-  }, []);
+  useEffect(() => listenDatawrapperResize(), []);
 
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
