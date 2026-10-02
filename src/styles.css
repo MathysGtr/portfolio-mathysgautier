@@ -179,6 +179,16 @@ html {
     text-underline-offset: 4px;
     text-decoration-thickness: 1.5px !important;
   }
+  /* Exceptions ciblées : liens encadrés/en bulle, mentions du pied de page,
+     titre à la une et contenu cliquable des vignettes du portfolio. */
+  a[class*="rounded-"],
+  a[class~="border"],
+  .no-link-underline,
+  .no-link-underline *,
+  .portfolio-content a,
+  .portfolio-content a * {
+    text-decoration-line: none !important;
+  }
   ::selection {
     background: var(--ink);
     color: var(--paper);

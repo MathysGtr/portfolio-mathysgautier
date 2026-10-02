@@ -286,7 +286,7 @@ function SiteFooter() {
           </p>
         </div>
         <div className="mt-6 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <nav aria-label="Liens légaux" className="flex flex-wrap items-center gap-4">
+          <nav aria-label="Liens légaux" className="no-link-underline flex flex-wrap items-center gap-4">
             <Link to="/mentions-legales">Mentions légales</Link>
             <Link to="/confidentialite">Politique de confidentialité</Link>
             <CookiePreferencesButton className="underline underline-offset-4 transition-colors hover:text-foreground" />
