@@ -23,5 +23,6 @@ h1,h2,h3{font-family:var(--font-serif);font-weight:600;letter-spacing:-0.015em;m
 p{margin:0}
 img,video{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration-line:underline;text-decoration-color:var(--ocean);text-decoration-thickness:1.5px;text-underline-offset:4px}
+a[class*="rounded-"],a[class~="border"],.no-link-underline,.no-link-underline *,.portfolio-content a,.portfolio-content a *{text-decoration-line:none!important}
 [hidden]{display:none!important}
 `.trim();

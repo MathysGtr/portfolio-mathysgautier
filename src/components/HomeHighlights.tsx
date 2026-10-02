@@ -100,7 +100,7 @@ export function HomeHighlights() {
               href={href}
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-ocean"
+              className="no-link-underline transition-colors hover:text-ocean"
             >
               {h.title}
             </a>
