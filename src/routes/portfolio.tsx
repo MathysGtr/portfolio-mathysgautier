@@ -466,7 +466,7 @@ function Portfolio() {
               Mes <em className="text-ocean">réalisations</em>
             </h1>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Du datajournalisme aux podcasts...
+              Des podcasts au datajournalisme… quelques réalisations&nbsp;!
             </p>
           </div>
           <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
