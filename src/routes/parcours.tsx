@@ -333,7 +333,7 @@ function Parcours() {
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             <span className="relative">
-              Voir le CV
+              Télécharger le CV
               <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
             </span>
           </a>
