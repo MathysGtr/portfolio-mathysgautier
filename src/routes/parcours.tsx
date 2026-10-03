@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Download } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import cvUrl from "@/assets/CV-Mathys-Gautier.pdf?url";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { parseFactValues } from "@/lib/fact-values";
@@ -331,7 +331,7 @@ function Parcours() {
             rel="noopener noreferrer"
             className="group mt-6 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-ocean"
           >
-            <Download className="h-3.5 w-3.5" aria-hidden />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             <span className="relative">
               Voir le CV
               <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
