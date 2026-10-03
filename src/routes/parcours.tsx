@@ -327,12 +327,13 @@ function Parcours() {
           </p>
           <a
             href={cvUrl}
-            download="CV-Mathys-Gautier.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             className="group mt-6 inline-flex items-center gap-2 text-sm text-foreground transition-colors hover:text-ocean"
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             <span className="relative">
-              Télécharger le CV
+              Voir le CV
               <span className="absolute inset-x-0 -bottom-px h-px origin-left bg-ocean transition-transform duration-300 group-hover:scale-x-75" />
             </span>
           </a>
