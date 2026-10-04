@@ -83,8 +83,8 @@ async function safeFetchFollowingRedirects(
       const location = response.headers.get("location");
       if (!location) return { response, finalUrl: currentUrl };
       const next = new URL(location, currentUrl);
-      if (next.protocol !== "http:" && next.protocol !== "https:") {
-        throw new Error("Redirection vers un protocole non autorisé");
+      if (next.protocol !== "https:" || (next.port && next.port !== "443") || next.username) {
+        throw new Error("Redirection non autorisée");
       }
       currentUrl = next.toString();
       continue;
@@ -104,9 +104,9 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
     } catch {
       throw new Error("URL invalide");
     }
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      throw new Error("URL invalide");
-    }
+    if (parsed.protocol !== "https:") throw new Error("URL invalide : https requis");
+    if (parsed.username || parsed.password) throw new Error("URL invalide");
+    if (parsed.port && parsed.port !== "443") throw new Error("Port non autorisé");
     return { url: parsed.toString() };
   })
   .handler(async ({ data, context }): Promise<ArticleMetadata> => {

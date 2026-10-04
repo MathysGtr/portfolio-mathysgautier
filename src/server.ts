@@ -92,7 +92,11 @@ function withResponseHeaders(request: Request, response: Response): Response {
     if (!headers.has(key)) headers.set(key, value);
   }
 
-  if (response.status < 400 && !headers.has("cache-control")) {
+  // Espace rédaction : jamais mis en cache (navigateur ni CDN).
+  if (pathname === "/redaction" || pathname.startsWith("/redaction/")) {
+    headers.set("cache-control", "private, no-store, max-age=0");
+    headers.set("pragma", "no-cache");
+  } else if (response.status < 400 && !headers.has("cache-control")) {
     const cacheControl = IMMUTABLE_ASSET.test(pathname)
       ? "public, max-age=31536000, immutable"
       : contentType.includes("text/html")
