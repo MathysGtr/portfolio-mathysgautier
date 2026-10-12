@@ -150,12 +150,27 @@ type MediaOutlet = {
 };
 
 type Chart = {
+  /** "chart" = iframe Datawrapper (redimensionnée automatiquement) ; "site" = aperçu réactif d'un site web. */
+  kind?: "chart" | "site";
   url: string;
   title: string;
   ariaLabel?: string;
   height?: number;
   caption?: string;
 };
+
+/** Return the URL if it's a well-formed public https URL, otherwise null. */
+function normalizeSiteUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== "https:") return null;
+    if (u.username || u.password) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
 
 type Dataviz = {
   id: string;
