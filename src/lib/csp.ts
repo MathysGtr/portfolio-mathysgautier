@@ -43,7 +43,8 @@ export function buildCsp(nonce: string): string {
     "img-src 'self' data: blob: https:",
     `media-src 'self' data: blob: ${SUPABASE_ORIGIN}`,
     `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS} https://static.cloudflareinsights.com https://cloudflareinsights.com https://www.instagram.com https://*.instagram.com https://*.cdninstagram.com https://datawrapper.dwcdn.net${IS_DEV ? " ws: http://localhost:*" : ""}`,
-    "frame-src 'self' https://www.instagram.com https://datawrapper.dwcdn.net https://open.spotify.com https://podcasts.apple.com https://embed.podcasts.apple.com",
+    // https: : les projets dataviz peuvent embarquer l'aperçu réactif de n'importe quel site.
+    "frame-src 'self' https:",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

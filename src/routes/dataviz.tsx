@@ -102,6 +102,8 @@ function ToolsRow({ tools }: { tools: string[] }) {
 }
 
 interface Chart {
+  /** "chart" = iframe Datawrapper ; "site" = aperçu réactif d'un site web. */
+  kind?: "chart" | "site";
   url: string;
   title?: string;
   aria_label?: string;
@@ -194,25 +196,50 @@ function Dataviz() {
 
             {project.charts.length > 0 && (
               <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {project.charts.map((chart, i) => (
-                  <figure key={`${chart.url}-${i}`} className="liquid-glass rounded-2xl p-3">
-                    <iframe
-                      title={chart.title ?? ""}
-                      aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
-                      src={chart.url}
-                      scrolling="no"
-                      frameBorder="0"
-                      style={{ width: 0, minWidth: "100%", border: "none" }}
-                      height={chart.height ?? 420}
-                      data-external="1"
-                    />
-                    {chart.caption && (
-                      <figcaption className="mt-2 px-2 text-xs text-muted-foreground">
-                        {chart.caption}
-                      </figcaption>
-                    )}
-                  </figure>
-                ))}
+                {project.charts.map((chart, i) =>
+                  chart.kind === "site" ? (
+                    <figure
+                      key={`${chart.url}-${i}`}
+                      className="liquid-glass rounded-2xl p-3 lg:col-span-2"
+                    >
+                      <iframe
+                        title={chart.title ?? "Aperçu du site"}
+                        aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
+                        src={chart.url}
+                        frameBorder="0"
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="w-full rounded-xl border border-border bg-background"
+                        style={{ border: "none" }}
+                        height={chart.height ?? 600}
+                        data-external="1"
+                      />
+                      {chart.caption && (
+                        <figcaption className="mt-2 px-2 text-xs text-muted-foreground">
+                          {chart.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ) : (
+                    <figure key={`${chart.url}-${i}`} className="liquid-glass rounded-2xl p-3">
+                      <iframe
+                        title={chart.title ?? ""}
+                        aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
+                        src={chart.url}
+                        scrolling="no"
+                        frameBorder="0"
+                        style={{ width: 0, minWidth: "100%", border: "none" }}
+                        height={chart.height ?? 420}
+                        data-external="1"
+                      />
+                      {chart.caption && (
+                        <figcaption className="mt-2 px-2 text-xs text-muted-foreground">
+                          {chart.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ),
+                )}
               </div>
             )}
           </div>
