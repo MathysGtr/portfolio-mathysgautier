@@ -1346,10 +1346,11 @@ function DatavizSection() {
   );
 }
 
-type ChartRow = Chart & { embed: string; error: string | null };
+type ChartRow = Chart & { kind: "chart" | "site"; embed: string; error: string | null };
 
 function chartToRow(c: Partial<Chart>): ChartRow {
   return {
+    kind: c.kind === "site" ? "site" : "chart",
     url: c.url ?? "",
     title: c.title ?? "",
     ariaLabel: c.ariaLabel,
