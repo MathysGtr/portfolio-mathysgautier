@@ -1424,15 +1424,25 @@ function DatavizForm({
     const charts: Chart[] = [];
     for (const c of form.charts) {
       if (!c.url) {
-        toast.error("Chaque graphique doit contenir un code d'intégration Datawrapper valide.");
+        toast.error(
+          c.kind === "site"
+            ? "Chaque site doit contenir une adresse valide."
+            : "Chaque graphique doit contenir un code d'intégration Datawrapper valide.",
+        );
         return;
       }
-      const safeUrl = normalizeDatawrapperUrl(c.url);
+      const safeUrl =
+        c.kind === "site" ? normalizeSiteUrl(c.url) : normalizeDatawrapperUrl(c.url);
       if (!safeUrl) {
-        toast.error("L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/");
+        toast.error(
+          c.kind === "site"
+            ? "L'adresse du site doit être une URL https valide."
+            : "L'URL du graphique doit commencer par https://datawrapper.dwcdn.net/",
+        );
         return;
       }
       charts.push({
+        kind: c.kind,
         url: safeUrl,
         title: c.title,
         ariaLabel: c.ariaLabel,
