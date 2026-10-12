@@ -1546,51 +1546,111 @@ function DatavizForm({
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label>Graphiques</Label>
+              <Label>Pièces jointes</Label>
               <Button type="button" size="sm" variant="outline" onClick={addChart}>
-                Ajouter un graphique
+                Ajouter une pièce jointe
               </Button>
             </div>
             {form.charts.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Aucun graphique. Ajoutez-en un et collez le code d'intégration Datawrapper.
+                Aucune pièce jointe. Ajoutez un graphique Datawrapper ou un site web (affiché en
+                aperçu réactif).
               </p>
             )}
             {form.charts.map((chart, idx) => (
               <div key={idx} className="rounded-md border p-3 space-y-3 bg-muted/30">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-muted-foreground">
-                    Graphique #{idx + 1}
+                    Pièce jointe #{idx + 1}
                   </span>
                   <Button type="button" size="sm" variant="ghost" onClick={() => removeChart(idx)}>
                     Retirer
                   </Button>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor={`d-embed-${idx}`} className="text-xs">
-                    Code d'intégration Datawrapper (iframe + script)
-                    <Req />
-                  </Label>
-                  <Textarea
-                    id={`d-embed-${idx}`}
-                    rows={4}
-                    className="font-mono text-xs"
-                    value={chart.embed}
-                    onChange={(e) => updateChart(idx, { embed: e.target.value })}
-                    onBlur={() => handleEmbedBlur(idx)}
-                    placeholder='<iframe title="..." aria-label="..." src="https://datawrapper.dwcdn.net/..." height="400">…</iframe><script>…</script>'
-                  />
-                  {chart.error && <p className="text-xs text-destructive">{chart.error}</p>}
-                  {chart.url && !chart.error && (
-                    <p className="text-xs text-muted-foreground break-all">
-                      URL : {chart.url}
-                      {chart.height ? ` · hauteur ${chart.height}px` : ""}
-                    </p>
-                  )}
+                  <Label className="text-xs">Type</Label>
+                  <div className="flex gap-2">
+                    {(
+                      [
+                        { value: "chart", label: "Graphique Datawrapper" },
+                        { value: "site", label: "Site web (aperçu réactif)" },
+                      ] as const
+                    ).map((opt) => (
+                      <Button
+                        key={opt.value}
+                        type="button"
+                        size="sm"
+                        variant={chart.kind === opt.value ? "default" : "outline"}
+                        onClick={() =>
+                          updateChart(idx, { kind: opt.value, embed: "", error: null })
+                        }
+                      >
+                        {opt.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
+                {chart.kind === "site" ? (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
+                    <div className="space-y-1">
+                      <Label htmlFor={`d-site-${idx}`} className="text-xs">
+                        Adresse du site (https)
+                        <Req />
+                      </Label>
+                      <Input
+                        id={`d-site-${idx}`}
+                        type="url"
+                        value={chart.url}
+                        onChange={(e) => updateChart(idx, { url: e.target.value })}
+                        placeholder="https://exemple.com/mon-article"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`d-site-h-${idx}`} className="text-xs">
+                        Hauteur (px)
+                      </Label>
+                      <Input
+                        id={`d-site-h-${idx}`}
+                        type="number"
+                        min={200}
+                        max={2000}
+                        value={chart.height ?? ""}
+                        onChange={(e) =>
+                          updateChart(idx, {
+                            height: e.target.value ? Number(e.target.value) : undefined,
+                          })
+                        }
+                        placeholder="600"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <Label htmlFor={`d-embed-${idx}`} className="text-xs">
+                      Code d'intégration Datawrapper (iframe + script)
+                      <Req />
+                    </Label>
+                    <Textarea
+                      id={`d-embed-${idx}`}
+                      rows={4}
+                      className="font-mono text-xs"
+                      value={chart.embed}
+                      onChange={(e) => updateChart(idx, { embed: e.target.value })}
+                      onBlur={() => handleEmbedBlur(idx)}
+                      placeholder='<iframe title="..." aria-label="..." src="https://datawrapper.dwcdn.net/..." height="400">…</iframe><script>…</script>'
+                    />
+                    {chart.error && <p className="text-xs text-destructive">{chart.error}</p>}
+                    {chart.url && !chart.error && (
+                      <p className="text-xs text-muted-foreground break-all">
+                        URL : {chart.url}
+                        {chart.height ? ` · hauteur ${chart.height}px` : ""}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="space-y-1">
                   <Label htmlFor={`d-title-${idx}`} className="text-xs">
-                    Titre du graphique
+                    Titre
                   </Label>
                   <Input
                     id={`d-title-${idx}`}
@@ -1600,7 +1660,7 @@ function DatavizForm({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`d-caption-${idx}`} className="text-xs">
-                    Légende (affichée sous le graphique)
+                    Légende (affichée sous la pièce jointe)
                   </Label>
                   <Textarea
                     id={`d-caption-${idx}`}
