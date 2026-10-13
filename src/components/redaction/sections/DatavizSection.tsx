@@ -539,28 +539,3 @@ function DatavizForm({
   );
 }
 
-/* ---------------- Instagram ---------------- */
-
-type InstagramPost = {
-  id: string;
-  title: string;
-  excerpt: string | null;
-  reel_url: string;
-  outlet: string | null;
-  date: string | null;
-  display_order: number | null;
-  is_published: boolean;
-  created_at: string;
-  updated_at: string;
-};
-
-const emptyInstagram = {
-  title: "",
-  excerpt: "",
-  reel_url: "",
-  outlet: "",
-  date: "",
-  is_published: false,
-};
-
-

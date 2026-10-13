@@ -687,6 +687,3 @@ function ArticleForm({
   );
 }
 
-/* ---------------- Instagram embed parsing ---------------- */
-
-

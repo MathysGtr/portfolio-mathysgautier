@@ -61,6 +61,33 @@ import { toast } from "sonner";
 import { ContentViewsCell } from "@/components/redaction/ContentViews";
 import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseInstagramEmbed, parseDatawrapperEmbed, type Article, type MediaOutlet, type Chart, type Dataviz } from "./shared";
 
+/* ---------------- Instagram ---------------- */
+
+type InstagramPost = {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  reel_url: string;
+  outlet: string | null;
+  date: string | null;
+  display_order: number | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+const emptyInstagram = {
+  title: "",
+  excerpt: "",
+  reel_url: "",
+  outlet: "",
+  date: "",
+  is_published: false,
+};
+
+
+
+
 export function InstagramSection() {
   const [rows, setRows] = useState<InstagramPost[] | null>(null);
   const [outlets, setOutlets] = useState<MediaOutlet[]>([]);
@@ -364,63 +391,3 @@ function InstagramForm({
               <Input
                 id="i-date"
                 type="date"
-                required
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
-          </div>
-          <label className="flex items-center gap-3">
-            <Switch
-              checked={form.is_published}
-              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
-            />
-            <span className="text-sm">Publié</span>
-          </label>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Annuler
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Enregistrement…" : "Enregistrer"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/* ---------------- Podcast ---------------- */
-
-type PodcastEpisode = {
-  id: string;
-  episode_label: string;
-  title: string;
-  excerpt: string | null;
-  apple_url: string | null;
-  spotify_url: string | null;
-  duration: string | null;
-  outlet: string | null;
-  date: string | null;
-  display_order: number | null;
-  is_published: boolean;
-  favorite: boolean;
-  created_at: string;
-  updated_at: string;
-};
-
-const emptyPodcast = {
-  episode_label: "",
-  title: "",
-  excerpt: "",
-  apple_url: "",
-  spotify_url: "",
-  duration: "",
-  outlet: "",
-  date: "",
-  favorite: false,
-  is_published: false,
-};
-
-
