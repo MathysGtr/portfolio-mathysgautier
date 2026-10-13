@@ -227,6 +227,7 @@ function Dataviz() {
                         aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
                         src={chart.url}
                         scrolling="no"
+                        loading="lazy"
                         frameBorder="0"
                         style={{ width: 0, minWidth: "100%", border: "none" }}
                         height={chart.height ?? 420}
