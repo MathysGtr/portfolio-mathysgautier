@@ -40,15 +40,35 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
     video.autoplay = true;
     video.loop = loop;
     video.disableRemotePlayback = true;
-    video.preload = "auto";
+    video.preload = "auto"; // effectif une fois la source posée
 
-    // 2. Source posée ensuite, puis lecture fiabilisée (retries, visibilité…).
-    if (video.getAttribute("src") !== src) {
-      video.setAttribute("src", src);
-      video.load();
+    // 2. Source posée seulement quand la vidéo approche de l'écran, puis lecture fiabilisée.
+    let detach: (() => void) | void;
+    const start = () => {
+      if (video.getAttribute("src") !== src) {
+        video.setAttribute("src", src);
+        video.load();
+      }
+      detach = attachAutoplay(video);
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      start();
+      return () => detach?.();
     }
-    const detach = attachAutoplay(video);
-    return () => detach?.();
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(video);
+    return () => {
+      io.disconnect();
+      detach?.();
+    };
   }, [src, loop]);
 
   return (
@@ -58,7 +78,7 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
       muted
       loop={loop}
       playsInline
-      preload="auto"
+      preload="none"
       controls={false}
       disablePictureInPicture
       onEnded={onEnded}
