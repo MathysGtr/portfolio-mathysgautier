@@ -61,33 +61,6 @@ import { toast } from "sonner";
 import { ContentViewsCell } from "@/components/redaction/ContentViews";
 import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseInstagramEmbed, parseDatawrapperEmbed, type Article, type MediaOutlet, type Chart, type Dataviz } from "./shared";
 
-                required
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </div>
-          </div>
-          <label className="flex items-center gap-3">
-            <Switch
-              checked={form.is_published}
-              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
-            />
-            <span className="text-sm">Publié</span>
-          </label>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Annuler
-            </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Enregistrement…" : "Enregistrer"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /* ---------------- Podcast ---------------- */
 
 type PodcastEpisode = {
@@ -411,3 +384,66 @@ function PodcastForm({
               onChange={(e) => setForm({ ...form, spotify_url: e.target.value })}
               placeholder="https://open.spotify.com/…"
             />
+
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Média</Label>
+              <Select value={form.outlet} onValueChange={(v) => setForm({ ...form, outlet: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner un média" />
+                </SelectTrigger>
+                <SelectContent>
+                  {outlets.map((o) => (
+                    <SelectItem key={o.id} value={o.slug}>
+                      {o.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="p-date">
+                Date de publication
+                <Req />
+              </Label>
+              <Input
+                id="p-date"
+                type="date"
+                required
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-6">
+            <label className="flex items-center gap-3">
+              <Switch
+                checked={form.favorite}
+                onCheckedChange={(v) => setForm({ ...form, favorite: v })}
+              />
+              <span className="text-sm">Coup de cœur</span>
+            </label>
+            <label className="flex items-center gap-3">
+              <Switch
+                checked={form.is_published}
+                onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+              />
+              <span className="text-sm">Publié</span>
+            </label>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+

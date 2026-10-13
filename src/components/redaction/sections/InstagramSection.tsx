@@ -391,3 +391,31 @@ function InstagramForm({
               <Input
                 id="i-date"
                 type="date"
+
+                required
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+              />
+            </div>
+          </div>
+          <label className="flex items-center gap-3">
+            <Switch
+              checked={form.is_published}
+              onCheckedChange={(v) => setForm({ ...form, is_published: v })}
+            />
+            <span className="text-sm">Publié</span>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
