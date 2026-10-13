@@ -193,6 +193,7 @@ function Projets() {
                   }
                   src={projet.chart.url}
                   scrolling="no"
+                  loading="lazy"
                   frameBorder="0"
                   style={{ width: 0, minWidth: "100%", border: "none" }}
                   height={projet.chart.height ?? 420}
