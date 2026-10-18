@@ -3,17 +3,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/mentions-legales")({
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Mentions légales — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Mentions légales du site de Mathys Gautier : éditeur, directeur de la publication, hébergement Cloudflare, propriété intellectuelle et contact.",
+          "Informations légales du site de Mathys Gautier : éditeur, directeur de la publication, hébergement Cloudflare, propriété intellectuelle et données personnelles.",
       },
       { property: "og:title", content: "Mentions légales — Mathys Gautier" },
       {
         property: "og:description",
         content:
-          "Éditeur, directeur de la publication, hébergeur et propriété intellectuelle du site mathysgautier.com.",
+          "Informations légales du site de Mathys Gautier : éditeur, directeur de la publication, hébergement Cloudflare, propriété intellectuelle et données personnelles.",
       },
       { name: "robots", content: "index, follow" },
     ],

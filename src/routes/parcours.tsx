@@ -9,19 +9,21 @@ import { parseFactValues } from "@/lib/fact-values";
 export const Route = createFileRoute("/parcours")({
   head: () => ({
     meta: [
-      { title: "Mon Parcours — Mathys Gautier" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { title: "Parcours et CV — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Parcours et CV de Mathys Gautier, journaliste : expériences en rédaction, engagements bénévoles dans les médias, formations, compétences data et langues.",
+          "Rédactions, formations et engagements bénévoles : découvrez les jalons du parcours de Mathys Gautier dans le journalisme et ailleurs, ainsi que son CV.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Mon Parcours — Mathys Gautier" },
+      { property: "og:title", content: "Parcours et CV — Mathys Gautier" },
 
       {
         property: "og:description",
         content:
-          "CV : École de Journalisme de Sciences Po, Le Parisien, Citoyens.com, France Télévisions, Sciences Po TV, Radio Germaine.",
+          "Rédactions, formations et engagements bénévoles : découvrez les jalons du parcours de Mathys Gautier dans le journalisme et ailleurs, ainsi que son CV.",
       },
       { property: "og:url", content: "https://mathysgautier.com/parcours" },
     ],
@@ -32,8 +34,8 @@ export const Route = createFileRoute("/parcours")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ProfilePage",
-          name: "Mon Parcours — Mathys Gautier",
-          description: "Parcours et CV de Mathys Gautier, journaliste et datajournaliste.",
+          name: "Parcours et CV — Mathys Gautier",
+          description: "Rédactions, formations et engagements bénévoles : découvrez les jalons du parcours de Mathys Gautier dans le journalisme et ailleurs, ainsi que son CV.",
           url: "https://mathysgautier.com/parcours",
           isPartOf: {
             "@type": "WebSite",

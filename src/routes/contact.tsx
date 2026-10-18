@@ -7,18 +7,20 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Mathys Gautier, journaliste" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { title: "Contact — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Contacter Mathys Gautier, journaliste et datajournaliste : idées de reportage, propositions de pige, collaborations data, interviews, questions et remarques.",
+          "Contactez Mathys Gautier pour des idées de reportages, des propositions de pige, des collaborations data, des interviews ou des questions sur ses travaux.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Contact — Mathys Gautier, journaliste" },
+      { property: "og:title", content: "Contact — Mathys Gautier" },
 
       {
         property: "og:description",
-        content: "Prendre contact pour un reportage ou une collaboration.",
+        content: "Contactez Mathys Gautier pour des idées de reportages, des propositions de pige, des collaborations data, des interviews ou des questions sur ses travaux.",
       },
       { property: "og:url", content: "https://mathysgautier.com/contact" },
     ],
@@ -29,9 +31,9 @@ export const Route = createFileRoute("/contact")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ContactPage",
-          name: "Contact — Mathys Gautier, journaliste",
+          name: "Contact — Mathys Gautier",
           description:
-            "Contacter Mathys Gautier, journaliste et datajournaliste : reportages, piges, collaborations data et interviews.",
+            "Contactez Mathys Gautier pour des idées de reportages, des propositions de pige, des collaborations data, des interviews ou des questions sur ses travaux.",
           url: "https://mathysgautier.com/contact",
           isPartOf: {
             "@type": "WebSite",

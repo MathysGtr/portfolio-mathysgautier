@@ -8,19 +8,21 @@ import { InstagramEmbed } from "@/components/InstagramEmbed";
 export const Route = createFileRoute("/projets")({
   head: () => ({
     meta: [
-      { title: "Projets — Mathys Gautier" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { title: "Projets, brouillons et ratures — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Brouillons, ratures et projets personnels de Mathys Gautier : travaux d’école, exercices de datajournalisme et expérimentations jamais publiés dans un média.",
+          "Les productions de Mathys Gautier réalisées hors des rédactions : exercices de cours, expérimentations et projets personnels jamais publiés dans un média.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Projets — Mathys Gautier" },
+      { property: "og:title", content: "Projets, brouillons et ratures — Mathys Gautier" },
 
       {
         property: "og:description",
         content:
-          "L’envers du décor : brouillons, exercices de cours et projets personnels jamais publiés.",
+          "Les productions de Mathys Gautier réalisées hors des rédactions : exercices de cours, expérimentations et projets personnels jamais publiés dans un média.",
       },
       { property: "og:url", content: "https://mathysgautier.com/projets" },
     ],
@@ -31,8 +33,8 @@ export const Route = createFileRoute("/projets")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Projets — Mathys Gautier",
-          description: "Brouillons, exercices et projets personnels de Mathys Gautier.",
+          name: "Projets, brouillons et ratures — Mathys Gautier",
+          description: "Les productions de Mathys Gautier réalisées hors des rédactions : exercices de cours, expérimentations et projets personnels jamais publiés dans un média.",
           url: "https://mathysgautier.com/projets",
           isPartOf: {
             "@type": "WebSite",

@@ -25,17 +25,19 @@ export const Route = createFileRoute("/portfolio")({
     const data = loaderData as unknown as { allArticles: OutletArticle[]; outlets: MediaOutlet[] } | undefined;
     return {
       meta: [
-        { title: "Mes réalisations — Mathys Gautier" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+        { title: "Portfolio — Réalisations de Mathys Gautier" },
         {
           name: "description",
           content:
-            "Réalisations journalistiques de Mathys Gautier : datajournalisme au Parisien, reportages en PQR (Citoyens.com), vidéos Sciences Po TV et podcast Radio Germaine.",
+            "Des podcasts au datajournalisme : découvrez les réalisations de Mathys Gautier au Parisien, à Citoyens.com, à Sciences Po TV et à Radio Germaine.",
         },
         { name: "robots", content: "noimageindex" },
-        { property: "og:title", content: "Mes réalisations — Mathys Gautier" },
+        { property: "og:title", content: "Portfolio — Réalisations de Mathys Gautier" },
         {
           property: "og:description",
-          content: "Datajournalisme, PQR, vidéo et podcast — une sélection classée par expérience.",
+          content: "Des podcasts au datajournalisme : découvrez les réalisations de Mathys Gautier au Parisien, à Citoyens.com, à Sciences Po TV et à Radio Germaine.",
         },
         { property: "og:url", content: "https://mathysgautier.com/portfolio" },
       ],
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/portfolio")({
           children: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Portfolio de Mathys Gautier",
+            name: "Portfolio — Réalisations de Mathys Gautier",
             url: "/portfolio",
             author: { "@type": "Person", name: "Mathys Gautier" },
             about: "Datajournalisme, PQR, vidéo et podcast",
