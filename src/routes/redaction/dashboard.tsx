@@ -104,7 +104,12 @@ export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Rédaction — Tableau de bord" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { property: "og:description", content: "Espace d’administration des contenus du site de Mathys Gautier." },
+      { property: "og:title", content: "Tableau de bord de la rédaction — Mathys Gautier" },
+      { name: "description", content: "Espace d’administration des contenus du site de Mathys Gautier." },
+      { title: "Tableau de bord de la rédaction — Mathys Gautier" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

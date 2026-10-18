@@ -6,18 +6,20 @@ import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlig
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Portfolio | Mathys Gautier, datajournaliste" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { title: "Mathys Gautier — Datajournaliste en devenir" },
       {
         name: "description",
         content:
-          "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+          "Mathys Gautier, en master à Sciences Po Paris, se forme au datajournalisme, à l’investigation, à l’OSINT et à l’analyse de données.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Portfolio | Mathys Gautier, datajournaliste" },
+      { property: "og:title", content: "Mathys Gautier — Datajournaliste en devenir" },
       {
         property: "og:description",
         content:
-          "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+          "Mathys Gautier, en master à Sciences Po Paris, se forme au datajournalisme, à l’investigation, à l’OSINT et à l’analyse de données.",
       },
       { property: "og:url", content: "https://mathysgautier.com/" },
       { property: "og:site_name", content: "Mathys Gautier, portfolio" },
@@ -38,7 +40,7 @@ export const Route = createFileRoute("/")({
           url: "https://mathysgautier.com/",
           image: `https://mathysgautier.com${identiteUrl}`,
           description:
-            "Portfolio de Mathys Gautier : datajournalisme, investigation, OSINT et visualisations de données.",
+            "Mathys Gautier, en master à Sciences Po Paris, se forme au datajournalisme, à l’investigation, à l’OSINT et à l’analyse de données.",
         }),
       },
       {
@@ -46,7 +48,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Mathys Gautier, portfolio",
+          name: "Mathys Gautier — Datajournaliste en devenir",
           url: "https://mathysgautier.com/",
         }),
       },

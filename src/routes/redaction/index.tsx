@@ -4,7 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/redaction/")({
   head: () => ({
-    meta: [{ title: "Rédaction" }, { name: "robots", content: "noindex, nofollow" }],
+    meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { property: "og:description", content: "Connexion à l’espace privé de rédaction de Mathys Gautier." },
+      { property: "og:title", content: "Connexion à la rédaction — Mathys Gautier" },
+      { name: "description", content: "Connexion à l’espace privé de rédaction de Mathys Gautier." },{ title: "Connexion à la rédaction — Mathys Gautier" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: RedactionAuth,
 });

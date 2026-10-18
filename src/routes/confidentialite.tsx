@@ -5,17 +5,19 @@ import { CookiePreferencesButton } from "@/components/CookieBanner";
 export const Route = createFileRoute("/confidentialite")({
   head: () => ({
     meta: [
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
       { title: "Politique de confidentialité — Mathys Gautier" },
       {
         name: "description",
         content:
-          "Données collectées, durées de conservation, hébergement Cloudflare, transferts hors UE et exercice de vos droits sur le site de Mathys Gautier.",
+          "Données personnelles, stockages nécessaires, mesure d’audience avec consentement, contenus tiers et droits RGPD sur le site de Mathys Gautier.",
       },
       { property: "og:title", content: "Politique de confidentialité — Mathys Gautier" },
       {
         property: "og:description",
         content:
-          "Cookies, mesure d’audience interne et droits RGPD sur mathysgautier.com.",
+          "Données personnelles, stockages nécessaires, mesure d’audience avec consentement, contenus tiers et droits RGPD sur le site de Mathys Gautier.",
       },
       { name: "robots", content: "index, follow" },
     ],

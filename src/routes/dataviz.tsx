@@ -7,19 +7,21 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/dataviz")({
   head: () => ({
     meta: [
-      { title: "Visualisations de données — Mathys Gautier" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
+      { title: "Dataviz — Visualisations de données de Mathys Gautier" },
       {
         name: "description",
         content:
-          "Datavisualisations et infographies journalistiques de Mathys Gautier : l'algorithme Parcoursup et l'accès des bacheliers aux formations du supérieur.",
+          "Une sélection des datavisualisations de Mathys Gautier : des infographies fondées sur des données publiques pour contextualiser et expliquer les phénomènes.",
       },
       { name: "robots", content: "noimageindex" },
-      { property: "og:title", content: "Visualisations de données — Mathys Gautier" },
+      { property: "og:title", content: "Dataviz — Visualisations de données de Mathys Gautier" },
 
       {
         property: "og:description",
         content:
-          "Analyses graphiques : l'algorithme de Parcoursup et l'accès aux formations du supérieur.",
+          "Une sélection des datavisualisations de Mathys Gautier : des infographies fondées sur des données publiques pour contextualiser et expliquer les phénomènes.",
       },
       { property: "og:url", content: "https://mathysgautier.com/dataviz" },
     ],
@@ -30,8 +32,8 @@ export const Route = createFileRoute("/dataviz")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Visualisations de données — Mathys Gautier",
-          description: "Datavisualisations et infographies journalistiques de Mathys Gautier.",
+          name: "Dataviz — Visualisations de données de Mathys Gautier",
+          description: "Une sélection des datavisualisations de Mathys Gautier : des infographies fondées sur des données publiques pour contextualiser et expliquer les phénomènes.",
           url: "https://mathysgautier.com/dataviz",
           isPartOf: {
             "@type": "WebSite",
