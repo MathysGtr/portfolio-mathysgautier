@@ -205,6 +205,7 @@ function Dataviz() {
                       className="liquid-glass rounded-2xl p-3 lg:col-span-2"
                     >
                       <iframe
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                         title={chart.title ?? "Aperçu du site"}
                         aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
                         src={chart.url}
@@ -225,6 +226,7 @@ function Dataviz() {
                   ) : (
                     <figure key={`${chart.url}-${i}`} className="liquid-glass rounded-2xl p-3">
                       <iframe
+                        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                         title={chart.title ?? ""}
                         aria-label={chart.aria_label ?? chart.ariaLabel ?? chart.title ?? ""}
                         src={chart.url}
