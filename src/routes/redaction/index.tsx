@@ -23,6 +23,9 @@ function RedactionAuth() {
   /** Facteur TOTP à valider quand la 2FA est active sur le compte. */
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [code, setCode] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [failures, setFailures] = useState(0);
+  const [lockedUntil, setLockedUntil] = useState(0);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -36,10 +39,28 @@ function RedactionAuth() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (honeypot) {
+      await new Promise((r) => setTimeout(r, 1500));
+      setError("Identifiants invalides");
+      return;
+    }
+    if (Date.now() < lockedUntil) {
+      setError("Trop de tentatives. Réessaie dans une minute.");
+      return;
+    }
     setLoading(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
+      if (error) {
+        const n = failures + 1;
+        setFailures(n);
+        if (n >= 5) {
+          setLockedUntil(Date.now() + 60_000);
+          setFailures(0);
+        }
+        throw new Error("Identifiants invalides");
+      }
+      setFailures(0);
 
       const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
@@ -140,6 +161,10 @@ function RedactionAuth() {
         </form>
       ) : (
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+            <label htmlFor="website">Site web</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          </div>
           <div>
             <label
               className="block text-xs uppercase tracking-widest text-muted-foreground"

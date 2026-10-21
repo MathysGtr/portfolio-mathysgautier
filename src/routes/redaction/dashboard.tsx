@@ -139,6 +139,23 @@ function Dashboard() {
     navigate({ to: "/redaction", replace: true });
   }
 
+  // Déconnexion automatique après 30 min sans activité.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void handleSignOut(), 30 * 60 * 1000);
+    };
+    const events = ["mousemove", "keydown", "pointerdown", "scroll", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    reset();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, reset));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
       <div className="mb-6">
