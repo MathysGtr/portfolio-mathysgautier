@@ -42,7 +42,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "dompurify": "^3.4.13",
+    "dompurify": "^3.4.17",
     "fuse.js": "^7.5.0",
     "lucide-react": "^0.575.0",
     "mediabunny": "^1.53.1",
