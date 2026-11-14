@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/media/$file")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
-        if (!(await allowRequest("media", request))) return tooManyRequests();
+        if (!(await allowRequest("media", request, { limit: 300 }))) return tooManyRequests();
         const file = params.file;
         if (!FILE_RE.test(file)) return notFound();
 
