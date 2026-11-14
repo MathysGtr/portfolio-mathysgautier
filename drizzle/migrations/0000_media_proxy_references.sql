@@ -1,0 +1,2 @@
+UPDATE public.articles SET image_url = '/api/public/media/' || substring(image_url from '/article-images/([^?]+)') WHERE image_url ~ '/storage/v1/object/(sign|public)/article-images/';
+UPDATE public.highlights SET image_url = '/api/public/media/' || substring(image_url from '/article-images/([^?]+)') WHERE image_url ~ '/storage/v1/object/(sign|public)/article-images/';
