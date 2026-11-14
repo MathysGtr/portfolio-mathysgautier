@@ -10,6 +10,7 @@ import {
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
   type CropSpec,
+  resolveMediaUrl,
 } from "@/lib/article-image";
 const ImageCropDialog = lazy(() =>
   import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),

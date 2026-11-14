@@ -6,6 +6,7 @@ import {
   validateImageFile,
   ACCEPTED_UPLOAD_ACCEPT,
   type CropSpec,
+  resolveMediaUrl,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
 import { Button } from "@/components/ui/button";
