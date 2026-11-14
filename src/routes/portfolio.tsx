@@ -459,6 +459,7 @@ function Portfolio() {
 
   return (
     <section className="portfolio-content mx-auto max-w-6xl px-6 pt-16 pb-24">
+      <PodcastMiniPlayer />
       {/* ------- COVER ------- */}
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
         <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
