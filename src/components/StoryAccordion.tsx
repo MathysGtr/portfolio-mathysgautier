@@ -52,11 +52,11 @@ export function StoryAccordion<T>({
       <div
         id={panelId}
         className="grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-        style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0 }}
+        style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden", transitionProperty: "grid-template-rows, opacity, visibility" }}
         inert={!open}
       >
-        <div className="overflow-hidden">
-          <ul className={gridClass}>{hidden.map(render)}</ul>
+        <div className="min-h-0 overflow-hidden">
+          <ul className={`${gridClass} pt-6`}>{hidden.map(render)}</ul>
         </div>
       </div>
 
@@ -64,11 +64,19 @@ export function StoryAccordion<T>({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
+        onClick={(e) => {
+          const btn = e.currentTarget;
+          const wasOpen = open;
+          setOpen(!wasOpen);
+          if (wasOpen) {
+            const root = btn.parentElement;
+            requestAnimationFrame(() => root?.scrollIntoView({ block: "start", behavior: "smooth" }));
+          }
+        }}
         className="group micro-button focus-ring mt-6 flex w-full items-center gap-4 rounded-full border border-border bg-card/60 px-3 py-2.5 text-left backdrop-blur"
       >
         <span className="flex shrink-0 -space-x-3">
-          {(open ? bubbles.slice(0, 1) : bubbles).map((b, i) => (
+          {(open ? bubbles.slice(0, 1) : bubbles).slice(0, 5).map((b, i) => (
             <span
               key={b.key}
               className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5"
