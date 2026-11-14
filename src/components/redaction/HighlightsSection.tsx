@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useMediaUrl } from "@/hooks/use-media-url";
 import { supabase } from "@/integrations/supabase/client";
 import {
   uploadArticleMedia,
   validateImageFile,
   ACCEPTED_UPLOAD_ACCEPT,
   type CropSpec,
+  resolveMediaUrl,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
 import { Button } from "@/components/ui/button";
@@ -248,6 +250,7 @@ function HighlightForm({
         }
       : { ...empty },
   );
+  const previewUrl = useMediaUrl(form.image_url);
   const [saving, setSaving] = useState(false);
   const [options, setOptions] = useState<Option[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -328,7 +331,7 @@ function HighlightForm({
     setImageError(null);
     setUploading(true);
     try {
-      const res = await fetch(form.image_url);
+      const res = await fetch(await resolveMediaUrl(form.image_url));
       if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
@@ -485,7 +488,7 @@ function HighlightForm({
               <div className="flex items-start gap-4">
                 {isVideoUrl(form.image_url) ? (
                   <video
-                    src={form.image_url}
+                    src={previewUrl || undefined}
                     autoPlay
                     muted
                     loop
@@ -494,7 +497,7 @@ function HighlightForm({
                   />
                 ) : (
                   <img
-                    src={form.image_url}
+                    src={previewUrl || undefined}
                     alt={form.image_alt || "Aperçu du média"}
                     className="h-24 w-32 rounded-md border border-border object-cover"
                   />

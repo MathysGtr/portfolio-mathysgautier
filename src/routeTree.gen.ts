@@ -20,6 +20,7 @@ import { Route as ProjetsRouteImport } from './routes/projets'
 import { Route as RedactionIndexRouteImport } from './routes/redaction/index'
 import { Route as RedactionDashboardRouteImport } from './routes/redaction/dashboard'
 import { Route as ApiPublicTrackViewRouteImport } from './routes/api/public/track-view'
+import { Route as ApiPublicMediaFileRouteImport } from './routes/api/public/media/$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const ApiPublicTrackViewRoute = ApiPublicTrackViewRouteImport.update({
   path: '/api/public/track-view',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMediaFileRoute = ApiPublicMediaFileRouteImport.update({
+  id: '/api/public/media/$file',
+  path: '/api/public/media/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
+  '/api/public/media/$file': typeof ApiPublicMediaFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
+  '/api/public/media/$file': typeof ApiPublicMediaFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
+  '/api/public/media/$file': typeof ApiPublicMediaFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/redaction/dashboard'
     | '/redaction/'
     | '/api/public/track-view'
+    | '/api/public/media/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/redaction/dashboard'
     | '/redaction'
     | '/api/public/track-view'
+    | '/api/public/media/$file'
   id:
     | '__root__'
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/redaction/dashboard'
     | '/redaction/'
     | '/api/public/track-view'
+    | '/api/public/media/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   RedactionDashboardRoute: typeof RedactionDashboardRoute
   RedactionIndexRoute: typeof RedactionIndexRoute
   ApiPublicTrackViewRoute: typeof ApiPublicTrackViewRoute
+  ApiPublicMediaFileRoute: typeof ApiPublicMediaFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrackViewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/media/$file': {
+      id: '/api/public/media/$file'
+      path: '/api/public/media/$file'
+      fullPath: '/api/public/media/$file'
+      preLoaderRoute: typeof ApiPublicMediaFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedactionDashboardRoute: RedactionDashboardRoute,
   RedactionIndexRoute: RedactionIndexRoute,
   ApiPublicTrackViewRoute: ApiPublicTrackViewRoute,
+  ApiPublicMediaFileRoute: ApiPublicMediaFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

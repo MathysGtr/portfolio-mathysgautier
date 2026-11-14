@@ -22,8 +22,23 @@ export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm
 export const ACCEPTED_UPLOAD_ACCEPT =
   "image/png,image/jpeg,image/gif,video/mp4,video/quicktime,video/webm,.png,.jpg,.jpeg,.gif,.mp4,.mov,.webm";
 
-/** ~100 ans : l'URL reste stable pour un affichage public. */
-const SIGNED_URL_TTL = 60 * 60 * 24 * 365 * 100;
+/** Préfixe stocké en base : le serveur ne sert le fichier que pour un contenu publié. */
+export const MEDIA_PROXY_PREFIX = "/api/public/media/";
+/** Liens d'aperçu éphémères pour l'espace rédaction. */
+const PREVIEW_URL_TTL = 60 * 30;
+
+/**
+ * Convertit une référence stockée en URL lisible par la rédaction (y compris
+ * pour un contenu non publié), via un lien signé de courte durée.
+ */
+export async function resolveMediaUrl(url: string): Promise<string> {
+  if (!url.startsWith(MEDIA_PROXY_PREFIX)) return url;
+  const file = url.slice(MEDIA_PROXY_PREFIX.length);
+  const { data } = await supabase.storage
+    .from(ARTICLE_IMAGES_BUCKET)
+    .createSignedUrl(file, PREVIEW_URL_TTL);
+  return data?.signedUrl ?? url;
+}
 
 /** En dessous, la vidéo encodée est considérée comme quasiment vide. */
 const MIN_ENCODED_VIDEO_BYTES = 8 * 1024;
@@ -361,15 +376,7 @@ async function uploadBlob(blob: Blob, path: string, contentType: string): Promis
     // Les chemins sont uniques (jamais réécrits) : cache navigateur/CDN d'un an.
     .upload(path, blob, { contentType, upsert: false, cacheControl: "31536000" });
   if (error) throw error;
-
-  const { data: signed, error: signErr } = await supabase.storage
-    .from(ARTICLE_IMAGES_BUCKET)
-    .createSignedUrl(path, SIGNED_URL_TTL);
-  if (signErr || !signed?.signedUrl) {
-    const { data } = supabase.storage.from(ARTICLE_IMAGES_BUCKET).getPublicUrl(path);
-    return data.publicUrl;
-  }
-  return signed.signedUrl;
+  return `${MEDIA_PROXY_PREFIX}${path}`;
 }
 
 /** Convertit/compresse le média (recadrage optionnel) puis l'envoie dans le bucket des articles. */

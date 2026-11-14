@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useMediaUrl } from "@/hooks/use-media-url";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import {
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
   type CropSpec,
+  resolveMediaUrl,
 } from "@/lib/article-image";
 const ImageCropDialog = lazy(() =>
   import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
@@ -265,6 +267,7 @@ function ArticleForm({
         }
       : { ...emptyArticle },
   );
+  const previewUrl = useMediaUrl(form.image_url);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -315,7 +318,7 @@ function ArticleForm({
     setImageError(null);
     setUploading(true);
     try {
-      const res = await fetch(form.image_url);
+      const res = await fetch(await resolveMediaUrl(form.image_url));
       if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
@@ -560,7 +563,7 @@ function ArticleForm({
               <div className="flex items-start gap-4">
                 {form.media_type === "video" ? (
                   <video
-                    src={form.image_url}
+                    src={previewUrl || undefined}
                     autoPlay
                     muted
                     loop
@@ -569,7 +572,7 @@ function ArticleForm({
                   />
                 ) : (
                   <img
-                    src={form.image_url}
+                    src={previewUrl || undefined}
                     alt={form.image_alt || "Aperçu du média"}
                     className="h-24 w-32 rounded-md border border-border object-cover"
                   />
