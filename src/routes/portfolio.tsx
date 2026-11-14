@@ -8,6 +8,7 @@ import { recordContentView } from "@/lib/content-views";
 import { AutoVideo } from "@/components/AutoVideo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
+import { StoryAccordion } from "@/components/StoryAccordion";
 
 /** <li> avec fondu à l'entrée dans le viewport (désactivé si prefers-reduced-motion). */
 function RevealLi({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
@@ -559,13 +560,18 @@ function Portfolio() {
                         Aucun article ne correspond à ce filtre.
                       </p>
                     ) : (
-                      <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-                        {inSection("Articles").map((a) => (
+                      <StoryAccordion
+                        items={inSection("Articles")}
+                        visible={3}
+                        noun="articles"
+                        gridClass="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3"
+                        meta={(a) => ({ key: a.href, anchorId: articleAnchorId(a.href), thumb: a.mediaType === "video" ? null : a.imageUrl, label: a.title })}
+                        render={(a) => (
                           <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
-                        ))}
-                      </ul>
+                        )}
+                      />
                     )}
                   </div>
                   <div className="mt-12">
@@ -577,13 +583,18 @@ function Portfolio() {
                         Aucun dossier ne correspond à ce filtre.
                       </p>
                     ) : (
-                      <ul className="mt-4 grid gap-px sm:grid-cols-2">
-                        {inSection("Dossiers").map((a) => (
+                      <StoryAccordion
+                        items={inSection("Dossiers")}
+                        visible={2}
+                        noun="dossiers"
+                        gridClass="mt-4 grid gap-px sm:grid-cols-2"
+                        meta={(a) => ({ key: a.href, anchorId: articleAnchorId(a.href), thumb: a.mediaType === "video" ? null : a.imageUrl, label: a.title })}
+                        render={(a) => (
                           <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
                             <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
                           </RevealLi>
-                        ))}
-                      </ul>
+                        )}
+                      />
                     )}
                   </div>
                 </>
@@ -595,13 +606,18 @@ function Portfolio() {
                       Aucun article ne correspond à ce filtre.
                     </p>
                   ) : (
-                    <ul className="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
-                      {listSorted.map((a) => (
-                        <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
-                          <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
-                        </RevealLi>
-                      ))}
-                    </ul>
+                    <StoryAccordion
+                        items={listSorted}
+                        visible={3}
+                        noun="articles"
+                        gridClass="mt-4 grid gap-px sm:grid-cols-2 lg:grid-cols-3"
+                        meta={(a) => ({ key: a.href, anchorId: articleAnchorId(a.href), thumb: a.mediaType === "video" ? null : a.imageUrl, label: a.title })}
+                        render={(a) => (
+                          <RevealLi key={a.href} id={articleAnchorId(a.href)} className="scroll-mt-24">
+                            <ArticleCard a={a} isNew={newestHrefs.has(a.href)} />
+                          </RevealLi>
+                        )}
+                      />
                   )}
                 </div>
               )}
