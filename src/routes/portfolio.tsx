@@ -6,6 +6,7 @@ import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
 import { AutoVideo } from "@/components/AutoVideo";
+import { PodcastMiniPlayer, playEpisode, embedUrl } from "@/components/PodcastPlayer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 import { StoryAccordion } from "@/components/StoryAccordion";
@@ -675,6 +676,21 @@ function Portfolio() {
                         i !== list.length - 1 ? "border-b border-border" : ""
                       }`}
                     >
+                      {embedUrl(ep) ? (
+                        <button
+                          type="button"
+                          className="micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-ocean hover:border-ocean hover:text-accent-foreground"
+                          aria-label={`Écouter ${ep.title} ici`}
+                          onClick={() => {
+                            recordContentView("podcast", ep.id);
+                            playEpisode(ep);
+                          }}
+                        >
+                          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </button>
+                      ) : (
                       <Popover>
                         <PopoverTrigger asChild>
                           <button
@@ -718,6 +734,7 @@ function Portfolio() {
                           </div>
                         </PopoverContent>
                       </Popover>
+                      )}
                       <div className="min-w-0">
                         <p className="font-mono text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
                           {ep.n}
