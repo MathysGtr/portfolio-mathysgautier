@@ -31,6 +31,11 @@ export function playEpisode(ep: Ep): boolean {
   return true;
 }
 
+export function stopEpisode() {
+  current = null;
+  emit();
+}
+
 export function isPlaying(ep: Ep) {
   return current?.n === ep.n && current?.title === ep.title;
 }
@@ -51,7 +56,7 @@ export function PodcastMiniPlayer() {
     <div
       role="region"
       aria-label="Lecteur podcast"
-      className="fixed inset-x-3 bottom-20 z-50 mx-auto max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl md:bottom-6 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-xl overflow-hidden rounded-2xl border border-border bg-card shadow-2xl md:bottom-6 animate-in fade-in slide-in-from-bottom-4"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
         <div className="min-w-0">
