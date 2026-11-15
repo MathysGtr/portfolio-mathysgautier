@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type Item = { key: string; anchorId?: string; thumb?: string | null; label: string };
 
@@ -23,6 +23,7 @@ export function StoryAccordion<T>({
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const shown = items.slice(0, visible);
   const hidden = items.slice(visible);
 
@@ -43,16 +44,26 @@ export function StoryAccordion<T>({
 
   if (hidden.length === 0) return <ul className={gridClass}>{shown.map(render)}</ul>;
 
-  const bubbles = hidden.slice(0, 6).map(meta);
+  const bubbles = hidden.slice(0, 5).map(meta);
+
+  const toggle = () => {
+    if (open) {
+      // À la fermeture, ne remonter que si le haut du bloc a quitté l'écran.
+      const top = rootRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) rootRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    setOpen(!open);
+  };
 
   return (
-    <div>
+    <div ref={rootRef}>
       <ul className={gridClass}>{shown.map(render)}</ul>
 
       <div
         id={panelId}
-        className="grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-        style={{ gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden", transitionProperty: "grid-template-rows, opacity, visibility" }}
+        aria-hidden={!open}
+        className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
         inert={!open}
       >
         <div className="min-h-0 overflow-hidden">
@@ -64,48 +75,37 @@ export function StoryAccordion<T>({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={(e) => {
-          const btn = e.currentTarget;
-          const wasOpen = open;
-          setOpen(!wasOpen);
-          if (wasOpen) {
-            const root = btn.parentElement;
-            requestAnimationFrame(() => root?.scrollIntoView({ block: "start", behavior: "smooth" }));
-          }
-        }}
+        onClick={toggle}
         className="group micro-button focus-ring mt-6 flex w-full items-center gap-4 rounded-full border border-border bg-card/60 px-3 py-2.5 text-left backdrop-blur"
       >
-        <span className="flex shrink-0 -space-x-3">
-          {(open ? bubbles.slice(0, 1) : bubbles).slice(0, 5).map((b, i) => (
-            <span
-              key={b.key}
-              className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5"
-              style={{
-                background: "conic-gradient(from 210deg, var(--ocean-300), var(--ocean-700), var(--ocean-400), var(--ocean-300))",
-                zIndex: 10 - i,
-                transitionDelay: `${i * 40}ms`,
-              }}
-              aria-hidden
-            >
-              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-background">
-                {b.thumb ? (
-                  <img src={b.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
-                ) : (
-                  <span className="font-serif text-sm text-ocean">{b.label.slice(0, 1)}</span>
-                )}
+        {!open && (
+          <span className="flex shrink-0 -space-x-3">
+            {bubbles.map((b, i) => (
+              <span
+                key={b.key}
+                className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5"
+                style={{
+                  background: "conic-gradient(from 210deg, var(--ocean-300), var(--ocean-700), var(--ocean-400), var(--ocean-300))",
+                  zIndex: 10 - i,
+                  transitionDelay: `${i * 40}ms`,
+                }}
+                aria-hidden
+              >
+                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-background">
+                  {b.thumb ? (
+                    <img src={b.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="font-serif text-sm text-ocean">{b.label.slice(0, 1)}</span>
+                  )}
+                </span>
               </span>
-            </span>
-          ))}
-        </span>
+            ))}
+          </span>
+        )}
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium text-foreground">
             {open ? "Replier" : `Voir ${hidden.length} autre${hidden.length > 1 ? "s" : ""} ${noun}`}
           </span>
-          {!open && (
-            <span className="block truncate text-xs text-muted-foreground">
-              {bubbles.map((b) => b.label).join(" · ")}
-            </span>
-          )}
         </span>
         <span
           aria-hidden
