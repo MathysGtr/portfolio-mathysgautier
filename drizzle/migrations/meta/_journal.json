@@ -8,6 +8,13 @@
       "when": 1794697997509,
       "tag": "0000_media_proxy_references",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794741689028,
+      "tag": "0001_public_read_published_media",
+      "breakpoints": true
     }
   ]
 }
