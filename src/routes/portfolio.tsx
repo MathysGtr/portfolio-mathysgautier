@@ -6,7 +6,7 @@ import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
 import { AutoVideo } from "@/components/AutoVideo";
-import { PodcastMiniPlayer, playEpisode, embedUrl } from "@/components/PodcastPlayer";
+import { PodcastMiniPlayer, playEpisode, stopEpisode, embedUrl, usePodcastPlayer } from "@/components/PodcastPlayer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 import { StoryAccordion } from "@/components/StoryAccordion";
@@ -345,6 +345,7 @@ function Portfolio() {
   const [filters, setFilters] = useState<ReadonlySet<Exclude<Filter, "all">>>(new Set());
   const { data } = useSuspenseQuery(portfolioQueryOptions);
   const { outlets, allArticles, allChroniques, allEpisodes } = data;
+  const nowPlaying = usePodcastPlayer();
 
   const hasFav = filters.has("fav");
   const accessFilters = (["gratuit", "premium"] as const).filter((f) => filters.has(f));
@@ -678,19 +679,33 @@ function Portfolio() {
                       }`}
                     >
                       {embedUrl(ep) ? (
-                        <button
-                          type="button"
-                          className="micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-foreground transition-colors hover:bg-ocean hover:border-ocean hover:text-accent-foreground"
-                          aria-label={`Écouter ${ep.title} ici`}
-                          onClick={() => {
-                            recordContentView("podcast", ep.id);
-                            playEpisode(ep);
-                          }}
-                        >
-                          <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
-                        </button>
+                        (() => {
+                          const playing = nowPlaying?.n === ep.n && nowPlaying?.title === ep.title;
+                          return (
+                            <button
+                              type="button"
+                              aria-pressed={playing}
+                              className={`micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                                playing
+                                  ? "border-ocean bg-ocean text-accent-foreground"
+                                  : "border-foreground hover:bg-ocean hover:border-ocean hover:text-accent-foreground"
+                              }`}
+                              aria-label={playing ? `Arrêter ${ep.title}` : `Écouter ${ep.title} ici`}
+                              onClick={() => {
+                                if (playing) {
+                                  stopEpisode();
+                                  return;
+                                }
+                                recordContentView("podcast", ep.id);
+                                playEpisode(ep);
+                              }}
+                            >
+                              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                                {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
+                              </svg>
+                            </button>
+                          );
+                        })()
                       ) : (
                       <Popover>
                         <PopoverTrigger asChild>

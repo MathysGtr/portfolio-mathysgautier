@@ -79,7 +79,7 @@ export function StoryAccordion<T>({
         className="group micro-button focus-ring mt-6 flex w-full items-center gap-4 rounded-full border border-border bg-card/60 px-3 py-2.5 text-left backdrop-blur"
       >
         {!open && (
-          <span className="flex shrink-0 -space-x-3">
+          <span className="flex shrink-0 -space-x-3" aria-hidden="true">
             {bubbles.map((b, i) => (
               <span
                 key={b.key}

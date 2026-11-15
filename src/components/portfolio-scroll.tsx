@@ -39,7 +39,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -210,7 +210,7 @@ export function useReveal<T extends HTMLElement>() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
     );
     io.observe(el);
     return () => io.disconnect();
