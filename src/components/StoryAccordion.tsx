@@ -86,7 +86,7 @@ export function StoryAccordion<T>({
             {bubbles.map((b, i) => (
               <span
                 key={b.key}
-                className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5"
+                className={`relative h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5 ${i > 2 ? "hidden sm:inline-flex" : "inline-flex"}`}
                 style={{
                   background: "conic-gradient(from 210deg, var(--ocean-300), var(--ocean-700), var(--ocean-400), var(--ocean-300))",
                   zIndex: 10 - i,
