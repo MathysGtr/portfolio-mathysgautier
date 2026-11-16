@@ -10,6 +10,7 @@ import { PodcastMiniPlayer, playEpisode, stopEpisode, embedUrl, usePodcastPlayer
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
 import { StoryAccordion } from "@/components/StoryAccordion";
+import { Button } from "@/components/ui/button";
 
 /** <li> avec fondu à l'entrée dans le viewport (désactivé si prefers-reduced-motion). */
 function RevealLi({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
@@ -682,7 +683,9 @@ function Portfolio() {
                         (() => {
                           const playing = nowPlaying?.n === ep.n && nowPlaying?.title === ep.title;
                           return (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               type="button"
                               aria-pressed={playing}
                               className={`micro-interactive active:scale-90 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
@@ -703,7 +706,7 @@ function Portfolio() {
                               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
                                 {playing ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 5v14l11-7z" />}
                               </svg>
-                            </button>
+                            </Button>
                           );
                         })()
                       ) : (
