@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type Item = { key: string; anchorId?: string; thumb?: string | null; label: string };
 
@@ -71,19 +73,20 @@ export function StoryAccordion<T>({
         </div>
       </div>
 
-      <button
+      <Button
+        variant="outline"
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggle}
-        className="group micro-button focus-ring mt-6 flex w-full items-center gap-4 rounded-full border border-border bg-card/60 px-3 py-2.5 text-left backdrop-blur"
+        className="group micro-button focus-ring mt-6 flex h-auto min-h-16 w-full items-center gap-3 whitespace-normal rounded-full border border-border bg-card/60 px-3 py-2.5 text-left backdrop-blur sm:gap-4"
       >
         {!open && (
           <span className="flex shrink-0 -space-x-3" aria-hidden="true">
             {bubbles.map((b, i) => (
               <span
                 key={b.key}
-                className="relative inline-flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5"
+                className={`relative h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-muted p-[2px] ring-2 ring-background transition-transform duration-300 group-hover:-translate-y-0.5 ${i > 2 ? "hidden sm:inline-flex" : "inline-flex"}`}
                 style={{
                   background: "conic-gradient(from 210deg, var(--ocean-300), var(--ocean-700), var(--ocean-400), var(--ocean-300))",
                   zIndex: 10 - i,
@@ -104,16 +107,16 @@ export function StoryAccordion<T>({
         )}
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium text-foreground">
-            {open ? "Replier" : `Voir ${hidden.length} autre${hidden.length > 1 ? "s" : ""} ${noun}`}
+            {open ? `Replier les ${hidden.length} ${noun}` : `Voir ${hidden.length} autre${hidden.length > 1 ? "s" : ""} ${noun}`}
           </span>
         </span>
         <span
           aria-hidden
-          className={`mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ocean text-accent-foreground transition-transform duration-300 ${open ? "rotate-45" : ""}`}
+          className={`mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ocean text-accent-foreground transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
         >
-          +
+          <ChevronDown aria-hidden="true" className="h-4 w-4" />
         </span>
-      </button>
+      </Button>
     </div>
   );
 }

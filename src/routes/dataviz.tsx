@@ -1,4 +1,6 @@
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
+import { ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -153,6 +155,25 @@ function Dataviz() {
 
   useEffect(() => listenDatawrapperResize(), []);
 
+  const sourceAction = (chart: Chart) => {
+    try {
+      const url = new URL(chart.url);
+      if (url.protocol !== "https:") return null;
+    } catch {
+      return null;
+    }
+    return (
+      <div className="mb-3 flex justify-end">
+        <Button asChild variant="ghost" size="sm">
+          <a href={chart.url} target="_blank" rel="noopener noreferrer" aria-label={`Ouvrir ${chart.title || (chart.kind === "site" ? "le site" : "le graphique")} dans un nouvel onglet`}>
+            <ExternalLink aria-hidden="true" />
+            {chart.kind === "site" ? "Ouvrir le site" : "Voir le graphique"}
+          </a>
+        </Button>
+      </div>
+    );
+  };
+
   return (
     <section className="mx-auto max-w-6xl px-6 pt-16 pb-24">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
@@ -204,6 +225,7 @@ function Dataviz() {
                       key={`${chart.url}-${i}`}
                       className="liquid-glass rounded-2xl p-3 lg:col-span-2"
                     >
+                      {sourceAction(chart)}
                       <iframe
                         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                         title={chart.title ?? "Aperçu du site"}
@@ -225,6 +247,7 @@ function Dataviz() {
                     </figure>
                   ) : (
                     <figure key={`${chart.url}-${i}`} className="liquid-glass rounded-2xl p-3">
+                      {sourceAction(chart)}
                       <iframe
                         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                         title={chart.title ?? ""}
