@@ -156,7 +156,7 @@ export function MediaSection({
   return (
     <div id={id} className={className}>
       <header
-        className="sticky z-20 border-t border-border bg-background pt-8 pb-3 backdrop-blur supports-[backdrop-filter]:bg-background/95"
+        className="sticky z-20 border-t border-border bg-background pt-8 pb-3"
         style={{ top: `${stickyOffset}px` }}
       >
         <p className="eyebrow">{eyebrow}</p>

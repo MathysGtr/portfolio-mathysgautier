@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -84,6 +84,20 @@ const SUBJECT_OPTIONS = [
 ];
 
 function Contact() {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  useEffect(() => {
+    if (copyState !== "copied") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("mathys.gautier@sciencespo.fr");
+      setCopyState("copied");
+    } catch {
+      setCopyState("error");
+    }
+  };
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -118,6 +132,18 @@ function Contact() {
             <br />
             Je réponds en général sous 1 à 3 jours.
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <a href="mailto:mathys.gautier@sciencespo.fr" className="break-all text-sm text-ocean underline underline-offset-4">
+              mathys.gautier@sciencespo.fr
+            </a>
+            <Button variant="outline" size="icon" onClick={copyEmail} aria-label="Copier l’adresse" title="Copier l’adresse">
+              {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+            </Button>
+            <span role="status" className="text-xs text-muted-foreground">
+              {copyState === "copied" ? "Adresse copiée !" : copyState === "error" ? "Copie indisponible : sélectionnez l’adresse." : ""}
+            </span>
+          </div>
 
           <a
             href="https://www.linkedin.com/in/mathys-gautier"

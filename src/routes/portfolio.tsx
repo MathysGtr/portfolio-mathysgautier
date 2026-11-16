@@ -228,7 +228,7 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
         <h3 className="mt-5 font-serif text-xl leading-snug decoration-muted-foreground underline-offset-4 group-hover:underline">
           {a.title}
         </h3>
-        {a.imageUrl && (
+        {a.imageUrl ? (
           <figure className="mt-4">
             <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
               {a.mediaType === "video" ? (
@@ -243,6 +243,15 @@ function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
               </figcaption>
             )}
           </figure>
+        ) : (
+          <div aria-hidden="true" className="mt-4 flex aspect-[16/7] items-center justify-between overflow-hidden rounded-md border border-border bg-secondary/40 px-6 text-ocean">
+            <span className="font-display text-5xl italic">MG</span>
+            <span className="flex w-2/5 flex-col gap-3">
+              <span className="h-px w-full bg-border" />
+              <span className="h-px w-3/4 bg-border" />
+              <span className="h-px w-full bg-border" />
+            </span>
+          </div>
         )}
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
 
