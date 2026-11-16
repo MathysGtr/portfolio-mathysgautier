@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Button } from "@/components/ui/button";
 
 type Ep = { title: string; n: string; apple: string; spotify: string };
 let current: (Ep & { src: string }) | null = null;
@@ -50,9 +52,9 @@ export function usePodcastPlayer() {
 
 export function PodcastMiniPlayer() {
   const ep = usePodcastPlayer();
-  if (!ep) return null;
+  if (!ep || typeof document === "undefined") return null;
   const isSpotify = ep.src.includes("spotify");
-  return (
+  return createPortal(
     <div
       role="region"
       aria-label="Lecteur podcast"
@@ -63,7 +65,9 @@ export function PodcastMiniPlayer() {
           <p className="font-mono text-[0.6rem] uppercase tracking-[0.22em] text-ocean">En écoute · {ep.n}</p>
           <p className="truncate font-serif text-base">{ep.title}</p>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           onClick={() => {
             current = null;
@@ -73,7 +77,7 @@ export function PodcastMiniPlayer() {
           className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border hover:bg-secondary"
         >
           ×
-        </button>
+        </Button>
       </div>
       <iframe
         key={ep.src}
@@ -85,6 +89,7 @@ export function PodcastMiniPlayer() {
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-storage-access-by-user-activation"
         loading="eager"
       />
-    </div>
+    </div>,
+    document.body,
   );
 }
