@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Render the floating podcast player through a body portal so page transforms cannot alter its fixed positioning or overlay order.
+- Preserve a single child in Button's asChild mode so Radix can safely style links without receiving loading-icon siblings.
