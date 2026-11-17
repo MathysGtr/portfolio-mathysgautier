@@ -134,6 +134,7 @@ function Contact() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted-foreground">Mail :</span>
             <a href="mailto:mathys.gautier@sciencespo.fr" className="break-all text-sm text-ocean underline underline-offset-4">
               mathys.gautier@sciencespo.fr
             </a>
