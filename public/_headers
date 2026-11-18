@@ -1,0 +1,5 @@
+/assets/*
+  X-Robots-Tag: noindex, noimageindex
+
+/og-image.jpg
+  X-Robots-Tag: noindex, noimageindex

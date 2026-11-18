@@ -29,7 +29,11 @@ export const Route = createFileRoute("/api/public/media/$file")({
 
         return new Response(null, {
           status: 302,
-          headers: { location: data.signedUrl, "cache-control": "public, max-age=300" },
+          headers: {
+            location: data.signedUrl,
+            "cache-control": "public, max-age=300",
+            "x-robots-tag": "noindex, noimageindex",
+          },
         });
       },
     },

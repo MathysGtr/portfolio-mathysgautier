@@ -11,3 +11,4 @@
 
 - Render the floating podcast player through a body portal so page transforms cannot alter its fixed positioning or overlay order.
 - Preserve a single child in Button's asChild mode so Radix can safely style links without receiving loading-icon siblings.
+- Apply image indexing directives through the shared response helper, root metadata, robots.txt and static asset headers so pages remain searchable while their images are excluded.

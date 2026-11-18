@@ -1,5 +1,8 @@
 # Corrections ciblées
 
+- [x] Garder les images visibles et exclure leur indexation via les consignes aux moteurs.
+- [ ] Clarifier la restriction du stockage public signalée : le choix doit préserver les images sur l’hébergement externe.
+
 - [x] 2.1 Bandeaux de médias opaques.
 - [x] 2.2 Repère éditorial sur les articles sans image.
 - [x] 3.1 Libellé de repli explicite et chevron.

@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { buildCsp, createNonce, injectNonce } from "./lib/csp";
+import { imageIndexingDirective } from "./lib/image-indexing";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -93,6 +94,12 @@ function withResponseHeaders(request: Request, response: Response): Response {
 
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     if (!headers.has(key)) headers.set(key, value);
+  }
+
+  const imageDirective = imageIndexingDirective(pathname, contentType);
+  if (imageDirective) {
+    const existing = headers.get("x-robots-tag");
+    headers.set("x-robots-tag", existing ? `${existing}, ${imageDirective}` : imageDirective);
   }
 
   // Espace rédaction : jamais mis en cache (navigateur ni CDN).

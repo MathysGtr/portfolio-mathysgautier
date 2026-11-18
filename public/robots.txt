@@ -9,15 +9,21 @@ Allow: /og-image.jpg
 Allow: /*.css
 Allow: /*.js
 
-# Bloquer les images (sauf si tu veux du trafic Google Images)
-Disallow: /*.jpg$
-Disallow: /*.jpeg$
-Disallow: /*.gif$
-Disallow: /*.webp$
-Disallow: /*.bmp$
+# Images : ne pas explorer, y compris les URL avec paramètres
+Disallow: /api/public/media/
+Disallow: /*.jpg
+Disallow: /*.jpeg
+Disallow: /*.png
+Disallow: /*.gif
+Disallow: /*.webp
+Disallow: /*.avif
+Disallow: /*.bmp
 
 # Espaces privés
 Disallow: /redaction/
 Disallow: /dashboard/
+
+User-agent: Googlebot-Image
+Disallow: /
 
 Sitemap: https://mathysgautier.com/sitemap.xml
