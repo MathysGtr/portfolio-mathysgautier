@@ -15,6 +15,13 @@
       "when": 1794741689028,
       "tag": "0001_public_read_published_media",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795260718317,
+      "tag": "0002_drop_public_media_read_policy",
+      "breakpoints": true
     }
   ]
 }

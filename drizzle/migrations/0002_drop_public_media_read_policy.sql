@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Visitors read media of published content" ON storage.objects;

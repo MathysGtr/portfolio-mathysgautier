@@ -18,13 +18,16 @@ export const Route = createFileRoute("/api/public/media/$file")({
         const file = params.file;
         if (!FILE_RE.test(file)) return notFound();
 
-        const { createClient } = await import("@supabase/supabase-js");
-        const url = process.env.SUPABASE_URL ?? import.meta.env.VITE_SUPABASE_URL;
-        const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-        const client = createClient(url, key, { auth: { persistSession: false } });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const ref = `/api/public/media/${file}`;
+        // Seul un média rattaché à un contenu publié peut être signé.
+        const [{ data: article }, { data: highlight }] = await Promise.all([
+          supabaseAdmin.from("articles").select("id").eq("image_url", ref).eq("is_published", true).limit(1).maybeSingle(),
+          supabaseAdmin.from("highlights").select("id").eq("image_url", ref).eq("is_published", true).limit(1).maybeSingle(),
+        ]);
+        if (!article && !highlight) return notFound();
 
-        // Le stockage n'autorise la signature que pour un média de contenu publié.
-        const { data, error } = await client.storage.from(BUCKET).createSignedUrl(file, SIGNED_TTL);
+        const { data, error } = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(file, SIGNED_TTL);
         if (error || !data?.signedUrl) return notFound();
 
         return new Response(null, {
