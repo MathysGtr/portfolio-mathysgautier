@@ -13,6 +13,59 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
+/** Observateur unique partagé par tous les fondus (même marge qu'avant). */
+const revealCallbacks = new WeakMap<Element, () => void>();
+let sharedObserver: IntersectionObserver | null = null;
+function observeOnce(el: Element, onVisible: () => void): () => void {
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const cb = revealCallbacks.get(entry.target);
+          revealCallbacks.delete(entry.target);
+          sharedObserver?.unobserve(entry.target);
+          cb?.();
+        }
+      },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
+    );
+  }
+  revealCallbacks.set(el, onVisible);
+  sharedObserver.observe(el);
+  return () => {
+    revealCallbacks.delete(el);
+    sharedObserver?.unobserve(el);
+  };
+}
+
+/** Un seul écouteur scroll/resize et une seule frame pour toutes les sections. */
+const frameSubscribers = new Set<() => void>();
+let framePending = 0;
+function onSharedScroll() {
+  if (framePending) return;
+  framePending = window.requestAnimationFrame(() => {
+    framePending = 0;
+    frameSubscribers.forEach((fn) => fn());
+  });
+}
+function subscribeScroll(fn: () => void): () => void {
+  if (frameSubscribers.size === 0) {
+    window.addEventListener("scroll", onSharedScroll, { passive: true });
+    window.addEventListener("resize", onSharedScroll);
+  }
+  frameSubscribers.add(fn);
+  return () => {
+    frameSubscribers.delete(fn);
+    if (frameSubscribers.size === 0) {
+      window.removeEventListener("scroll", onSharedScroll);
+      window.removeEventListener("resize", onSharedScroll);
+      if (framePending) window.cancelAnimationFrame(framePending);
+      framePending = 0;
+    }
+  };
+}
+
 /**
  * Fondu léger à l'entrée dans le viewport, via IntersectionObserver (sans librairie).
  * Si prefers-reduced-motion est actif, le contenu s'affiche directement.
@@ -30,19 +83,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
       setVisible(true);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return observeOnce(el, () => setVisible(true));
   }, [reduced]);
 
   if (reduced) {
@@ -127,9 +168,7 @@ export function MediaSection({
   const accent = accentForIndex(accentIndex);
 
   useEffect(() => {
-    let frame = 0;
     const compute = () => {
-      frame = 0;
       const el = contentRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -139,18 +178,8 @@ export function MediaSection({
       const next = Math.min(1, Math.max(0, scrolled / total));
       setProgress(next);
     };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(compute);
-    };
     compute();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    return subscribeScroll(compute);
   }, [children, stickyOffset]);
 
   return (
@@ -201,19 +230,7 @@ export function useReveal<T extends HTMLElement>() {
       setVisible(true);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return observeOnce(el, () => setVisible(true));
   }, [reduced]);
 
   const className = reduced
