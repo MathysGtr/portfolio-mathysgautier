@@ -13,32 +13,6 @@ export function useReducedMotion(): boolean {
   return reduced;
 }
 
-/** Observateur unique partagé par tous les fondus (même marge qu'avant). */
-const revealCallbacks = new WeakMap<Element, () => void>();
-let sharedObserver: IntersectionObserver | null = null;
-function observeOnce(el: Element, onVisible: () => void): () => void {
-  if (!sharedObserver) {
-    sharedObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const cb = revealCallbacks.get(entry.target);
-          revealCallbacks.delete(entry.target);
-          sharedObserver?.unobserve(entry.target);
-          cb?.();
-        }
-      },
-      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
-    );
-  }
-  revealCallbacks.set(el, onVisible);
-  sharedObserver.observe(el);
-  return () => {
-    revealCallbacks.delete(el);
-    sharedObserver?.unobserve(el);
-  };
-}
-
 /** Un seul écouteur scroll/resize et une seule frame pour toutes les sections. */
 const frameSubscribers = new Set<() => void>();
 let framePending = 0;
@@ -83,7 +57,19 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
       setVisible(true);
       return;
     }
-    return observeOnce(el, () => setVisible(true));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, [reduced]);
 
   if (reduced) {
@@ -230,7 +216,19 @@ export function useReveal<T extends HTMLElement>() {
       setVisible(true);
       return;
     }
-    return observeOnce(el, () => setVisible(true));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, [reduced]);
 
   const className = reduced
