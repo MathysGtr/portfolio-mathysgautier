@@ -1,23 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
-import {
-  uploadArticleMedia,
-  validateImageFile,
-  ACCEPTED_UPLOAD_ACCEPT,
-  type ArticleMediaKind,
-  type CropSpec,
-} from "@/lib/article-image";
-const ImageCropDialog = lazy(() =>
-  import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
-);
-const MfaSetup = lazy(() => import("@/components/MfaSetup").then((m) => ({ default: m.MfaSetup })));
-
-
-import { Loader2 } from "lucide-react";
-
+import { projectEditorPayload } from "@/lib/editor-project";
+import type { Json } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -50,18 +33,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
-import { ContentViewsCell } from "@/components/redaction/ContentViews";
-import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseInstagramEmbed, parseDatawrapperEmbed, type Article, type MediaOutlet, type Chart, type Dataviz } from "./shared";
+import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseDatawrapperEmbed, type Chart, type Dataviz } from "./shared";
 
-export function DatavizSection() {
+type ProjectTable = "dataviz_projects" | "projets";
+
+export function DatavizSection({ table = "dataviz_projects" }: { table?: ProjectTable }) {
   const [rows, setRows] = useState<Dataviz[] | null>(null);
   const [editing, setEditing] = useState<Dataviz | null>(null);
   const [creating, setCreating] = useState(false);
@@ -69,7 +46,7 @@ export function DatavizSection() {
 
   async function load() {
     const { data, error } = await supabase
-      .from("dataviz_projects")
+      .from(table)
       .select("*")
       .order("display_order", { ascending: true, nullsFirst: false })
       .order("created_at", { ascending: false });
@@ -82,11 +59,11 @@ export function DatavizSection() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [table]);
 
   async function handleDelete() {
     if (!deleteId) return;
-    const { error } = await supabase.from("dataviz_projects").delete().eq("id", deleteId);
+    const { error } = await supabase.from(table).delete().eq("id", deleteId);
     if (error) {
       toast.error("Suppression échouée : " + error.message);
     } else {
@@ -100,11 +77,11 @@ export function DatavizSection() {
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">
-          Dataviz{" "}
+          {table === "projets" ? "Projets" : "Dataviz"}{" "}
           {rows ? <span className="text-muted-foreground text-sm">({rows.length})</span> : null}
         </h2>
         <Button size="sm" onClick={() => setCreating(true)}>
-          Ajouter une dataviz
+          {table === "projets" ? "Ajouter un projet" : "Ajouter une dataviz"}
         </Button>
       </div>
 
@@ -162,6 +139,7 @@ export function DatavizSection() {
 
       {(creating || editing) && (
         <DatavizForm
+          table={table}
           initial={editing ?? null}
           onClose={() => {
             setCreating(false);
@@ -207,17 +185,19 @@ function chartToRow(c: Partial<Chart>): ChartRow {
 }
 
 function DatavizForm({
+  table,
   initial,
   onClose,
   onSaved,
 }: {
+  table: ProjectTable;
   initial: Dataviz | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [form, setForm] = useState(() => {
-    const initialCharts: Chart[] = Array.isArray(initial?.charts)
-      ? (initial!.charts as Chart[])
+    const initialCharts: Chart[] = initial && Array.isArray(initial.charts)
+      ? (initial.charts as Chart[])
       : [];
     return {
       title: initial?.title ?? "",
@@ -247,7 +227,7 @@ function DatavizForm({
 
   function handleEmbedBlur(idx: number) {
     const chart = form.charts[idx];
-    if (!chart.embed.trim()) return;
+    if (!chart || !chart.embed.trim()) return;
     const parsed = parseDatawrapperEmbed(chart.embed);
     if (!parsed) {
       updateChart(idx, {
@@ -296,22 +276,11 @@ function DatavizForm({
       });
     }
     setSaving(true);
-    const payload = {
-      title: form.title.trim(),
-      publication_type: form.publication_type.trim() || null,
-      date_label: form.date_label.trim() || null,
-      description: form.description.trim() || null,
-      tools: form.tools
-        .split(",")
-        .map((s: string) => s.trim())
-        .filter(Boolean),
-      charts: charts as never,
-      display_order: form.display_order ? Number(form.display_order) : null,
-      is_published: form.is_published,
-    };
+    const values = projectEditorPayload(form, charts);
+    const payload = { ...values, charts: values.charts as unknown as Json };
     const req = initial
-      ? supabase.from("dataviz_projects").update(payload).eq("id", initial.id)
-      : supabase.from("dataviz_projects").insert(payload);
+      ? supabase.from(table).update(payload).eq("id", initial.id)
+      : supabase.from(table).insert(payload);
     const { error } = await req;
     setSaving(false);
     if (error) {
@@ -326,7 +295,7 @@ function DatavizForm({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{initial ? "Modifier le projet" : "Nouveau projet dataviz"}</DialogTitle>
+          <DialogTitle>{initial ? "Modifier le projet" : table === "projets" ? "Nouveau projet" : "Nouveau projet dataviz"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -414,7 +383,7 @@ function DatavizForm({
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Type</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {(
                       [
                         { value: "chart", label: "Graphique Datawrapper" },

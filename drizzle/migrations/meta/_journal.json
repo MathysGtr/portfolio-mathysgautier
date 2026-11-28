@@ -29,6 +29,13 @@
       "when": 1795728118799,
       "tag": "0003_restore_published_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795885060353,
+      "tag": "0004_align_projets_dataviz_fields",
+      "breakpoints": true
     }
   ]
 }

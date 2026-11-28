@@ -1,5 +1,7 @@
 # Corrections ciblées
 
+- [x] Aligner le formulaire Projets sur Dataviz et vérifier l'enregistrement des champs et pièces jointes.
+
 - [x] Garder les images visibles et exclure leur indexation via les consignes aux moteurs.
 - [ ] Clarifier la restriction du stockage public signalée : le choix doit préserver les images sur l’hébergement externe.
 

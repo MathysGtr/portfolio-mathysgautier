@@ -434,40 +434,52 @@ export type Database = {
       projets: {
         Row: {
           chart: Json | null
+          charts: Json
           created_at: string
+          date_label: string | null
           description: string | null
           display_order: number | null
           id: string
           instagram_url: string | null
           is_published: boolean
+          publication_type: string | null
           theme: string | null
           title: string
+          tools: string[]
           updated_at: string
           visualization_type: string
         }
         Insert: {
           chart?: Json | null
+          charts?: Json
           created_at?: string
+          date_label?: string | null
           description?: string | null
           display_order?: number | null
           id?: string
           instagram_url?: string | null
           is_published?: boolean
+          publication_type?: string | null
           theme?: string | null
           title: string
+          tools?: string[]
           updated_at?: string
-          visualization_type: string
+          visualization_type?: string
         }
         Update: {
           chart?: Json | null
+          charts?: Json
           created_at?: string
+          date_label?: string | null
           description?: string | null
           display_order?: number | null
           id?: string
           instagram_url?: string | null
           is_published?: boolean
+          publication_type?: string | null
           theme?: string | null
           title?: string
+          tools?: string[]
           updated_at?: string
           visualization_type?: string
         }
