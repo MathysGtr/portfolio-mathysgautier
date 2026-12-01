@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { normalizeDatawrapperUrl, normalizeSiteUrl } from "@/components/redaction/sections/shared";
 
 export interface ProjectAttachment {
-  kind?: "chart" | "site";
+  kind?: "chart" | "site" | "media";
+  mediaType?: "image" | "video";
   url: string;
   title?: string;
   aria_label?: string;
@@ -16,6 +17,7 @@ export function ProjectAttachments({ charts, title }: { charts: ProjectAttachmen
   return (
     <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
       {charts.map((chart, i) => {
+        if (chart.kind === "media") return <MediaAttachment key={`${chart.url}-${i}`} chart={chart} fallbackTitle={title} />;
         const isSite = chart.kind === "site";
         const url = isSite ? normalizeSiteUrl(chart.url) : normalizeDatawrapperUrl(chart.url);
         if (!url) return null;
@@ -47,5 +49,20 @@ export function ProjectAttachments({ charts, title }: { charts: ProjectAttachmen
         );
       })}
     </div>
+  );
+}
+/** Photo ou vidéo jointe à un projet, servie par le proxy des médias publiés. */
+export function MediaAttachment({ chart, fallbackTitle }: { chart: ProjectAttachment; fallbackTitle: string }) {
+  if (!chart.url.startsWith("/api/public/media/")) return null;
+  const label = chart.title || fallbackTitle;
+  return (
+    <figure className="liquid-glass rounded-2xl p-3">
+      {chart.mediaType === "video" ? (
+        <video src={chart.url} controls playsInline preload="metadata" aria-label={label} className="w-full rounded-xl bg-background" />
+      ) : (
+        <img src={chart.url} alt={label} loading="lazy" decoding="async" className="w-full rounded-xl object-contain" />
+      )}
+      {chart.caption && <figcaption className="mt-2 px-2 text-xs text-muted-foreground">{chart.caption}</figcaption>}
+    </figure>
   );
 }

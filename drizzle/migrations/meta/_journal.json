@@ -36,6 +36,13 @@
       "when": 1795885060353,
       "tag": "0004_align_projets_dataviz_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796162118240,
+      "tag": "0005_media_attachments_for_projects",
+      "breakpoints": true
     }
   ]
 }

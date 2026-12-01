@@ -60,7 +60,9 @@ export type MediaOutlet = {
 
 export type Chart = {
   /** "chart" = iframe Datawrapper (redimensionnée automatiquement) ; "site" = aperçu réactif d'un site web. */
-  kind?: "chart" | "site";
+  kind?: "chart" | "site" | "media";
+  /** Pour kind = "media" : photo (WebP) ou vidéo compressée. */
+  mediaType?: "image" | "video";
   url: string;
   title: string;
   ariaLabel?: string;

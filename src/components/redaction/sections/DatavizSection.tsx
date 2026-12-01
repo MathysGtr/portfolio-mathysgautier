@@ -34,6 +34,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { ACCEPTED_UPLOAD_ACCEPT, MEDIA_PROXY_PREFIX, uploadArticleMedia, validateImageFile } from "@/lib/article-image";
+import { useMediaUrl } from "@/hooks/use-media-url";
 import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseDatawrapperEmbed, type Chart, type Dataviz } from "./shared";
 
 type ProjectTable = "dataviz_projects" | "projets";
@@ -169,11 +171,12 @@ export function DatavizSection({ table = "dataviz_projects" }: { table?: Project
   );
 }
 
-type ChartRow = Chart & { kind: "chart" | "site"; embed: string; error: string | null };
+type ChartRow = Chart & { kind: "chart" | "site" | "media"; embed: string; error: string | null; uploading?: boolean };
 
 function chartToRow(c: Partial<Chart>): ChartRow {
   return {
-    kind: c.kind === "site" ? "site" : "chart",
+    kind: c.kind === "site" || c.kind === "media" ? c.kind : "chart",
+    mediaType: c.mediaType,
     url: c.url ?? "",
     title: c.title ?? "",
     ariaLabel: c.ariaLabel,
@@ -244,10 +247,47 @@ function DatavizForm({
     });
   }
 
+  async function handleMediaFile(idx: number, file: File | undefined) {
+    if (!file) return;
+    const invalid = validateImageFile(file);
+    if (invalid) {
+      updateChart(idx, { error: invalid });
+      return;
+    }
+    updateChart(idx, { uploading: true, error: null });
+    try {
+      const up = await uploadArticleMedia(file);
+      updateChart(idx, { url: up.url, mediaType: up.mediaType, uploading: false });
+    } catch (err) {
+      updateChart(idx, {
+        uploading: false,
+        error: err instanceof Error ? err.message : "Envoi impossible.",
+      });
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (form.charts.some((c) => c.uploading)) {
+      toast.error("Attendez la fin de l'envoi des médias.");
+      return;
+    }
     const charts: Chart[] = [];
     for (const c of form.charts) {
+      if (c.kind === "media") {
+        if (!c.url.startsWith(MEDIA_PROXY_PREFIX)) {
+          toast.error("Chaque photo ou vidéo doit être envoyée avant l'enregistrement.");
+          return;
+        }
+        charts.push({
+          kind: "media",
+          mediaType: c.mediaType === "video" ? "video" : "image",
+          url: c.url,
+          title: c.title,
+          caption: c.caption?.trim() || undefined,
+        });
+        continue;
+      }
       if (!c.url) {
         toast.error(
           c.kind === "site"
@@ -277,7 +317,7 @@ function DatavizForm({
     }
     setSaving(true);
     const values = projectEditorPayload(form, charts);
-    const payload = { ...values, charts: values.charts as unknown as Json };
+    const payload = { ...values, charts: values.charts as unknown as NonNullable<Json> };
     const req = initial
       ? supabase.from(table).update(payload).eq("id", initial.id)
       : supabase.from(table).insert(payload);
@@ -388,6 +428,7 @@ function DatavizForm({
                       [
                         { value: "chart", label: "Graphique Datawrapper" },
                         { value: "site", label: "Site web (aperçu réactif)" },
+                        { value: "media", label: "Photo ou vidéo" },
                       ] as const
                     ).map((opt) => (
                       <Button
@@ -396,7 +437,12 @@ function DatavizForm({
                         size="sm"
                         variant={chart.kind === opt.value ? "default" : "outline"}
                         onClick={() =>
-                          updateChart(idx, { kind: opt.value, embed: "", error: null })
+                          updateChart(idx, {
+                            kind: opt.value,
+                            embed: "",
+                            error: null,
+                            ...(opt.value !== chart.kind ? { url: "", mediaType: undefined } : {}),
+                          })
                         }
                       >
                         {opt.label}
@@ -404,7 +450,31 @@ function DatavizForm({
                     ))}
                   </div>
                 </div>
-                {chart.kind === "site" ? (
+                {chart.kind === "media" ? (
+                  <div className="space-y-1">
+                    <Label htmlFor={`d-media-${idx}`} className="text-xs">
+                      Photo (PNG, JPG, GIF) ou vidéo (MP4, MOV, WebM)
+                      <Req />
+                    </Label>
+                    <Input
+                      id={`d-media-${idx}`}
+                      type="file"
+                      accept={ACCEPTED_UPLOAD_ACCEPT}
+                      disabled={chart.uploading}
+                      onChange={(e) => handleMediaFile(idx, e.target.files?.[0])}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Les photos sont converties en WebP, les vidéos compressées (50 Mo max).
+                    </p>
+                    {chart.uploading && (
+                      <p className="text-xs text-muted-foreground">Compression et envoi…</p>
+                    )}
+                    {chart.error && <p className="text-xs text-destructive">{chart.error}</p>}
+                    {chart.url && !chart.uploading && (
+                      <MediaPreview url={chart.url} mediaType={chart.mediaType} />
+                    )}
+                  </div>
+                ) : chart.kind === "site" ? (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
                     <div className="space-y-1">
                       <Label htmlFor={`d-site-${idx}`} className="text-xs">
@@ -508,3 +578,13 @@ function DatavizForm({
   );
 }
 
+
+function MediaPreview({ url, mediaType }: { url: string; mediaType?: "image" | "video" }) {
+  const src = useMediaUrl(url);
+  if (!src) return null;
+  return mediaType === "video" ? (
+    <video src={src} controls muted playsInline className="mt-2 max-h-48 rounded-md" />
+  ) : (
+    <img src={src} alt="" className="mt-2 max-h-48 rounded-md object-contain" />
+  );
+}

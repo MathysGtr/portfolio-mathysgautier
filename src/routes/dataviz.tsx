@@ -1,3 +1,4 @@
+import { MediaAttachment } from "@/components/ProjectAttachments";
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -107,7 +108,8 @@ function ToolsRow({ tools }: { tools: string[] }) {
 
 interface Chart {
   /** "chart" = iframe Datawrapper ; "site" = aperçu réactif d'un site web. */
-  kind?: "chart" | "site";
+  kind?: "chart" | "site" | "media";
+  mediaType?: "image" | "video";
   url: string;
   title?: string;
   aria_label?: string;
@@ -220,7 +222,9 @@ function Dataviz() {
             {project.charts.length > 0 && (
               <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {project.charts.map((chart, i) =>
-                  chart.kind === "site" ? (
+                  chart.kind === "media" ? (
+                    <MediaAttachment key={`${chart.url}-${i}`} chart={chart} fallbackTitle={project.title} />
+                  ) : chart.kind === "site" ? (
                     <figure
                       key={`${chart.url}-${i}`}
                       className="liquid-glass rounded-2xl p-3 lg:col-span-2"

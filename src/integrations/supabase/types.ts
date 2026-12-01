@@ -34,6 +34,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access: string
           coauthor?: string | null
@@ -81,6 +82,7 @@ export type Database = {
           id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           content_id: string
           content_type?: string
@@ -97,7 +99,7 @@ export type Database = {
       }
       dataviz_projects: {
         Row: {
-          charts: Json
+          charts: NonNullable<Json>
           created_at: string
           date_label: string | null
           description: string | null
@@ -109,8 +111,9 @@ export type Database = {
           tools: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          charts?: Json
+          charts?: NonNullable<Json>
           created_at?: string
           date_label?: string | null
           description?: string | null
@@ -123,7 +126,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          charts?: Json
+          charts?: NonNullable<Json>
           created_at?: string
           date_label?: string | null
           description?: string | null
@@ -153,6 +156,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_id: string
           content_type: string
@@ -198,6 +202,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -237,6 +242,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content_type?: string[]
           created_at?: string
@@ -272,6 +278,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -292,7 +299,7 @@ export type Database = {
       }
       parcours_entries: {
         Row: {
-          bullets: Json
+          bullets: NonNullable<Json>
           category: string
           city: string | null
           created_at: string
@@ -309,8 +316,9 @@ export type Database = {
           type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          bullets?: Json
+          bullets?: NonNullable<Json>
           category: string
           city?: string | null
           created_at?: string
@@ -328,7 +336,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          bullets?: Json
+          bullets?: NonNullable<Json>
           category?: string
           city?: string | null
           created_at?: string
@@ -358,6 +366,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -397,6 +406,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           apple_url?: string | null
           created_at?: string
@@ -434,7 +444,7 @@ export type Database = {
       projets: {
         Row: {
           chart: Json | null
-          charts: Json
+          charts: NonNullable<Json>
           created_at: string
           date_label: string | null
           description: string | null
@@ -449,9 +459,10 @@ export type Database = {
           updated_at: string
           visualization_type: string
         }
+        ComputedFields: never
         Insert: {
           chart?: Json | null
-          charts?: Json
+          charts?: NonNullable<Json>
           created_at?: string
           date_label?: string | null
           description?: string | null
@@ -468,7 +479,7 @@ export type Database = {
         }
         Update: {
           chart?: Json | null
-          charts?: Json
+          charts?: NonNullable<Json>
           created_at?: string
           date_label?: string | null
           description?: string | null
@@ -491,6 +502,7 @@ export type Database = {
           hits: number
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
