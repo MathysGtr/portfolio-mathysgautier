@@ -2,8 +2,8 @@ import { useLayoutEffect } from "react";
 import { dehydrate, hydrate, useQueryClient } from "@tanstack/react-query";
 
 const CACHE_KEY = "mg-query-cache";
-const CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
-const CACHE_BUSTER = "v1";
+const CACHE_MAX_AGE = 5 * 60 * 1000;
+const CACHE_BUSTER = "v2";
 
 interface PersistedQueryCache {
   timestamp: number;

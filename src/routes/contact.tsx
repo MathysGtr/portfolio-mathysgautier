@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { contactSchema, contactMailto, SUBJECT_OPTIONS } from "@/lib/contact-validation";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -75,14 +76,6 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-const SUBJECT_OPTIONS = [
-  "Idée de reportage",
-  "Proposition de pige",
-  "Proposition de collaboration sur un sujet data",
-  "Question ou remarque",
-  "Autre",
-];
-
 function Contact() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   useEffect(() => {
@@ -107,6 +100,8 @@ function Contact() {
     name?: string;
     phone?: string;
     message?: string;
+    subject?: string;
+    subject_other?: string;
   }>({});
 
   const resetForm = () => {
@@ -163,7 +158,7 @@ function Contact() {
           </a>
 
           <a
-            href="https://x.com/mathysgtr?s=11"
+            href="https://x.com/mathysgtr"
             target="_blank"
             rel="noopener noreferrer"
             className="group mt-4 ml-0 inline-flex items-center gap-3 rounded-full border border-border bg-background/60 px-4 py-2 text-sm text-foreground/80 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-ocean hover:text-ocean hover:shadow-[0_6px_24px_-14px_rgba(25,121,172,0.5)] sm:ml-3"
@@ -217,51 +212,29 @@ function Contact() {
             const subjectOther = String(formData.get("subject_other") ?? "").trim();
             const message = String(formData.get("message") ?? "").trim();
 
-            const newErrors: { name?: string; phone?: string; message?: string } = {};
-            if (name.length === 0) {
-              newErrors.name = "Veuillez saisir votre nom et prénom.";
-            }
-            const phoneDigits = phoneRaw.replace(/\D/g, "");
-            if (phoneRaw.length === 0) {
-              newErrors.phone = "Veuillez saisir votre numéro de téléphone.";
-            } else if (!/^[\d\s\-\.\+\(\)]{7,}$/.test(phoneRaw) || phoneDigits.length < 7) {
-              newErrors.phone = "Le numéro doit contenir au moins 7 chiffres.";
-            }
-            if (message.length <= 30) {
-              newErrors.message = "Le message doit contenir plus de 30 caractères.";
-            }
-
-            setErrors(newErrors);
-            if (Object.keys(newErrors).length > 0) {
+            const result = contactSchema.safeParse({ name, phone: phoneRaw, subject: subjectValue, subject_other: subjectOther, message });
+            if (!result.success) {
+              const fields = result.error.flatten().fieldErrors;
+              setErrors({ name: fields.name?.[0], phone: fields.phone?.[0], message: fields.message?.[0], subject: fields.subject?.[0], subject_other: fields.subject_other?.[0] });
               setIsLoading(false);
               return;
             }
-
-            const finalSubject = subjectValue === "Autre" && subjectOther ? subjectOther : subjectValue;
-
-            const signature = `\n\n—\n${name}\nTél. : ${phoneRaw}`;
-            const body = `${message}${signature}`;
-
-            const mailto =
-              `mailto:mathys.gautier@sciencespo.fr` +
-              `?subject=${encodeURIComponent(finalSubject)}` +
-              `&body=${encodeURIComponent(body)}`;
-
-            window.location.href = mailto;
+            setErrors({});
+            window.location.href = contactMailto(result.data);
             setSent(true);
             setIsLoading(false);
           }}
           className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
           <div className="space-y-6">
-            <Field label="Nom et prénom" name="name" type="text" required error={errors.name} />
+            <Field label="Nom et prénom" name="name" type="text" required maxLength={100} error={errors.name} />
             <Field
-              label="Téléphone"
+              label="Téléphone (facultatif)"
               name="phone"
               type="tel"
               inputMode="tel"
               pattern="[\d\s\-\.\+\(\)]{7,}"
-              required
+              maxLength={30}
               error={errors.phone}
             />
 
@@ -287,6 +260,7 @@ function Contact() {
                   </option>
                 ))}
               </select>
+              {errors.subject && <p role="alert" className="mt-2 text-xs text-destructive">{errors.subject}</p>}
             </div>
             {subject === "Autre" && (
               <Field
@@ -294,6 +268,8 @@ function Contact() {
                 name="subject_other"
                 type="text"
                 required
+                maxLength={150}
+                error={errors.subject_other}
                 value={otherSubject}
                 onChange={(e) => setOtherSubject(e.target.value)}
               />
@@ -307,6 +283,8 @@ function Contact() {
                 name="message"
                 required
                 rows={5}
+                maxLength={3000}
+                aria-invalid={Boolean(errors.message)}
                 className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
               {errors.message && <p className="mt-2 text-xs text-red-500">{errors.message}</p>}
@@ -385,6 +363,7 @@ function Field({
   value,
   onChange,
   error,
+  maxLength,
 }: {
   label: string;
   name: string;
@@ -395,6 +374,7 @@ function Field({
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   error?: string;
+  maxLength?: number;
 }) {
   return (
     <div>
@@ -408,6 +388,8 @@ function Field({
         inputMode={inputMode}
         pattern={pattern}
         required={required}
+        maxLength={maxLength}
+        aria-invalid={Boolean(error)}
         value={value}
         onChange={onChange}
         className="mt-2 w-full border-0 border-b border-border bg-transparent py-2 text-sm outline-none transition-all duration-200 focus:border-foreground focus-visible:ring-2 focus-visible:ring-ring"

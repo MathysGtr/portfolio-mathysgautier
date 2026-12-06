@@ -12,8 +12,8 @@ export function embedUrl(ep: Ep): string | null {
     if (ep.spotify) {
       const u = new URL(ep.spotify);
       const m = u.pathname.match(/\/(episode|show)\/([A-Za-z0-9]+)/);
-      if (u.hostname.endsWith("spotify.com") && m)
-        return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+      if ((u.hostname === "open.spotify.com" || u.hostname === "spotify.com") && m)
+        return `https://open.spotify.com/embed/${m[1]}/${m[2]}?theme=0`;
     }
     if (ep.apple) {
       const u = new URL(ep.apple);
@@ -88,6 +88,7 @@ export function PodcastMiniPlayer() {
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-storage-access-by-user-activation"
         loading="eager"
+        referrerPolicy="no-referrer"
       />
     </div>,
     document.body,

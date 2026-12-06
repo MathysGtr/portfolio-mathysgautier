@@ -1,3 +1,4 @@
+import { ExternalFrame } from "@/components/ExternalFrame";
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -209,7 +210,7 @@ function Projets() {
 
             {projet.charts.length === 0 && projet.visualization_type !== "instagram" && projet.chart?.url && (
               <figure className="liquid-glass mt-10 rounded-2xl p-3">
-                <iframe
+                <ExternalFrame
                   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
                   title={projet.chart.title ?? projet.title}
                   aria-label={

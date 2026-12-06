@@ -13,3 +13,6 @@
 - Preserve a single child in Button's asChild mode so Radix can safely style links without receiving loading-icon siblings.
 - Use one shared editorial form for Dataviz and Projets so fields, attachment parsing and validation remain identical; retain legacy project embeds for backward-compatible display.
 - Apply image indexing directives through the shared response helper, root metadata, robots.txt and static asset headers so pages remain searchable while their images are excluded.
+- Gate third-party previews through ExternalFrame with per-content activation; avoid page-level Instagram scripts to prevent connections before a visitor requests them.
+- Decode editorial entities as text at import/save time and remove only known tracking parameters; never use raw HTML to fix excerpts.
+- Cache only fingerprinted static assets immutably; media signing and private/API responses remain no-store so publication changes and revocation are respected.

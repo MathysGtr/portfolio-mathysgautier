@@ -10,6 +10,8 @@ export type RateLimitOptions = {
   limit?: number;
   /** Durée de la fenêtre, en secondes. */
   windowSeconds?: number;
+  /** Writes must stop if the distributed limiter is unavailable. */
+  failClosed?: boolean;
 };
 
 /**
@@ -44,7 +46,7 @@ async function hashedIp(request: Request): Promise<string> {
 export async function allowRequest(
   scope: string,
   request: Request,
-  { limit = 100, windowSeconds = 60 }: RateLimitOptions = {},
+  { limit = 100, windowSeconds = 60, failClosed = false }: RateLimitOptions = {},
 ): Promise<boolean> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -59,10 +61,10 @@ export async function allowRequest(
       _limit: limit,
       _window_seconds: windowSeconds,
     });
-    if (error) return true;
+    if (error) return !failClosed;
     return data !== false;
   } catch {
-    return true;
+    return !failClosed;
   }
 }
 

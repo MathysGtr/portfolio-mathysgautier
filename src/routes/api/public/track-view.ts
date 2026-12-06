@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/track-view")({
     handlers: {
       POST: async ({ request }) => {
         // 100 requêtes / minute / IP.
-        if (!(await allowRequest("track-view", request))) return tooManyRequests();
+        if (!(await allowRequest("track-view", request, { failClosed: true }))) return tooManyRequests();
 
         let parsed: z.infer<typeof payloadSchema>;
         try {

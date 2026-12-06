@@ -1,3 +1,4 @@
+import { decodeEditorialText } from "@/lib/editorial-cleanup";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -136,17 +137,7 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
     // which cannot run on the Cloudflare Workers runtime.
     void finalUrl;
 
-    const decode = (s: string): string =>
-      s
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&nbsp;/g, " ")
-        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
-        .trim();
+    const decode = decodeEditorialText;
 
     const metaContent = (names: string[]): string | null => {
       for (const name of names) {

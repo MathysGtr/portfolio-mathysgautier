@@ -32,7 +32,7 @@ function Confidentialite() {
       <h1 className="mt-12 font-serif text-5xl">Politique de confidentialité</h1>
       <p className="mb-20 max-w-2xl text-sm leading-relaxed text-muted-foreground">
         Ce site est conçu pour fonctionner avec le minimum de données personnelles : aucun compte,
-        aucune publicité, aucun traceur publicitaire, aucun service d’analyse tiers.
+        aucune publicité et aucun traceur publicitaire installé par le site. L’espace rédaction est réservé à son administrateur.
       </p>
 
       <div className="space-y-10 text-sm leading-relaxed">
@@ -78,7 +78,9 @@ function Confidentialite() {
           <p className="mt-3 text-muted-foreground">
             Certaines pages intègrent des contenus hébergés par Instagram (Meta), Datawrapper ou des
             plateformes de podcast. Leur affichage peut entraîner des dépôts de cookies par ces
-            services, régis par leurs propres politiques.
+            services, régis par leurs propres politiques. Les aperçus Instagram, Datawrapper et des sites
+            externes ne se connectent à ces services qu’après un clic sur « Afficher le contenu ».
+            Le lecteur de podcast se charge uniquement lorsqu’un épisode est demandé.
           </p>
         </section>
 
@@ -94,9 +96,31 @@ function Confidentialite() {
           <h2 className="font-serif text-2xl">Hébergement et transferts hors UE</h2>
           <p className="mt-3 text-muted-foreground">
             Le site est distribué par Cloudflare, Inc. (États-Unis) via son réseau mondial ; la base
-            de données et les fichiers médias sont hébergés dans l’Union européenne. Les éventuels
-            transferts hors UE sont encadrés par les clauses contractuelles types de la Commission
-            européenne et par le Data Privacy Framework.
+            de données, l’authentification de l’espace rédaction et les fichiers médias sont gérés par
+            Lovable Cloud. La région d’hébergement et les garanties applicables aux éventuels transferts
+            doivent être confirmées auprès des prestataires ; aucune localisation précise n’est garantie ici.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-serif text-2xl">Hébergement Lovable</h2>
+          <p className="mt-3 text-muted-foreground">
+            Sur une version hébergée par Lovable, l’hébergeur dépose un cookie strictement nécessaire
+            pour que les pages chargées proviennent de la même version du site. Il ne contient aucune
+            information sur vous et expire sous 7 jours.
+          </p>
+          <p className="mt-3 text-muted-foreground">
+            Si le site est publié sur Lovable avec sa mesure d’audience activée, Lovable collecte pour
+            nous les pages visitées, la provenance, le pays, le navigateur, le système, le type
+            d’appareil, le temps de visite, la vitesse des pages, les erreurs et les clics.
+            Cette mesure ne dépose aucun cookie, ne stocke rien sur votre appareil, ne conserve pas
+            votre adresse IP et ne permet pas de vous identifier. Les données détaillées sont conservées
+            90 jours et les résumés quotidiens un an. Les visites, durées, vitesses et erreurs sont
+            comptées quel que soit votre choix sur notre bandeau ; les clics sont enregistrés sauf si
+            votre navigateur transmet un signal Global Privacy Control. Le bandeau actuel ne transmet
+            son choix qu’au compteur interne. La version distribuée directement par Cloudflare n’ajoute
+            pas cette mesure Lovable.
+            Consultez la <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer">politique de confidentialité de Lovable</a>.
           </p>
         </section>
 

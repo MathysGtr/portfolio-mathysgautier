@@ -24,6 +24,7 @@ export function StoryAccordion<T>({
   noun?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const shown = items.slice(0, visible);
@@ -32,10 +33,12 @@ export function StoryAccordion<T>({
   // Ouvre automatiquement si un lien (recherche, partage) pointe vers un élément replié.
   useEffect(() => {
     const check = () => {
-      const h = decodeURIComponent(window.location.hash.slice(1));
+      let h = "";
+      try { h = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
       if (h && hidden.some((it) => meta(it).anchorId === h)) {
         setOpen(true);
-        requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "start" }));
+        setMounted(true);
+        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "start" })));
       }
     };
     check();
@@ -54,6 +57,7 @@ export function StoryAccordion<T>({
       const top = rootRef.current?.getBoundingClientRect().top ?? 0;
       if (top < 0) rootRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
+    if (!open) setMounted(true);
     setOpen(!open);
   };
 
@@ -69,7 +73,7 @@ export function StoryAccordion<T>({
         inert={!open}
       >
         <div className="min-h-0 overflow-hidden">
-          <ul className={`${gridClass} pt-6`}>{hidden.map(render)}</ul>
+          {mounted && <ul className={`${gridClass} pt-6`}>{hidden.map(render)}</ul>}
         </div>
       </div>
 

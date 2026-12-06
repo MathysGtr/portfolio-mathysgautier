@@ -83,17 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "haHoEDbHaZ1Yp4y36VoWgEzIDT7Wx4lZJXIu_z8ktpU" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Mathys Gautier" },
-      { property: "og:image", content: "https://mathysgautier.com/og-image.jpg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:type", content: "image/jpeg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://mathysgautier.com/og-image.jpg" },
     ],
 
     links: [
       { rel: "preconnect", href: SUPABASE_ORIGIN, crossOrigin: "anonymous" },
-      { rel: "preconnect", href: "https://static.cloudflareinsights.com" },
       { rel: "dns-prefetch", href: SUPABASE_ORIGIN },
       { rel: "preload", as: "style", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
@@ -169,6 +163,7 @@ function SiteHeader() {
           scrolled ? "pointer-events-none -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
         }`}
         aria-hidden={scrolled}
+        inert={scrolled}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-end">
           <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
@@ -195,6 +190,8 @@ function SiteHeader() {
       {/* Desktop: vertical rail — appears once the user scrolls */}
       <nav
         aria-label="Navigation principale"
+        aria-hidden={!scrolled}
+        inert={!scrolled}
         className={`fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 transition-all duration-500 ease-out md:block ${
           scrolled ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-6 opacity-0"
         }`}

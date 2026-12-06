@@ -47,7 +47,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 /** Assets versionnés (build hashés, polices, images) : cache long et immuable. */
-const IMMUTABLE_ASSET = /\.(js|mjs|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm)$/i;
+const IMMUTABLE_ASSET = /^\/assets\/.+-[A-Za-z0-9_-]{6,}\.[a-z0-9]+$/i;
 
 /** En-têtes de sécurité appliqués à toutes les réponses (HSTS, anti-clickjacking, isolation). */
 const SECURITY_HEADERS: Record<string, string> = {
@@ -103,7 +103,7 @@ function withResponseHeaders(request: Request, response: Response): Response {
   }
 
   // Espace rédaction : jamais mis en cache (navigateur ni CDN).
-  if (pathname === "/redaction" || pathname.startsWith("/redaction/")) {
+  if (pathname === "/redaction" || pathname.startsWith("/redaction/") || pathname.startsWith("/api/")) {
     headers.set("cache-control", "private, no-store, max-age=0");
     headers.set("pragma", "no-cache");
   } else if (response.status < 400 && !headers.has("cache-control")) {
@@ -112,7 +112,7 @@ function withResponseHeaders(request: Request, response: Response): Response {
       : contentType.includes("text/html")
         ? // Le CDN sert la page en cache pendant 60 s, puis continue de la servir
           // (jusqu'à 24 h) le temps de récupérer la version fraîche en arrière-plan.
-          "public, max-age=0, s-maxage=60, stale-while-revalidate=86400, must-revalidate"
+          "public, max-age=0, s-maxage=60, must-revalidate"
         : null;
     if (cacheControl) headers.set("cache-control", cacheControl);
   }

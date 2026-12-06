@@ -1,3 +1,4 @@
+import { ExternalFrame } from "@/components/ExternalFrame";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { normalizeDatawrapperUrl, normalizeSiteUrl } from "@/components/redaction/sections/shared";
@@ -32,7 +33,7 @@ export function ProjectAttachments({ charts, title }: { charts: ProjectAttachmen
                 </a>
               </Button>
             </div>
-            <iframe
+            <ExternalFrame
               sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"
               title={label}
               aria-label={chart.aria_label ?? chart.ariaLabel ?? label}

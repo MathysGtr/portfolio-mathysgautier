@@ -1,3 +1,4 @@
+import { decodeEditorialText, cleanEditorialUrl } from "@/lib/editorial-cleanup";
 import { Link } from "@tanstack/react-router";
 import { useMediaUrl } from "@/hooks/use-media-url";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -390,9 +391,9 @@ function ArticleForm({
 
     setSaving(true);
     const payload = {
-      title: form.title.trim(),
-      excerpt: form.excerpt.trim() || null,
-      href: form.href.trim() || null,
+      title: decodeEditorialText(form.title),
+      excerpt: decodeEditorialText(form.excerpt) || null,
+      href: cleanEditorialUrl(form.href) || null,
       date: form.date,
       outlet: form.outlet,
       section: form.outlet === "citoyens" ? form.section || null : null,
