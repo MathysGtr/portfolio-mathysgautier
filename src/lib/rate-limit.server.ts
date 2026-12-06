@@ -12,13 +12,13 @@ export type RateLimitOptions = {
   windowSeconds?: number;
 };
 
-/** Extrait l'IP du client à partir des en-têtes du proxy. */
+/**
+ * Extrait l'IP du client. Seul `cf-connecting-ip` est retenu : Cloudflare l'écrase
+ * toujours avec l'IP réelle, alors que `x-forwarded-for` / `x-real-ip` peuvent être
+ * choisis librement par l'appelant (usurpation du compteur d'un autre visiteur).
+ */
 export function clientIp(request: Request): string {
-  const cf = request.headers.get("cf-connecting-ip");
-  if (cf) return cf.trim();
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return (forwarded.split(",")[0] ?? "").trim() || "unknown";
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+  return request.headers.get("cf-connecting-ip")?.trim() || "unknown";
 }
 
 /**

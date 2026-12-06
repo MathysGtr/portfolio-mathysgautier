@@ -4,8 +4,8 @@ import { allowRequest, tooManyRequests } from "@/lib/rate-limit.server";
 
 const BUCKET = "article-images";
 const FILE_RE = /^[0-9a-f-]{36}\.(webp|mp4|webm|mov)$/i;
-/** Lien de stockage éphémère : dépublier un contenu coupe l'accès en quelques minutes. */
-const SIGNED_TTL = 60 * 10;
+/** Lien de stockage éphémère (2 min, non mis en cache) : dépublier un contenu coupe vite l'accès. */
+const SIGNED_TTL = 120;
 
 const notFound = () =>
   new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/public/media/$file")({
           status: 302,
           headers: {
             location: data.signedUrl,
-            "cache-control": "public, max-age=300",
+            "cache-control": "no-store",
             "x-robots-tag": "noindex, noimageindex",
           },
         });
