@@ -215,7 +215,12 @@ function Contact() {
             const result = contactSchema.safeParse({ name, phone: phoneRaw, subject: subjectValue, subject_other: subjectOther, message });
             if (!result.success) {
               const fields = result.error.flatten().fieldErrors;
-              setErrors({ name: fields.name?.[0], phone: fields.phone?.[0], message: fields.message?.[0], subject: fields.subject?.[0], subject_other: fields.subject_other?.[0] });
+              const nextErrors: typeof errors = {};
+              for (const key of ["name", "phone", "message", "subject", "subject_other"] as const) {
+                const error = fields[key]?.[0];
+                if (error) nextErrors[key] = error;
+              }
+              setErrors(nextErrors);
               setIsLoading(false);
               return;
             }

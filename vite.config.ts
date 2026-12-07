@@ -14,27 +14,9 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // Minification (esbuild) déjà active en production ; on ajoute les source maps
-      // pour pouvoir déboguer le bundle minifié dans DevTools.
-      sourcemap: true,
+      // Do not publish source maps; let route-level dynamic imports define chunks.
+      sourcemap: false,
       cssMinify: true,
-      rollupOptions: {
-        output: {
-          manualChunks(id: string) {
-            if (!id.includes("node_modules")) return;
-            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|@tanstack)[\\/]/.test(id))
-              return "vendor-react";
-            if (/[\\/]node_modules[\\/]@supabase[\\/]/.test(id)) return "vendor-supabase";
-            if (/[\\/]node_modules[\\/](@tiptap|prosemirror-[^/\\]+)[\\/]/.test(id))
-              return "vendor-editor";
-            if (/[\\/]node_modules[\\/](mediabunny|webm-muxer|mp4-muxer)[\\/]/.test(id))
-              return "vendor-media";
-            if (/[\\/]node_modules[\\/](recharts|d3-[^/\\]+|victory-[^/\\]+)[\\/]/.test(id))
-              return "vendor-charts";
-            return;
-          },
-        },
-      },
     },
   },
 });

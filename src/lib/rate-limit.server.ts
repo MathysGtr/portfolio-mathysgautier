@@ -23,6 +23,11 @@ export function clientIp(request: Request): string {
   return request.headers.get("cf-connecting-ip")?.trim() || "unknown";
 }
 
+export function rateLimitAllows(data: boolean | null, error: unknown, failClosed: boolean): boolean {
+  if (error) return !failClosed;
+  return failClosed ? data === true : data !== false;
+}
+
 /**
  * RGPD : l'adresse IP n'est jamais stockée en clair. On conserve uniquement une
  * empreinte irréversible (SHA-256 salé), purgée automatiquement au bout d'une heure.
@@ -61,8 +66,7 @@ export async function allowRequest(
       _limit: limit,
       _window_seconds: windowSeconds,
     });
-    if (error) return !failClosed;
-    return data !== false;
+    return rateLimitAllows(data, error, failClosed);
   } catch {
     return !failClosed;
   }

@@ -1,17 +1,20 @@
 # Corrections ciblées
 
 ## Priorités de l’audit
-- [ ] Vérifier les accès publics, les secrets, les compteurs et les en-têtes.
-- [ ] Charger les contenus tiers uniquement sur demande explicite.
-- [ ] Rendre le téléphone facultatif, nettoyer les extraits et les liens, préciser la confidentialité.
-- [ ] Optimiser le cache sûr et le rendu replié du portfolio ; ajouter Dependabot.
-- [ ] Vérifier DNS/TLS et documenter les réglages externes nécessitant l’accès aux comptes.
-- [ ] Tester les parcours et consigner les résultats.
+- [x] Vérifier les accès publics, les secrets, les compteurs et les en-têtes.
+- [x] Charger les contenus tiers uniquement sur demande explicite.
+- [x] Rendre le téléphone facultatif, nettoyer les extraits et les liens, préciser la confidentialité.
+- [x] Optimiser le cache sûr et le rendu replié du portfolio ; ajouter Dependabot.
+- [x] Vérifier DNS/TLS et documenter les réglages externes nécessitant l’accès aux comptes.
+- [x] Tester les parcours et consigner les résultats.
+- [ ] Activer TLS minimum 1.2, DNSSEC et protections email : accès Cloudflare/registrar requis.
+- [ ] Vérifier 2FA/passkeys, verrou du domaine, secret scanning et compression : accès aux comptes externes requis.
+- [ ] Déployer sur Cloudflare et mesurer le nouveau poids initial : déploiement externe requis.
 
 - [x] Aligner le formulaire Projets sur Dataviz et vérifier l'enregistrement des champs et pièces jointes.
 
 - [x] Garder les images visibles et exclure leur indexation via les consignes aux moteurs.
-- [ ] Clarifier la restriction du stockage public signalée : le choix doit préserver les images sur l’hébergement externe.
+- [x] Clarifier la restriction du stockage public signalée : images conservées, accès après dépublication borné à 2 minutes, limite expliquée dans le bilan.
 
 - [x] 2.1 Bandeaux de médias opaques.
 - [x] 2.2 Repère éditorial sur les articles sans image.
