@@ -1,5 +1,8 @@
 # Corrections ciblées
 
+- [x] Revérifier le retrait des médias publics sans redirection signée.
+- [x] Remplacer les aperçus privés signés par des aperçus locaux révoqués à la déconnexion.
+
 ## Priorités de l’audit
 - [x] Vérifier les accès publics, les secrets, les compteurs et les en-têtes.
 - [x] Charger les contenus tiers uniquement sur demande explicite.

@@ -17,4 +17,5 @@
 - Decode editorial entities as text at import/save time and remove only known tracking parameters; never use raw HTML to fix excerpts.
 - Cache only fingerprinted static assets immutably; media signing and private/API responses remain no-store so publication changes and revocation are respected.
 - Serve public media by streaming the policy-checked authenticated storage endpoint without public signed redirects; each new request must respect publication withdrawal while preserving video ranges.
+- Resolve editorial previews with authenticated no-store downloads into local object URLs; revoke them on sign-out, disposal and interrupted downloads so drafts never receive reusable signed links.
 - Let dynamic route imports drive automatic production chunking rather than broad vendor chunks, which can pull editor/chart dependencies into initial preloads; keep public source maps disabled.

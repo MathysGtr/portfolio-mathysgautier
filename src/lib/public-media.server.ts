@@ -25,7 +25,7 @@ export async function servePublicMedia(
   try {
     const upstream = await fetchMedia(
       `${storageUrl.replace(/\/$/, "")}/storage/v1/object/authenticated/article-images/${file}`,
-      { method: request.method === "HEAD" ? "HEAD" : "GET", headers, redirect: "error", cache: "no-store", signal: request.signal },
+      { method: request.method === "HEAD" ? "HEAD" : "GET", headers, redirect: "manual", cache: "no-store", signal: request.signal },
     );
     if (!upstream.ok && upstream.status !== 416) {
       await upstream.body?.cancel();

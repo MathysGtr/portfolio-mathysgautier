@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { EditorialMediaPreviews } from "@/lib/editorial-media-preview";
 import {
   encodeGifWithWebCodecs,
   encodeVideoWithWebCodecs,
@@ -24,20 +25,45 @@ export const ACCEPTED_UPLOAD_ACCEPT =
 
 /** Préfixe stocké en base : le serveur ne sert le fichier que pour un contenu publié. */
 export const MEDIA_PROXY_PREFIX = "/api/public/media/";
-/** Liens d'aperçu éphémères pour l'espace rédaction. */
-const PREVIEW_URL_TTL = 60 * 30;
+const editorialPreviews = new EditorialMediaPreviews();
+let previewAuthSubscriptionStarted = false;
+
+export function releaseMediaUrl(url: string): void {
+  editorialPreviews.release(url);
+}
 
 /**
  * Convertit une référence stockée en URL lisible par la rédaction (y compris
- * pour un contenu non publié), via un lien signé de courte durée.
+ * pour un contenu non publié), via un téléchargement authentifié et une URL locale.
  */
 export async function resolveMediaUrl(url: string): Promise<string> {
   if (!url.startsWith(MEDIA_PROXY_PREFIX)) return url;
   const file = url.slice(MEDIA_PROXY_PREFIX.length);
-  const { data } = await supabase.storage
-    .from(ARTICLE_IMAGES_BUCKET)
-    .createSignedUrl(file, PREVIEW_URL_TTL);
-  return data?.signedUrl ?? url;
+  if (!/^[0-9a-f-]{36}\.(webp|mp4|webm|mov)$/i.test(file)) throw new Error("Média inaccessible.");
+  if (!previewAuthSubscriptionStarted) {
+    previewAuthSubscriptionStarted = true;
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) editorialPreviews.clear();
+    });
+  }
+  return editorialPreviews.resolve(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("Session terminée.");
+    // A session token is sent as a header, never embedded in the rendered URL.
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/authenticated/${ARTICLE_IMAGES_BUCKET}/${file}`,
+      {
+        headers: {
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          authorization: `Bearer ${session.access_token}`,
+        },
+        cache: "no-store",
+        redirect: "error",
+      },
+    );
+    if (!response.ok) throw new Error("Média inaccessible.");
+    return response.blob();
+  });
 }
 
 /** En dessous, la vidéo encodée est considérée comme quasiment vide. */

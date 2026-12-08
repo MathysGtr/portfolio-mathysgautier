@@ -7,6 +7,7 @@ import {
   ACCEPTED_UPLOAD_ACCEPT,
   type CropSpec,
   resolveMediaUrl,
+  releaseMediaUrl,
 } from "@/lib/article-image";
 import { ImageCropDialog } from "@/components/redaction/ImageCropDialog";
 import { Button } from "@/components/ui/button";
@@ -330,8 +331,10 @@ function HighlightForm({
     if (!form.image_url) return;
     setImageError(null);
     setUploading(true);
+    let mediaUrl = "";
     try {
-      const res = await fetch(await resolveMediaUrl(form.image_url));
+      mediaUrl = await resolveMediaUrl(form.image_url);
+      const res = await fetch(mediaUrl);
       if (!res.ok) throw new Error("Média inaccessible.");
       const blob = await res.blob();
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
@@ -345,6 +348,7 @@ function HighlightForm({
           (err instanceof Error && err.message ? ` : ${err.message}` : "."),
       );
     } finally {
+      releaseMediaUrl(mediaUrl);
       setUploading(false);
     }
   }

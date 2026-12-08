@@ -12,7 +12,7 @@ describe("public media revocation", () => {
     const storage: typeof fetch = async (_input, init) => {
       checks++;
       assert.equal(init?.cache, "no-store");
-      assert.equal(init?.redirect, "error");
+       assert.equal(init?.redirect, "manual");
       return published
         ? new Response("image", { headers: { "content-type": "image/webp", location: "https://example.com/private-token", "cache-control": "public, max-age=31536000" } })
         : new Response("private details", { status: 403 });
