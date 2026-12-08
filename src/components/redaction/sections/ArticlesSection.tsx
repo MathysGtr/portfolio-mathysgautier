@@ -11,8 +11,7 @@ import {
   ACCEPTED_UPLOAD_ACCEPT,
   type ArticleMediaKind,
   type CropSpec,
-  resolveMediaUrl,
-  releaseMediaUrl,
+  loadMediaBlob,
 } from "@/lib/article-image";
 const ImageCropDialog = lazy(() =>
   import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
@@ -319,12 +318,8 @@ function ArticleForm({
     if (!form.image_url) return;
     setImageError(null);
     setUploading(true);
-    let mediaUrl = "";
     try {
-      mediaUrl = await resolveMediaUrl(form.image_url);
-      const res = await fetch(mediaUrl);
-      if (!res.ok) throw new Error("Média inaccessible.");
-      const blob = await res.blob();
+      const blob = await loadMediaBlob(form.image_url);
       const urlExt = (form.image_url.split("?")[0]?.split(".").pop() ?? "").toLowerCase();
       const known = ["webm", "mp4", "mov", "gif", "png", "jpg", "jpeg", "webp"];
       const ext = known.includes(urlExt) ? urlExt : blob.type.startsWith("video/") ? "webm" : "png";
@@ -336,7 +331,6 @@ function ArticleForm({
           (err instanceof Error && err.message ? ` : ${err.message}` : "."),
       );
     } finally {
-      releaseMediaUrl(mediaUrl);
       setUploading(false);
     }
   }

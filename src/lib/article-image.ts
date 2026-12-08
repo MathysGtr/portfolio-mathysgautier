@@ -46,7 +46,18 @@ export async function resolveMediaUrl(url: string): Promise<string> {
       if (event === "SIGNED_OUT" || !session) editorialPreviews.clear();
     });
   }
-  return editorialPreviews.resolve(async () => {
+  return editorialPreviews.resolve(() => loadMediaBlob(url));
+}
+
+/** Read existing media for cropping without fetching a blob URL through CSP. */
+export async function loadMediaBlob(url: string): Promise<Blob> {
+  if (!url.startsWith(MEDIA_PROXY_PREFIX)) {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error("Média inaccessible.");
+    return response.blob();
+  }
+  const file = url.slice(MEDIA_PROXY_PREFIX.length);
+  if (!/^[0-9a-f-]{36}\.(webp|mp4|webm|mov)$/i.test(file)) throw new Error("Média inaccessible.");
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error("Session terminée.");
     // A session token is sent as a header, never embedded in the rendered URL.
@@ -63,7 +74,6 @@ export async function resolveMediaUrl(url: string): Promise<string> {
     );
     if (!response.ok) throw new Error("Média inaccessible.");
     return response.blob();
-  });
 }
 
 /** En dessous, la vidéo encodée est considérée comme quasiment vide. */
