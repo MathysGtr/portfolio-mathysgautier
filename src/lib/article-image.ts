@@ -448,8 +448,3 @@ export async function uploadArticleMedia(
   );
   return { url, mediaType: "video" };
 }
-
-/** Compat : upload d'une image seule. */
-export async function uploadArticleImage(file: File): Promise<string> {
-  return (await uploadArticleMedia(file)).url;
-}

@@ -1,68 +1,15 @@
 import { createFileRoute, redirect, useNavigate, Link } from "@tanstack/react-router";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
+import { Suspense, lazy, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchArticleMetadata } from "@/lib/fetch-article-metadata.functions";
-import {
-  uploadArticleMedia,
-  validateImageFile,
-  ACCEPTED_UPLOAD_ACCEPT,
-  type ArticleMediaKind,
-  type CropSpec,
-} from "@/lib/article-image";
-const ImageCropDialog = lazy(() =>
-  import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
-);
-const MfaSetup = lazy(() => import("@/components/MfaSetup").then((m) => ({ default: m.MfaSetup })));
-
-
 import { Loader2 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { toast } from "sonner";
+import { HighlightsSection } from "@/components/redaction/HighlightsSection";
+
+const MfaSetup = lazy(() => import("@/components/MfaSetup").then((m) => ({ default: m.MfaSetup })));
 const ParcoursSection = lazy(() =>
   import("@/components/redaction/ParcoursSection").then((m) => ({ default: m.ParcoursSection })),
 );
-import { ContentViewsCell } from "@/components/redaction/ContentViews";
-import { HighlightsSection } from "@/components/redaction/HighlightsSection";
 
 const ArticlesSection = lazy(() =>
   import("@/components/redaction/sections/ArticlesSection").then((m) => ({ default: m.ArticlesSection })),
@@ -82,23 +29,6 @@ const PodcastSection = lazy(() =>
 const ProjetsSection = lazy(() =>
   import("@/components/redaction/sections/ProjetsSection").then((m) => ({ default: m.ProjetsSection })),
 );
-
-const DATAWRAPPER_URL_PREFIX = "https://datawrapper.dwcdn.net/";
-
-/** Return the URL if it's a well-formed Datawrapper embed URL, otherwise null. */
-function normalizeDatawrapperUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith(DATAWRAPPER_URL_PREFIX)) return null;
-  try {
-    const u = new URL(trimmed);
-    if (u.protocol !== "https:") return null;
-    if (u.hostname !== "datawrapper.dwcdn.net") return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
-}
 
 export const Route = createFileRoute("/redaction/dashboard")({
   ssr: false,

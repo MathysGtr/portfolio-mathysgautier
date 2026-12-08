@@ -324,8 +324,6 @@ const portfolioQueryOptions = queryOptions({
 
     return {
       outlets: (outletsRes.data ?? []) as MediaOutlet[],
-      parisien: rows.filter((r) => r.outlet === "parisien").map(mapArticle),
-      citoyens: rows.filter((r) => r.outlet === "citoyens").map(mapArticle),
       allArticles: rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })) as OutletArticle[],
       allChroniques: (igRes.data ?? []).map((r) => ({
         id: r.id,

@@ -30,3 +30,6 @@
 - [x] 1.3 Refléter l’épisode sélectionné et réinitialiser son bouton à la fermeture.
 - [x] 1.4 Retirer la directive navigateur non reconnue.
 - [x] 1.5 Anticiper l’apparition des articles dans les deux variantes de fondu.
+## Nettoyage sans changement visible
+- [x] Supprimer les imports, utilitaires et calculs non utilisés identifiés.
+- [x] Vérifier les tests, les pages publiques et les onglets de rédaction.

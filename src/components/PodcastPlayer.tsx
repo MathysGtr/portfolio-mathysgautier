@@ -38,10 +38,6 @@ export function stopEpisode() {
   emit();
 }
 
-export function isPlaying(ep: Ep) {
-  return current?.n === ep.n && current?.title === ep.title;
-}
-
 export function usePodcastPlayer() {
   return useSyncExternalStore(
     (f) => (subs.add(f), () => subs.delete(f)),

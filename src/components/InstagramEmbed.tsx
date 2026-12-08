@@ -14,5 +14,3 @@ export function InstagramEmbed({ url, title }: { url: string; title: string }) {
     </div>
   );
 }
-
-export default InstagramEmbed;

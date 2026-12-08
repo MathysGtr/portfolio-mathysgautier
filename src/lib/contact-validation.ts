@@ -8,7 +8,7 @@ export const SUBJECT_OPTIONS = [
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "Veuillez saisir votre nom et prénom.").max(100, "Le nom est trop long."),
   phone: z.string().trim().max(30, "Le numéro est trop long.").refine(
-    (value) => value === "" || (/^[\d\s.+()\-]+$/.test(value) && value.replace(/\D/g, "").length >= 7),
+    (value) => value === "" || (/^[\d\s.+()-]+$/.test(value) && value.replace(/\D/g, "").length >= 7),
     "Le numéro doit contenir au moins 7 chiffres.",
   ),
   subject: z.enum(SUBJECT_OPTIONS, { error: "Veuillez choisir un objet." }),
