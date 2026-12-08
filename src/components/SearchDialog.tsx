@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import Fuse from "fuse.js";
+import { searchGroups } from "@/lib/search-filter";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -15,17 +15,8 @@ import {
 import {
   STATIC_PAGES,
   fetchSearchIndex,
-  type SearchCategory,
   type SearchEntry,
 } from "@/data/search-index";
-
-const CATEGORY_ORDER: ReadonlyArray<SearchCategory> = [
-  "Pages",
-  "Articles",
-  "Podcasts",
-  "Dataviz",
-  "Projets",
-];
 
 export default function SearchDialog({
   open,
@@ -57,33 +48,7 @@ export default function SearchDialog({
 
   const entries = useMemo(() => [...STATIC_PAGES, ...remote], [remote]);
 
-  const fuse = useMemo(
-    () =>
-      new Fuse(entries, {
-        keys: [
-          { name: "title", weight: 0.6 },
-          { name: "subtitle", weight: 0.25 },
-          { name: "keywords", weight: 0.15 },
-        ],
-        threshold: 0.38,
-        ignoreLocation: true,
-        minMatchCharLength: 2,
-      }),
-    [entries],
-  );
-
-  const results = useMemo(() => {
-    const q = query.trim();
-    const list = q.length < 2 ? entries : fuse.search(q, { limit: 30 }).map((r) => r.item);
-    const grouped = new Map<SearchCategory, SearchEntry[]>();
-    for (const item of list) {
-      const bucket = grouped.get(item.category) ?? [];
-      if (bucket.length >= 6) continue;
-      bucket.push(item);
-      grouped.set(item.category, bucket);
-    }
-    return CATEGORY_ORDER.filter((c) => grouped.has(c)).map((c) => [c, grouped.get(c)!] as const);
-  }, [query, entries, fuse]);
+  const results = useMemo(() => searchGroups(entries, query), [entries, query]);
 
   function go(entry: SearchEntry) {
     setOpen(false);

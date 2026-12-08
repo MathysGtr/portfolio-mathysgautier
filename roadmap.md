@@ -33,3 +33,8 @@
 ## Nettoyage sans changement visible
 - [x] Supprimer les imports, utilitaires et calculs non utilisés identifiés.
 - [x] Vérifier les tests, les pages publiques et les onglets de rédaction.
+
+## Recherche et statistiques allégées
+- [x] Remplacer Fuse par le moteur natif de cmdk avec priorités et catégories.
+- [x] Remplacer Recharts par un histogramme SVG React adaptatif.
+- [ ] Vérifier la recherche et les statistiques sur ordinateur et mobile.

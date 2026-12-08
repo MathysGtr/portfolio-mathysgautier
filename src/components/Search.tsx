@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Search as SearchIcon } from "lucide-react";
 
-// Chargé à la demande : cmdk + fuse.js ne pèsent plus sur le bundle initial.
+// Chargé à la demande : la recherche ne pèsent plus sur le bundle initial.
 const SearchDialog = lazy(() => import("@/components/SearchDialog"));
 
 const OPEN_EVENT = "mg:open-search";

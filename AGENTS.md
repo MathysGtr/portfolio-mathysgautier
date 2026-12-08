@@ -19,3 +19,6 @@
 - Serve public media by streaming the policy-checked authenticated storage endpoint without public signed redirects; each new request must respect publication withdrawal while preserving video ranges.
 - Resolve editorial previews with authenticated no-store downloads into local object URLs; revoke them on sign-out, disposal and interrupted downloads so drafts never receive reusable signed links.
 - Let dynamic route imports drive automatic production chunking rather than broad vendor chunks, which can pull editor/chart dependencies into initial preloads; keep public source maps disabled.
+
+- Use cmdk's native fuzzy scorer for search, normalizing accents and retaining field priorities and category limits to avoid a second search engine.
+- Render editorial view histograms with responsive React SVG and integer scales, retaining period controls and keyboard-accessible value tooltips without a chart dependency.
