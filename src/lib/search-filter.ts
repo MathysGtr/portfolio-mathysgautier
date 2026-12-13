@@ -20,7 +20,7 @@ export function searchGroups(entries: readonly SearchEntry[], query: string) {
           defaultFilter(normalize(item.keywords ?? ""), q) * 0.15,
         ),
       }))
-      .filter(({ score }) => score > 0)
+      .filter(({ score }) => score >= 0.001)
       .sort((a, b) => b.score - a.score)
       .slice(0, 30)
       .map(({ item }) => item);

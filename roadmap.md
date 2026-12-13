@@ -37,4 +37,4 @@
 ## Recherche et statistiques allégées
 - [x] Remplacer Fuse par le moteur natif de cmdk avec priorités et catégories.
 - [x] Remplacer Recharts par un histogramme SVG React adaptatif.
-- [ ] Vérifier la recherche et les statistiques sur ordinateur et mobile.
+- [x] Vérifier la recherche et les statistiques sur ordinateur et mobile (session temporaire : séries à zéro ; échelle non nulle couverte par tests).
