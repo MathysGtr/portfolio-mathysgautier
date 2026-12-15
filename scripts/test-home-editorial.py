@@ -1,0 +1,91 @@
+import asyncio
+from pathlib import Path
+from playwright.async_api import async_playwright, expect
+
+ROOT = Path("/tmp/browser/home-editorial")
+ROOT.mkdir(parents=True, exist_ok=True)
+expect.set_options(timeout=15000)
+async def main():
+ async with async_playwright() as p:
+  browser = await p.chromium.launch(headless=True)
+  for width, height in [(1280,1800),(390,844)]:
+   context = await browser.new_context(viewport={"width":width,"height":height}, reduced_motion="no-preference" if width == 1280 else "reduce")
+   page = await context.new_page()
+   errors=[]
+   page.on('pageerror', lambda e: errors.append(str(e)))
+   try:
+    await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+    await expect(page.get_by_role('button',name='Passer l’intro',exact=True)).to_be_visible()
+    await page.get_by_role('button',name='Passer l’intro',exact=True).click()
+    await expect(page.get_by_role('dialog',name='Animation d’introduction',exact=True)).to_have_count(0)
+    await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
+    await page.get_by_role('button',name='Refuser',exact=True).click()
+    await expect(page.get_by_role('heading',name='Mes coups de cœur.',exact=True)).to_be_visible()
+    cartel=page.get_by_role('complementary',name='Article sélectionné',exact=True)
+    await expect(cartel).to_have_count(0)
+    buttons=page.get_by_role('button',name='Découvrir :')
+    count=await buttons.count()
+    assert count > 1
+    first=buttons.first
+    name=await first.get_attribute('aria-label')
+    title=name.removeprefix('Découvrir : ')
+    await page.screenshot(path=str(ROOT/f"start-{width}.png"))
+    await first.hover()
+    if width == 1280:
+     await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 8, 0)")
+    await expect(cartel).to_have_count(0)
+    await first.click()
+    await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
+    await expect(first).to_have_attribute('aria-expanded','true')
+    await expect(cartel.get_by_role('link',name='Lire l’article',exact=True)).to_have_attribute('target','_blank')
+    await page.screenshot(path=str(ROOT/f'light-{width}.png'))
+    await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
+    await expect(cartel).to_have_count(0)
+    await expect(first).to_be_focused()
+    second=buttons.nth(1)
+    title2=(await second.get_attribute('aria-label')).removeprefix('Découvrir : ')
+    await second.focus()
+    await second.press('Enter')
+    await expect(cartel.get_by_role('heading',name=title2,exact=True)).to_be_visible()
+    image=cartel.get_by_role("img")
+    await expect(image).to_be_visible()
+    await expect(image).to_have_js_property("complete", True)
+    assert await image.evaluate("image => image.naturalWidth > 0")
+    await second.press('Escape')
+    await expect(cartel).to_have_count(0)
+    await first.click()
+    if width==1280:
+     await second.click()
+     await expect(cartel.get_by_role('heading',name=title2,exact=True)).to_be_visible()
+     await expect(cartel.get_by_role('heading',name=title,exact=True)).to_have_count(0)
+    await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
+    nav=page.get_by_role('navigation',name='Navigation supérieure',exact=True)
+    theme=nav.get_by_role('button',name='Activer le thème sombre',exact=True)
+    await theme.click()
+    await expect(page.locator('html')).to_have_class('dark')
+    await first.click()
+    await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
+    await page.screenshot(path=str(ROOT/f'dark-{width}.png'))
+    await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
+    await page.get_by_role('link',name='Découvrir le profil',exact=True).click()
+    await expect(page.get_by_role('heading',name='Fouiller et croiser les données, pour décrypter le réel.',exact=True)).to_be_in_viewport()
+    await expect(nav).to_be_in_viewport()
+    await expect(cartel).to_have_count(0)
+    await first.click()
+    await expect(cartel).to_be_visible()
+    await page.get_by_role('heading',name='Fouiller et croiser les données, pour décrypter le réel.',exact=True).evaluate("heading => heading.scrollIntoView({block: 'start', behavior: 'instant'})")
+    await expect(cartel).to_have_count(0)
+    await expect(nav).to_be_in_viewport()
+    await expect(page.get_by_role('img',name='Portrait de Mathys Gautier',exact=True)).to_be_visible()
+    await page.screenshot(path=str(ROOT/f'profile-{width}.png'))
+    overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')
+    assert not overflow, 'horizontal overflow'
+    assert not errors, errors
+    print(f'{width}: hover without opening, click, switch, keyboard, close, themes, scroll, navigation, no overflow or JS errors OK; {count} articles')
+   except Exception:
+    print(await page.locator('body').aria_snapshot())
+    await page.screenshot(path=str(ROOT/f'failure-{width}.png'))
+    raise
+   finally: await context.close()
+  await browser.close()
+asyncio.run(main())

@@ -145,6 +145,8 @@ const navItems: ReadonlyArray<{
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const isHome = useRouterState({ select: (state) => state.location.pathname === "/" });
+  const useRail = scrolled && !isHome;
   const hasProjets = useHasProjets();
   const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
@@ -159,19 +161,19 @@ function SiteHeader() {
     <>
       {/* Desktop: horizontal top nav — visible at the top of the page */}
       <header
-        className={`sticky top-4 z-40 hidden px-4 transition-all duration-500 ease-out md:block ${
-          scrolled ? "pointer-events-none -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
+        className={`sticky top-4 z-40 px-4 transition-all duration-500 ease-out ${isHome ? "block" : "hidden md:block"} ${
+          useRail ? "pointer-events-none -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
         }`}
-        aria-hidden={scrolled}
-        inert={scrolled}
+        aria-hidden={useRail}
+        inert={useRail}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-end">
-          <nav className="glass flex items-center gap-1 rounded-full px-2 py-1.5 text-sm">
+          <nav aria-label="Navigation supérieure" className="glass flex max-w-full items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 text-xs md:text-sm">
             {visibleNavItems.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
+                className="shrink-0 rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
                   className: "text-ocean bg-ocean-50",
@@ -190,10 +192,10 @@ function SiteHeader() {
       {/* Desktop: vertical rail — appears once the user scrolls */}
       <nav
         aria-label="Navigation principale"
-        aria-hidden={!scrolled}
-        inert={!scrolled}
+        aria-hidden={!useRail}
+        inert={!useRail}
         className={`fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 transition-all duration-500 ease-out md:block ${
-          scrolled ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-6 opacity-0"
+          useRail ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-6 opacity-0"
         }`}
       >
         <ul className="glass flex flex-col items-center gap-1 rounded-full p-1.5">

@@ -22,3 +22,5 @@
 
 - Use cmdk's native fuzzy scorer for search, normalizing accents and retaining field priorities and category limits to avoid a second search engine.
 - Render editorial view histograms with responsive React SVG and integer scales, retaining period controls and keyboard-accessible value tooltips without a chart dependency.
+- Keep the home editorial selection in HomeEditorial, using published favorite articles and semantic theme tokens; its compact detail inset opens only on activation and must not follow visitors into the profile section.
+- Run the node:test suites with `bun test src/lib/*.test.ts`, not Vitest; retain `python3 scripts/test-home-editorial.py` for home interaction checks because inset activation, themes and scrolling require a browser.

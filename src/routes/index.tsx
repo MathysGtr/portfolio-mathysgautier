@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import identiteUrl from "@/assets/portrait-637w.webp";
 import identite2xUrl from "@/assets/portrait-1274w.webp";
 import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
+import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,7 +28,6 @@ export const Route = createFileRoute("/")({
 
     links: [
       { rel: "canonical", href: "https://mathysgautier.com/" },
-      { rel: "preload", as: "image", href: identiteUrl, fetchPriority: "high" },
     ],
     scripts: [
       {
@@ -54,7 +54,12 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(highlightsQueryOptions),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(highlightsQueryOptions),
+      context.queryClient.ensureQueryData(homeEditorialQueryOptions),
+    ]);
+  },
   errorComponent: ({ error }) => (
     <div role="alert" className="mx-auto max-w-5xl px-6 py-24 text-sm">
       {error instanceof Error ? error.message : "Une erreur est survenue."}
@@ -68,7 +73,9 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
+    <>
+    <HomeEditorial />
+    <section id="profil" className="mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 pb-8 sm:pt-24 sm:pb-24">
       <div className="grid gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[auto_auto] lg:gap-20">
         <div className="order-1 flex flex-col justify-center lg:order-none lg:col-start-1 lg:row-start-1 lg:row-end-2">
           <p className="eyebrow uppercase text-ocean mb-12">Datajournaliste en devenir</p>
@@ -144,7 +151,7 @@ function Home() {
                 srcSet={`${identiteUrl} 637w, ${identite2xUrl} 1274w`}
                 sizes="(max-width: 1023px) 100vw, 637px"
                 alt="Portrait de Mathys Gautier"
-                fetchPriority="high"
+                loading="lazy"
                 decoding="async"
                 width={637}
                 height={956}
@@ -165,5 +172,6 @@ function Home() {
         </div>
       </div>
     </section>
+    </>
   );
 }
