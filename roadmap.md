@@ -43,3 +43,8 @@
 - [x] Ajouter une sélection des coups de cœur du Parisien et un encart compact ouvert uniquement au clic.
 - [x] Conserver la présentation actuelle au défilement et les liens de navigation en haut de l’accueil.
 - [x] Respecter les couleurs et les polices existantes en clair et sombre ; vérifier ordinateur, mobile et clavier.
+
+## Scénographie Getty de l’accueil
+- [ ] Remplacer la liste par quatre cartes visuelles aériennes et des capsules animées.
+- [ ] Adapter le cartel compact et les interactions tactiles, sans modifier le profil ni la navigation.
+- [ ] Vérifier les thèmes, le clavier, le défilement et les animations sur ordinateur et mobile.
