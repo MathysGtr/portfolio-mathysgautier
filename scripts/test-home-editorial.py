@@ -8,11 +8,12 @@ expect.set_options(timeout=15000)
 async def main():
  async with async_playwright() as p:
   browser = await p.chromium.launch(headless=True)
-  for width, height in [(1280,1800),(390,844)]:
-   context = await browser.new_context(viewport={"width":width,"height":height}, reduced_motion="no-preference" if width == 1280 else "reduce")
+  for width, height, reduced in [(1280,1800,False),(959,954,False),(390,844,False),(390,844,True)]:
+   context = await browser.new_context(viewport={"width":width,"height":height}, reduced_motion="reduce" if reduced else "no-preference", is_mobile=width < 900, has_touch=width < 900)
    page = await context.new_page()
    errors=[]
    page.on('pageerror', lambda e: errors.append(str(e)))
+   page.on('console', lambda m: m.type == 'error' and print('CONSOLE ERROR:',m.text))
    try:
     await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
     await expect(page.get_by_role('button',name='Passer l’intro',exact=True)).to_be_visible()
@@ -25,20 +26,33 @@ async def main():
     await expect(cartel).to_have_count(0)
     buttons=page.get_by_role('button',name='Découvrir :')
     count=await buttons.count()
-    assert count > 1
+    assert count == 4, f"expected four visual reports, got {count}"
     first=buttons.first
     name=await first.get_attribute('aria-label')
     title=name.removeprefix('Découvrir : ')
     await page.screenshot(path=str(ROOT/f"start-{width}.png"))
-    await first.hover()
-    if width == 1280:
-     await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 8, 0)")
+    if width >= 900:
+     await first.hover()
+     await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 16, 0)")
+     await expect(first.locator(".editorial-label-bg")).to_have_css("transform", "matrix(1.16, 0, 0, 1.16, 0, 0)")
+    image=first.get_by_test_id("editorial-photo")
+    if await image.count():
+     await expect(image).to_have_js_property("complete", True)
+     assert await image.evaluate("image => image.naturalWidth > 0")
     await expect(cartel).to_have_count(0)
     await first.click()
     await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
     await expect(first).to_have_attribute('aria-expanded','true')
+    if not reduced:
+     await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 16, 0)")
+     await expect(first.locator(".editorial-label-bg")).to_have_css("transform", "matrix(1.16, 0, 0, 1.16, 0, 0)")
+    else:
+     await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "none")
+     await expect(cartel).to_have_css("animation-name", "none")
     await expect(cartel.get_by_role('link',name='Lire l’article',exact=True)).to_have_attribute('target','_blank')
-    await page.screenshot(path=str(ROOT/f'light-{width}.png'))
+    await expect(cartel).to_have_css('opacity', '1')
+    await expect(cartel).to_have_css('backdrop-filter', 'blur(24px) saturate(1.4)')
+    await page.screenshot(path=str(ROOT/f'light-{width}-{reduced}.png'))
     await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
     await expect(cartel).to_have_count(0)
     await expect(first).to_be_focused()
@@ -65,7 +79,8 @@ async def main():
     await expect(page.locator('html')).to_have_class('dark')
     await first.click()
     await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
-    await page.screenshot(path=str(ROOT/f'dark-{width}.png'))
+    await expect(cartel).to_have_css('opacity', '1')
+    await page.screenshot(path=str(ROOT/f'dark-{width}-{reduced}.png'))
     await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
     await page.get_by_role('link',name='Découvrir le profil',exact=True).click()
     await expect(page.get_by_role('heading',name='Fouiller et croiser les données, pour décrypter le réel.',exact=True)).to_be_in_viewport()
@@ -81,7 +96,7 @@ async def main():
     overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')
     assert not overflow, 'horizontal overflow'
     assert not errors, errors
-    print(f'{width}: hover without opening, click, switch, keyboard, close, themes, scroll, navigation, no overflow or JS errors OK; {count} articles')
+    print(f'{width} reduce={reduced}: hover without opening, click, switch, keyboard, close, themes, scroll, navigation, no overflow or JS errors OK; {count} articles')
    except Exception:
     print(await page.locator('body').aria_snapshot())
     await page.screenshot(path=str(ROOT/f'failure-{width}.png'))
