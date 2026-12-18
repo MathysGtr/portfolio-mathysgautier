@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { subscribeScroll } from "@/components/portfolio-scroll";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight, X } from "lucide-react";
@@ -45,22 +46,16 @@ export function HomeEditorial() {
     const section = sectionRef.current;
     if (!section) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
     const update = () => {
-      frame = 0;
       const offset = Math.max(0, Math.min(600, -section.getBoundingClientRect().top));
       section.style.setProperty("--editorial-scroll", motion.matches ? "0px" : `${offset * 0.08}px`);
     };
-    const onScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    motion.addEventListener("change", onScroll);
+    const unsubscribe = subscribeScroll(update);
+    motion.addEventListener("change", update);
     update();
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      motion.removeEventListener("change", onScroll);
-      window.cancelAnimationFrame(frame);
+      unsubscribe();
+      motion.removeEventListener("change", update);
     };
   }, []);
 

@@ -1,0 +1,25 @@
+import { describe, it } from "node:test";
+import { strict as assert } from "node:assert";
+import { chapterProgress, isFarAway, pinProgress, smoothstep } from "./story-progress";
+
+describe("story scroll progress", () => {
+  it("runs chapter progress 0 to 1 across the screen, rounded to 4 decimals", () => {
+    assert.deepEqual(chapterProgress(800, 800, 800), { p: 0, pIn: 0, pOut: 0 });
+    assert.deepEqual(chapterProgress(0, 800, 800), { p: 0.5, pIn: 1, pOut: 0 });
+    assert.deepEqual(chapterProgress(-800, 800, 800), { p: 1, pIn: 1, pOut: 1 });
+    assert.equal(chapterProgress(533, 800, 800).pIn, 0.3338);
+  });
+
+  it("ignores chapters more than one screen away", () => {
+    assert.equal(isFarAway(1700, 800, 800), true);
+    assert.equal(isFarAway(-1700, 800, 800), true);
+    assert.equal(isFarAway(1500, 800, 800), false);
+  });
+
+  it("smooths and clamps pinned phases", () => {
+    assert.equal(smoothstep(0.25), 0.15625);
+    assert.deepEqual(pinProgress(-800, 2400, 800, [[0, 0.5], [0.5, 1]]), { p: 0.5, k: [1, 0] });
+    assert.deepEqual(pinProgress(-400, 2400, 800, [[0, 0.5]]).k, [0.5]);
+    assert.deepEqual(pinProgress(-9999, 2400, 800, [[0.5, 1]]), { p: 1, k: [1] });
+  });
+});

@@ -58,6 +58,12 @@
 
 :root {
   --radius: 0.875rem;
+  /* Récit : une seule courbe et des durées partagées */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-reveal: 900ms;
+  --dur-mid: 600ms;
+  --stagger: 110ms;
+  --story-from: var(--paper);
   /* Palette: Bleu Nuit & Bleu accent — ivoire, encre bleu nuit, accent #1979ac */
   --paper: oklch(0.96 0.012 85);     /* ivoire chaud #f4f1ea */
   --ink: oklch(0.26 0.045 258);       /* bleu nuit #1c2a3f */
@@ -102,7 +108,7 @@
 }
 
 /* Thème sombre : mêmes tokens, valeurs adaptées (bleu nuit profond + ivoire) */
-.dark {
+.dark, .tone-night {
   color-scheme: dark;
   --paper: oklch(0.21 0.028 258);     /* bleu nuit profond */
   --ink: oklch(0.95 0.008 85);        /* ivoire */
@@ -289,7 +295,7 @@ video:not([controls])::-webkit-media-controls-start-playback-button {
 }
 
 /* Effet verre adapté au thème sombre */
-.dark .glass {
+.dark .glass, .tone-night .glass {
   background: color-mix(in oklab, var(--paper) 65%, transparent);
   border: 1px solid color-mix(in oklab, white 10%, transparent);
   box-shadow:
@@ -545,7 +551,7 @@ h1 + p:not(.eyebrow) {
   .editorial-choice:focus-visible .editorial-image img,
   .editorial-choice.is-selected .editorial-image img { transform: scale(1.03); }
   .editorial-profile:focus-visible .editorial-down { animation: editorial-down .8s cubic-bezier(.215,.61,.355,1); }
-  .editorial-cartel { animation: editorial-cartel-in .5s cubic-bezier(.215,.61,.355,1) both; }
+  .editorial-cartel { animation: editorial-cartel-in .5s var(--ease-editorial) both; }
   @media (hover: hover) and (pointer: fine) {
     .editorial-choice:hover .editorial-label-bg,
     .editorial-profile:hover .editorial-label-bg { transform: scale(1.16); }
@@ -569,4 +575,76 @@ h1 + p:not(.eyebrow) {
 }
 @media (prefers-reduced-motion: reduce) {
   .editorial-artwork { transform: none !important; }
+}
+
+/* =========================================================
+   Récit : entrées, mouvements liés au défilement, ambiance.
+   Seuls transform, opacity et clip-path sont animés.
+   Sans JavaScript, rien ne porte data-in="false" : tout reste visible.
+   ========================================================= */
+.story-chapter { position: relative; background: var(--background); color: var(--foreground); }
+.story-chapter.tone-night::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 30svh; pointer-events: none;
+  background: linear-gradient(to bottom, var(--story-from), transparent);
+}
+.story-chapter[data-pinned="true"] { height: calc(var(--pin-screens, 3) * 100svh); }
+.story-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.story-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .14em; margin-bottom: -.14em; }
+.story-word > span { display: inline-block; }
+.story-rule { transform-origin: left center; }
+.story-rule[data-axis="y"] { transform-origin: center top; }
+.story-redact { position: relative; }
+.story-redact::after {
+  content: ""; position: absolute; inset: 0; background: currentColor;
+  transform: scaleY(0); transform-origin: center top; pointer-events: none;
+}
+.story-ambient { animation-play-state: paused; }
+[data-in="true"] .story-ambient, .story-ambient[data-in="true"] { animation-play-state: running; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-rise, .story-word > span, .story-clip, .story-clip img, .story-rule, .story-redact::after {
+    transition-timing-function: var(--ease-editorial);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .story-rise { transition-property: opacity, transform; transition-duration: var(--dur-reveal); }
+  .story-word > span { transition-property: transform; transition-duration: var(--dur-reveal); }
+  .story-clip { transition-property: clip-path; transition-duration: var(--dur-reveal); }
+  .story-clip img { transition-property: transform; transition-duration: calc(var(--dur-reveal) * 1.4); }
+  .story-rule, .story-redact::after { transition-property: transform; transition-duration: var(--dur-mid); }
+
+  [data-in="false"] .story-rise, .story-rise[data-in="false"] { opacity: 0; transform: translateY(1.5rem); will-change: opacity, transform; }
+  [data-in="false"] .story-word > span, [data-in="false"].story-word > span { transform: translateY(105%); will-change: transform; }
+  [data-in="false"] .story-clip, .story-clip[data-in="false"] { clip-path: inset(8% round 6px); will-change: clip-path; }
+  [data-in="false"] .story-clip img, .story-clip[data-in="false"] img { transform: scale(1.18); }
+  [data-in="false"] .story-rule, .story-rule[data-in="false"] { transform: scaleX(0); }
+  [data-in="false"] .story-rule[data-axis="y"], .story-rule[data-axis="y"][data-in="false"] { transform: scaleY(0); }
+  [data-in="false"] .story-redact::after, .story-redact[data-in="false"]::after { transform: scaleY(1); }
+
+  .story-drift { animation: story-drift 14s ease-in-out infinite alternate; }
+  .story-breathe { animation: story-breathe 9s ease-in-out infinite alternate; }
+  .story-marquee { animation: story-marquee 40s linear infinite; }
+  .story-ping { animation: story-ping 2.4s var(--ease-editorial) infinite; }
+  @keyframes story-drift {
+    from { transform: translate3d(-6px, 6px, 0); }
+    to { transform: translate3d(6px, -6px, 0); }
+  }
+  @keyframes story-breathe {
+    from { transform: scale(1); }
+    to { transform: scale(1.02); }
+  }
+  @keyframes story-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes story-ping {
+    from { transform: scale(1); opacity: .6; }
+    to { transform: scale(2.2); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="story-"]:not(.story-chapter):not(.story-pin), .story-word > span, .story-clip img {
+    transition: none !important; animation: none !important; opacity: 1 !important;
+    transform: none !important; clip-path: none !important;
+  }
+  .story-redact::after { transition: none; transform: scaleY(0); }
 }

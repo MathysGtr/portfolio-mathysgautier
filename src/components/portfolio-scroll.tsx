@@ -23,7 +23,7 @@ function onSharedScroll() {
     frameSubscribers.forEach((fn) => fn());
   });
 }
-function subscribeScroll(fn: () => void): () => void {
+export function subscribeScroll(fn: () => void): () => void {
   if (frameSubscribers.size === 0) {
     window.addEventListener("scroll", onSharedScroll, { passive: true });
     window.addEventListener("resize", onSharedScroll);
