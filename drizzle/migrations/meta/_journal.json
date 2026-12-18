@@ -50,6 +50,13 @@
       "when": 1797584205422,
       "tag": "0006_require_mfa_for_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797584763735,
+      "tag": "0007_allowlist_public_media_requests",
+      "breakpoints": true
     }
   ]
 }

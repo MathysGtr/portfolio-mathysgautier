@@ -524,6 +524,7 @@ export type Database = {
         Args: { _bucket: string; _limit: number; _window_seconds: number }
         Returns: boolean
       }
+      is_public_media: { Args: { media_name: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

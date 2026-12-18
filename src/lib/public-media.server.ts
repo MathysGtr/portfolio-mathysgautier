@@ -7,24 +7,56 @@ export function mediaNotFound(): Response {
   });
 }
 
-/** Stream through the policy-checked storage endpoint; never issue a public bearer link. */
-export async function servePublicMedia(
-  request: Request,
-  file: string,
-  storageUrl: string,
-  publishableKey: string,
-  fetchMedia: typeof fetch = fetch,
-): Promise<Response> {
-  if (!FILE_RE.test(file)) return mediaNotFound();
+function publicBackendHeaders(publishableKey: string): Headers {
   const headers = new Headers({ apikey: publishableKey });
   // Legacy public keys are JWTs; opaque public keys must not be sent as bearer tokens.
   if (!publishableKey.startsWith("sb_")) headers.set("authorization", `Bearer ${publishableKey}`);
-  const range = request.headers.get("range");
-  if (range) headers.set("range", range);
+  return headers;
+}
+
+async function isPublishedMedia(
+  request: Request,
+  file: string,
+  backendUrl: string,
+  publishableKey: string,
+  fetchBackend: typeof fetch,
+): Promise<boolean> {
+  const headers = publicBackendHeaders(publishableKey);
+  headers.set("content-type", "application/json");
+  const permission = await fetchBackend(`${backendUrl.replace(/\/$/, "")}/rest/v1/rpc/is_public_media`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ media_name: file }),
+    redirect: "manual",
+    cache: "no-store",
+    signal: request.signal,
+  });
+  if (!permission.ok) {
+    await permission.body?.cancel();
+    return false;
+  }
+  const allowed: unknown = await permission.json();
+  return allowed === true;
+}
+
+/** Authorize against published content before contacting storage; never issue a public bearer link. */
+export async function servePublicMedia(
+  request: Request,
+  file: string,
+  backendUrl: string,
+  publishableKey: string,
+  fetchBackend: typeof fetch = fetch,
+): Promise<Response> {
+  if (!FILE_RE.test(file)) return mediaNotFound();
 
   try {
-    const upstream = await fetchMedia(
-      `${storageUrl.replace(/\/$/, "")}/storage/v1/object/authenticated/article-images/${file}`,
+    if (!(await isPublishedMedia(request, file, backendUrl, publishableKey, fetchBackend))) return mediaNotFound();
+
+    const headers = publicBackendHeaders(publishableKey);
+    const range = request.headers.get("range");
+    if (range) headers.set("range", range);
+    const upstream = await fetchBackend(
+      `${backendUrl.replace(/\/$/, "")}/storage/v1/object/authenticated/article-images/${file}`,
       { method: request.method === "HEAD" ? "HEAD" : "GET", headers, redirect: "manual", cache: "no-store", signal: request.signal },
     );
     if (!upstream.ok && upstream.status !== 416) {
