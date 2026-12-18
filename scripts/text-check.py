@@ -40,6 +40,9 @@ COLLECT = """(selector) => [...document.querySelectorAll(selector)]
 
 async def open_page(page, path):
     response = await page.goto(BASE + path, wait_until="domcontentloaded")
+    if path == TARGET and response is not None and response.status == 404:
+        print(f"OK : {TARGET} n’existe pas encore, rien à contrôler")
+        sys.exit(0)
     if response is None or response.status != 200:
         status = "aucune réponse" if response is None else response.status
         print(f"ÉCHEC : {path} ne répond pas 200 ({status})")

@@ -9,6 +9,11 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+- Two views. « Onglets » = the current site: routes /, /portfolio, /projets, /dataviz, /parcours, /contact with tab/rail/dock navigation. « Scrollytelling » = the extra route /recit.
+- The Onglets view must NOT change. The only allowed changes on it, exhaustively: E1 Getty-style opening replacing the intro video; E2 Getty-style hover on the home scene; E3 the view selector in the navigation; E4 invisible fixes (metadata, security, cache). Any other visual or functional difference is a regression; python3 scripts/visual-check.py --check must pass after every change.
+- Story code is imported only by routes/recit.tsx.
+- Motion: every story chapter has entrance, scroll-linked and ambient motion; scroll effects write CSS variables through the shared subscribeScroll loop, never React state per frame; reduced motion shows the final state.
+- Text policy: every visible string in /recit must be copied from the existing site, character for character (punctuation, typographic apostrophes, non-breaking spaces, italics, line breaks). Never add, reword, translate, shorten, number or caption text: no counters, legends, taglines, chapter numbers or invented labels. Never retype a string: reuse the existing component, or extract it into a shared component that the original page also renders unchanged. Omitting existing text is allowed; adding is not. Only exceptions: the two labels of the view selector (Onglets, Scrollytelling) and its aria-label (Vue). Run python3 scripts/text-check.py with the visual check.
 - Render the floating podcast player through a body portal so page transforms cannot alter its fixed positioning or overlay order.
 - Preserve a single child in Button's asChild mode so Radix can safely style links without receiving loading-icon siblings.
 - Use one shared editorial form for Dataviz and Projets so fields, attachment parsing and validation remain identical; retain legacy project embeds for backward-compatible display.
@@ -27,6 +32,3 @@
 - Render editorial rich text through RichText (allow-listed parse to React elements), never innerHTML, so stored content cannot become markup or scripts.
 - Pass the per-request CSP nonce via the request context to the router's `ssr.nonce`; never rewrite the rendered HTML, which would bless injected scripts and break streaming.
 - Keep the restrictive `mfa_requise_*` policies on every RLS table and storage.objects, and add them to new tables, so writes need an aal2 session regardless of the UI.
-- Text policy: every visible string in /recit must be copied from the existing site, character for character (punctuation, typographic apostrophes ’, non-breaking spaces, italics, line breaks). Never add, reword, translate, shorten, number or caption text: no counters, legends, taglines, chapter numbers or invented labels. Never retype a string: reuse the existing component, or extract it into a shared component that the original page also renders unchanged. Omitting existing text is allowed; adding is not. Only exceptions: the two labels of the view selector ("Onglets", "Scrollytelling") and its aria-label "Vue".
-- Run `python3 scripts/text-check.py` after every change to /recit, with `visual-check.py --check`; it fails on any /recit text absent from the existing pages.
-- Story scroll effects write CSS variables through the shared subscribeScroll loop, never React state per frame; every chapter has entrance, scroll-linked and ambient motion; reduced motion shows the final state.
