@@ -1,5 +1,11 @@
 # Corrections ciblées
 
+## Sécurité sélectionnée
+- [x] Protéger les lectures de brouillons et fichiers privés par la double authentification.
+- [x] Vérifier la session active avant l’import des métadonnées, même avec un ancien jeton signé.
+- [ ] Restreindre les destinations de l’import automatique : confirmation et liste des médias attendues.
+- [x] Vérifier les tests, les politiques et l’absence de changement visuel ; mettre à jour les deux signalements corrigés.
+
 - [x] Revérifier le retrait des médias publics sans redirection signée.
 - [x] Remplacer les aperçus privés signés par des aperçus locaux révoqués à la déconnexion.
 

@@ -1,6 +1,6 @@
 import { decodeEditorialText } from "@/lib/editorial-cleanup";
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveEditorialSession } from "@/lib/editorial-session.server";
 
 const OWNER_USER_ID = "b06ca5ae-8294-4c34-a9f6-67134ce8e4a7";
 
@@ -119,7 +119,7 @@ async function readCapped(response: Response, maxBytes: number): Promise<string>
 }
 
 export const fetchArticleMetadata = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveEditorialSession])
   .inputValidator((data: { url: string }) => {
     if (!data || typeof data.url !== "string") throw new Error("URL manquante");
     let parsed: URL;

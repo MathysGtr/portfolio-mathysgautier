@@ -524,6 +524,10 @@ export type Database = {
         Args: { _bucket: string; _limit: number; _window_seconds: number }
         Returns: boolean
       }
+      editorial_session_is_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       is_public_media: { Args: { media_name: string }; Returns: boolean }
     }
     Enums: {

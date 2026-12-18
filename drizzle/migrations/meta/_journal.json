@@ -57,6 +57,13 @@
       "when": 1797584763735,
       "tag": "0007_allowlist_public_media_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797592188347,
+      "tag": "0008_protect_private_reads_and_check_active_editorial_session",
+      "breakpoints": true
     }
   ]
 }
