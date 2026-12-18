@@ -24,8 +24,8 @@ export function createNonce(): string {
 
 /**
  * CSP stricte : plus d'`unsafe-inline` ni d'`unsafe-eval` pour les scripts.
- * Les scripts et feuilles de style inline sont autorisés par nonce (injecté à la volée
- * dans le HTML par `src/server.ts`), et `strict-dynamic` laisse les scripts de confiance
+ * Les scripts inline sont autorisés par nonce : il est créé par requête dans
+ * `src/server.ts` et apposé par le routeur (`ssr.nonce`) sur ses seuls scripts, et `strict-dynamic` laisse les scripts de confiance
  * (Instagram, Datawrapper, Cloudflare) charger leurs propres dépendances.
  * `style-src-attr 'unsafe-inline'` reste nécessaire : React applique les props `style` en
  * attributs inline, qui ne peuvent pas porter de nonce.
@@ -52,12 +52,4 @@ export function buildCsp(nonce: string): string {
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
-}
-
-/** Ajoute l'attribut `nonce` à toutes les balises <script>/<style> inline du document. */
-export function injectNonce(html: string, nonce: string): string {
-  return html.replace(/<(script|style)(\s[^>]*)?>/gi, (match, tag: string, attrs = "") => {
-    if (/\snonce=/i.test(attrs)) return match;
-    return `<${tag} nonce="${nonce}"${attrs}>`;
-  });
 }

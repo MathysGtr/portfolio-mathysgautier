@@ -1,30 +1,80 @@
-import DOMPurify from "dompurify";
+import { decodeHTML } from "entities";
 
-const ALLOWED_TAGS = ["a", "p", "strong", "em", "br"];
-const ALLOWED_ATTR = ["href"];
+/**
+ * Texte riche du parcours : analysé en arbre puis rendu en éléments React (jamais en HTML brut).
+ * Seules les balises complètes de la liste blanche deviennent des éléments ; tout le reste,
+ * y compris une balise non terminée, reste du texte que React échappe.
+ */
+export type RichTag = "a" | "p" | "strong" | "em" | "br";
+export type RichNode = string | { tag: RichTag; href?: string; children: RichNode[] };
 
-/** Minimal server-side fallback (no DOM available during SSR). */
-function stripOnServer(html: string): string {
-  return html
-    .replace(/<\s*(script|style)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(
-      /<\/?\s*([a-zA-Z0-9-]+)((?:[^>"']|"[^"]*"|'[^']*')*)>/g,
-      (match, tag: string, attrs: string) => {
-        if (!ALLOWED_TAGS.includes(tag.toLowerCase())) return "";
-        if (match.startsWith("</")) return `</${tag.toLowerCase()}>`;
-        const href = /\shref\s*=\s*("([^"]*)"|'([^']*)')/i.exec(attrs);
-        const value = href?.[2] ?? href?.[3] ?? "";
-        const safe = /^(https?:|mailto:|tel:|\/|#)/i.test(value.trim());
-        if (tag.toLowerCase() === "a" && safe) {
-          return `<a href="${value.replace(/"/g, "&quot;")}">`;
-        }
-        return `<${tag.toLowerCase()}>`;
-      },
-    );
+const ALLOWED: ReadonlySet<string> = new Set<RichTag>(["a", "p", "strong", "em", "br"]);
+/** Balises dont le contenu est retiré avec elles. */
+const DROPPED = new Set(["script", "style", "iframe", "noscript", "template", "svg", "math", "title", "textarea"]);
+const MAX_DEPTH = 8;
+const TAG = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s[^<>]*)?)>/g;
+const HREF = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i;
+
+export function safeHref(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const value = decodeHTML(raw).trim();
+  // Les navigateurs ignorent les caractères de contrôle dans un schéma (« java\tscript: »).
+  if (/[\u0000-\u001f\u007f]/.test(value)) return undefined;
+  return /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i.test(value) ? value : undefined;
 }
 
-export function sanitizeRichText(html: string | null | undefined): string {
-  if (!html) return "";
-  if (typeof window === "undefined") return stripOnServer(html);
-  return DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR });
+export function parseRichText(html: string | null | undefined): RichNode[] {
+  if (!html) return [];
+  const root: RichNode[] = [];
+  const stack: { tag: RichTag; children: RichNode[] }[] = [];
+  let skip: string | null = null;
+  let last = 0;
+
+  const target = () => stack[stack.length - 1]?.children ?? root;
+  const text = (raw: string) => {
+    if (raw && !skip) target().push(decodeHTML(raw));
+  };
+  const closeUpTo = (tag: string) => {
+    for (let i = stack.length - 1; i >= 0; i--) {
+      if (stack[i]?.tag === tag) {
+        stack.length = i;
+        return;
+      }
+    }
+  };
+
+  for (const match of html.matchAll(TAG)) {
+    text(html.slice(last, match.index));
+    last = match.index + match[0].length;
+    const closing = match[1] === "/";
+    const tag = (match[2] ?? "").toLowerCase();
+    const attrs = match[3] ?? "";
+
+    if (skip) {
+      if (closing && tag === skip) skip = null;
+      continue;
+    }
+    if (DROPPED.has(tag)) {
+      if (!closing && !attrs.trimEnd().endsWith("/")) skip = tag;
+      continue;
+    }
+    if (!ALLOWED.has(tag)) continue;
+    if (closing) {
+      closeUpTo(tag);
+      continue;
+    }
+    if (tag === "br") {
+      target().push({ tag: "br", children: [] });
+      continue;
+    }
+    if (tag === "p") closeUpTo("p");
+    if (stack.length >= MAX_DEPTH) continue;
+
+    const href = tag === "a" ? safeHref(HREF.exec(attrs)?.slice(1).find((v) => v !== undefined)) : undefined;
+    const node = { tag: tag as RichTag, children: [] as RichNode[], ...(href ? { href } : {}) };
+    target().push(node);
+    stack.push(node);
+  }
+  text(html.slice(last));
+  return root;
 }

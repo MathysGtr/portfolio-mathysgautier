@@ -43,6 +43,13 @@
       "when": 1796162118240,
       "tag": "0005_media_attachments_for_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797584205422,
+      "tag": "0006_require_mfa_for_writes",
+      "breakpoints": true
     }
   ]
 }

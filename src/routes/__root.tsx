@@ -107,20 +107,20 @@ const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var
 const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-async-css]');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';});})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce;
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
         <HeadContent />
-        {/* Le nonce CSP est ajouté au HTML par le serveur (src/server.ts) après le rendu :
-            React ne le connaît pas, d'où `suppressHydrationWarning` pour éviter un
-            décalage d'hydratation (et le re-rendu client qui effacerait le nonce). */}
+        {/* Le nonce CSP vient du routeur (option `ssr.nonce`) : seuls les scripts écrits ici
+            le portent, jamais un contenu venu de la base. */}
         <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
         <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
       </head>
       <body>
         {children}

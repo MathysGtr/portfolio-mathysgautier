@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ExternalLink } from "lucide-react";
 import cvUrl from "@/assets/CV-Mathys-Gautier.pdf?url";
-import { sanitizeRichText } from "@/lib/sanitize";
+import { RichText } from "@/components/RichText";
 import { parseFactValues } from "@/lib/fact-values";
 
 export const Route = createFileRoute("/parcours")({
@@ -203,9 +203,9 @@ function FactBlock({
                 <ul className="space-y-1">
                   {items.map((item, i) => (
                     <li key={i}>
-                      <span
+                      <RichText
                         className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
-                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(item) }}
+                        html={item}
                       />
                     </li>
                   ))}
@@ -285,9 +285,9 @@ function Section({ id, title, entries }: { id: string; title: string; entries: E
                     <ul className="mt-4 space-y-2 text-sm leading-relaxed text-foreground/85">
                       {e.bullets.map((b, i) => (
                         <li key={i}>
-                          <span
+                          <RichText
                             className="[&_a]:border-b [&_a]:border-border [&_a]:transition hover:[&_a]:border-muted-foreground [&_p]:m-0"
-                            dangerouslySetInnerHTML={{ __html: sanitizeRichText(b) }}
+                            html={b}
                           />
                         </li>
                       ))}

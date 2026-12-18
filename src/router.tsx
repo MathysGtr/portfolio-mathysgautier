@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { getGlobalStartContext } from "@tanstack/react-start";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -15,6 +16,10 @@ export const getRouter = () => {
     },
   });
 
+  // Nonce CSP de la requête (fourni par src/server.ts) : le routeur l'appose lui-même sur
+  // ses propres scripts. Côté navigateur, il le relit depuis la balise meta `csp-nonce`.
+  const nonce = (getGlobalStartContext() as { nonce?: string } | undefined)?.nonce;
+
   const router = createRouter({
     routeTree,
     context: { queryClient },
@@ -23,6 +28,7 @@ export const getRouter = () => {
     // Fondu discret entre les pages via l'API native View Transitions
     // (désactivé automatiquement si prefers-reduced-motion est actif, cf. styles.css).
     defaultViewTransition: true,
+    ...(nonce ? { ssr: { nonce } } : {}),
   });
 
   return router;

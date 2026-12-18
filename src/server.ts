@@ -2,11 +2,11 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { buildCsp, createNonce, injectNonce } from "./lib/csp";
+import { buildCsp, createNonce } from "./lib/csp";
 import { imageIndexingDirective } from "./lib/image-indexing";
 
 type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
+  fetch: (request: Request, opts?: { context?: { nonce?: string } }) => Promise<Response> | Response;
 };
 
 let serverEntryPromise: Promise<ServerEntry> | undefined;
@@ -63,24 +63,11 @@ const SECURITY_HEADERS: Record<string, string> = {
   "x-dns-prefetch-control": "off",
 };
 
-async function withCspNonce(response: Response): Promise<Response> {
-  const contentType = response.headers.get("content-type") ?? "";
-  const nonce = createNonce();
+function withCsp(response: Response, nonce: string): Response {
+  // Seul l'en-tête est ajouté : le HTML n'est ni mis en tampon ni réécrit (le rendu reste en flux).
   const headers = new Headers(response.headers);
   headers.set("content-security-policy", buildCsp(nonce));
-
-  if (!contentType.includes("text/html")) {
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
-  }
-
-  // Le HTML est mis en tampon pour pouvoir estampiller chaque balise inline avec le nonce.
-  const html = injectNonce(await response.text(), nonce);
-  headers.delete("content-length");
-  return new Response(html, {
+  return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -124,12 +111,14 @@ function withResponseHeaders(request: Request, response: Response): Response {
 }
 
 export default {
-  async fetch(request: Request, env: unknown, ctx: unknown) {
+  async fetch(request: Request) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Le nonce est transmis au routeur par le contexte de requête, jamais par réécriture du HTML.
+      const nonce = createNonce();
+      const response = await handler.fetch(request, { context: { nonce } });
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      return withResponseHeaders(request, await withCspNonce(normalized));
+      return withResponseHeaders(request, withCsp(normalized, nonce));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
