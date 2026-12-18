@@ -58,3 +58,10 @@
 - [x] Afficher « Mathys Gautier » au centre, puis la vague des couvertures d’articles entre les mots du titre.
 - [x] Disperser la vague et amener les quatre visuels retenus à leur place, sur ordinateur et mobile.
 - [x] Contrôler les quatre configurations, la référence visuelle et les textes.
+
+## Vue Scrollytelling : route /recit et sélecteur de vue (E3)
+- [x] Extraire les composants partagés (profil, portfolio, carte d’article, dataviz, parcours, contact) sans changer le rendu.
+- [x] Créer la route /recit avec ses sept chapitres et ses métadonnées.
+- [x] Ajouter ChapterNav (points, fil de progression, barre mobile).
+- [x] Ajouter le sélecteur de vue (préférence mg-view, redirection, header, rail, dock).
+- [x] Écrire scripts/test-home-chapters.py et passer les contrôles visuels, de texte et les tests.

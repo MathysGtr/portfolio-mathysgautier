@@ -17,6 +17,7 @@ import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as ParcoursRouteImport } from './routes/parcours'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ProjetsRouteImport } from './routes/projets'
+import { Route as RecitRouteImport } from './routes/recit'
 import { Route as RedactionIndexRouteImport } from './routes/redaction/index'
 import { Route as RedactionDashboardRouteImport } from './routes/redaction/dashboard'
 import { Route as ApiPublicTrackViewRouteImport } from './routes/api/public/track-view'
@@ -62,6 +63,11 @@ const ProjetsRoute = ProjetsRouteImport.update({
   path: '/projets',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecitRoute = RecitRouteImport.update({
+  id: '/recit',
+  path: '/recit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RedactionIndexRoute = RedactionIndexRouteImport.update({
   id: '/redaction/',
   path: '/redaction/',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
+  '/recit': typeof RecitRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
+  '/recit': typeof RecitRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
+  '/recit': typeof RecitRoute
   '/redaction/dashboard': typeof RedactionDashboardRoute
   '/redaction/': typeof RedactionIndexRoute
   '/api/public/track-view': typeof ApiPublicTrackViewRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/parcours'
     | '/portfolio'
     | '/projets'
+    | '/recit'
     | '/redaction/dashboard'
     | '/redaction/'
     | '/api/public/track-view'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/parcours'
     | '/portfolio'
     | '/projets'
+    | '/recit'
     | '/redaction/dashboard'
     | '/redaction'
     | '/api/public/track-view'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/parcours'
     | '/portfolio'
     | '/projets'
+    | '/recit'
     | '/redaction/dashboard'
     | '/redaction/'
     | '/api/public/track-view'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   ParcoursRoute: typeof ParcoursRoute
   PortfolioRoute: typeof PortfolioRoute
   ProjetsRoute: typeof ProjetsRoute
+  RecitRoute: typeof RecitRoute
   RedactionDashboardRoute: typeof RedactionDashboardRoute
   RedactionIndexRoute: typeof RedactionIndexRoute
   ApiPublicTrackViewRoute: typeof ApiPublicTrackViewRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjetsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recit': {
+      id: '/recit'
+      path: '/recit'
+      fullPath: '/recit'
+      preLoaderRoute: typeof RecitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/redaction/': {
       id: '/redaction/'
       path: '/redaction'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParcoursRoute: ParcoursRoute,
   PortfolioRoute: PortfolioRoute,
   ProjetsRoute: ProjetsRoute,
+  RecitRoute: RecitRoute,
   RedactionDashboardRoute: RedactionDashboardRoute,
   RedactionIndexRoute: RedactionIndexRoute,
   ApiPublicTrackViewRoute: ApiPublicTrackViewRoute,

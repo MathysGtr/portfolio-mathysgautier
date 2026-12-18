@@ -153,7 +153,8 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
   };
 }
 
-export function HomeEditorial() {
+/** titleAs : « p » sur /recit, où le seul h1 de la page doit précéder les h2. */
+export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" } = {}) {
   const { data: { articles, covers } } = useSuspenseQuery(homeEditorialQueryOptions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>(() => (typeof window !== "undefined" && editorialIntroDone ? "done" : undefined));
@@ -238,10 +239,10 @@ export function HomeEditorial() {
         )}
         <div className="editorial-intro">
           <p className="eyebrow text-ocean">Mathys Gautier · Le Parisien</p>
-          <h2 id="editorial-title" className="mt-5 font-display leading-[0.95] tracking-tight">
+          <Title id="editorial-title" className="editorial-title mt-5 font-display leading-[0.95] tracking-tight">
             <span className="editorial-title-mask"><span className="editorial-title-line">Mes <span className="italic text-ocean">coups</span></span></span>
             <span className="editorial-title-mask"><span className="editorial-title-line"><span className="italic text-ocean">de cœur.</span></span></span>
-          </h2>
+          </Title>
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">Une sélection de reportages.<br />Cliquez sur une image pour découvrir son histoire.</p>
         </div>
 

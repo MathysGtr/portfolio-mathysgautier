@@ -488,7 +488,7 @@ h1 + p:not(.eyebrow) {
 /* Editorial scene: Getty's capsule and title curves, with the site's own tokens. */
 .editorial-stage { position: relative; padding: 3.5rem 0 2rem; }
 .editorial-intro { text-align: center; margin: 0 auto 3.5rem; max-width: 28rem; }
-.editorial-intro h2 { font-size: clamp(3.7rem, 7vw, 6.5rem); }
+.editorial-title { font-size: clamp(3.7rem, 7vw, 6.5rem); }
 .editorial-title-mask { display: block; overflow: hidden; }
 .editorial-title-line { display: block; }
 .editorial-gallery { display: flex; flex-direction: column; gap: 3rem; margin: 0; padding: 0; list-style: none; }
@@ -612,7 +612,10 @@ h1 + p:not(.eyebrow) {
    Seuls transform, opacity et clip-path sont animés.
    Sans JavaScript, rien ne porte data-in="false" : tout reste visible.
    ========================================================= */
-.story-chapter { position: relative; background: var(--background); color: var(--foreground); }
+.story-chapter { position: relative; background: var(--background); color: var(--foreground); scroll-margin-top: 4.5rem; }
+.story-chapter :is(h1, h2):focus { outline: none; }
+/* La navigation des chapitres attend la fin de l'ouverture de l'accueil. */
+.story-root:has(.editorial-scene:not([data-intro="ready"], [data-intro="done"])) .chapter-nav { opacity: 0; pointer-events: none; }
 .story-chapter.tone-night::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 30svh; pointer-events: none;
   background: linear-gradient(to bottom, var(--story-from), transparent);
@@ -650,6 +653,7 @@ h1 + p:not(.eyebrow) {
   [data-in="false"] .story-rule[data-axis="y"], .story-rule[data-axis="y"][data-in="false"] { transform: scaleY(0); }
   [data-in="false"] .story-redact::after, .story-redact[data-in="false"]::after { transform: scaleY(1); }
 
+  .chapter-nav { transition: opacity .6s var(--ease-editorial); }
   .story-drift { animation: story-drift 14s ease-in-out infinite alternate; }
   .story-breathe { animation: story-breathe 9s ease-in-out infinite alternate; }
   .story-marquee { animation: story-marquee 40s linear infinite; }

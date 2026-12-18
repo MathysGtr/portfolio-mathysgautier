@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { contactSchema, contactMailto, SUBJECT_OPTIONS } from "@/lib/contact-validation";
+import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -118,28 +119,14 @@ function Contact() {
     <section className="mx-auto max-w-5xl px-6 pt-16 pb-8 sm:pb-24">
       <div className="grid gap-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-16">
         <div>
-          <p className="eyebrow text-ocean mb-12">Contact</p>
-          <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Une piste, <em className="text-ocean">une idée,</em> un projet&nbsp;?
-          </h1>
-          <p className="mt-16 max-w-md text-base leading-relaxed text-muted-foreground">
-            J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou même les questions !
-            <br />
-            Je réponds en général sous 1 à 3 jours.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-muted-foreground">Mail :</span>
-            <a href="mailto:mathys.gautier@sciencespo.fr" className="break-all text-sm text-ocean underline underline-offset-4">
-              mathys.gautier@sciencespo.fr
-            </a>
+          <ContactIntro>
             <Button variant="outline" size="icon" onClick={copyEmail} aria-label="Copier l’adresse" title="Copier l’adresse">
               {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             </Button>
             <span role="status" className="text-xs text-muted-foreground">
               {copyState === "copied" ? "Adresse copiée !" : copyState === "error" ? "Copie indisponible : sélectionnez l’adresse." : ""}
             </span>
-          </div>
+          </ContactIntro>
 
           <a
             href="https://www.linkedin.com/in/mathys-gautier"
@@ -158,13 +145,7 @@ function Contact() {
           </a>
 
           <div className="mt-10 max-w-md space-y-4 text-sm leading-relaxed text-muted-foreground">
-            <h2 className="font-serif text-lg text-foreground">Pour quels sujets m’écrire&nbsp;?</h2>
-            <ul className="list-disc space-y-1 pl-5">
-              <li>Idées de reportages ou de sujets d’enquête à creuser ensemble.</li>
-              <li>Propositions de pige pour une rédaction.</li>
-              <li>Collaborations data : nettoyage, analyse et mise en forme de jeux de données.</li>
-              <li>Interviews, interventions et questions sur mes différents travaux publiés.</li>
-            </ul>
+            <ContactTopics />
             <p>
               Avant de me contacter, vous pouvez parcourir{" "}
               <Link to="/portfolio" className="text-ocean underline underline-offset-4">

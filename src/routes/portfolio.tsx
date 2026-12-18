@@ -1,11 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
-import { AutoVideo } from "@/components/AutoVideo";
+import { ArticleCard, type Access, type Article } from "@/components/ArticleCard";
+import { PortfolioIntro, PortfolioWelcomed } from "@/components/PortfolioCover";
 import { PodcastMiniPlayer, playEpisode, stopEpisode, embedUrl, usePodcastPlayer } from "@/components/PodcastPlayer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { MediaSection, Reveal, useReveal } from "@/components/portfolio-scroll";
@@ -94,25 +95,6 @@ export const Route = createFileRoute("/portfolio")({
   component: Portfolio,
 });
 
-type Access = "Premium" | "Gratuit";
-
-interface Article {
-  id?: string;
-  title: string;
-  excerpt: string;
-  href: string;
-  date: string; // ISO YYYY-MM-DD
-  dateLabel: string;
-  access: Access;
-  favorite?: boolean;
-  coauthor?: string;
-  section?: "Articles" | "Dossiers";
-  imageUrl?: string;
-  imageCredit?: string;
-  imageAlt?: string;
-  mediaType?: "image" | "video";
-}
-
 interface MediaOutlet {
   slug: string;
   eyebrow: string;
@@ -190,79 +172,6 @@ function formatDateLabel(iso: string): string {
   return `${d} ${MONTHS_FR[m - 1]} ${y}`;
 }
 
-function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
-  return (
-    <a
-      href={a.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => recordContentView("article", a.id)}
-      onAuxClick={(e) => {
-        if (e.button === 1) recordContentView("article", a.id);
-      }}
-      className="liquid-glass group flex h-full flex-col justify-between rounded-2xl p-6 micro-card hover:bg-secondary"
-    >
-      <div>
-        <div className="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">
-          <span className="flex items-center gap-2">
-            {a.dateLabel}
-            {isNew && (
-              <span className="rounded-full bg-ocean px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.2em] text-paper">
-                Nouveau
-              </span>
-            )}
-          </span>
-          <span className="flex items-center gap-2">
-            {a.favorite && (
-              <span
-                title="Coup de cœur"
-                aria-label="Coup de cœur"
-                className="text-base leading-none text-red-600 transition-transform duration-300 group-hover:scale-110"
-              >
-                ♥
-              </span>
-            )}
-            <span className="rounded-full border border-border px-2 py-0.5">{a.access}</span>
-          </span>
-        </div>
-        <h3 className="mt-5 font-serif text-xl leading-snug decoration-muted-foreground underline-offset-4 group-hover:underline">
-          {a.title}
-        </h3>
-        {a.imageUrl ? (
-          <figure className="mt-4">
-            <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
-              {a.mediaType === "video" ? (
-                <AutoVideo src={a.imageUrl} className="img-zoom block h-auto w-full" ariaHidden />
-              ) : (
-                <img src={a.imageUrl} alt={a.imageAlt ?? ""} loading="lazy" className="img-zoom block h-auto w-full" />
-              )}
-            </div>
-            {a.imageCredit && (
-              <figcaption className="mt-2 text-left text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-                Crédits : {a.imageCredit}
-              </figcaption>
-            )}
-          </figure>
-        ) : (
-          <div aria-hidden="true" className="mt-4 flex aspect-[16/7] items-center justify-between overflow-hidden rounded-md border border-border bg-secondary/40 px-6 text-ocean">
-            <span className="font-display text-5xl italic">MG</span>
-            <span className="flex w-2/5 flex-col gap-3">
-              <span className="h-px w-full bg-border" />
-              <span className="h-px w-3/4 bg-border" />
-              <span className="h-px w-full bg-border" />
-            </span>
-          </div>
-        )}
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.excerpt}</p>
-
-        {a.coauthor && <p className="mt-3 text-xs italic text-muted-foreground">Écrit avec {a.coauthor}</p>}
-      </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground decoration-muted-foreground underline-offset-4 transition-colors group-hover:text-ocean group-hover:underline">
-        Lire l’article
-      </p>
-    </a>
-  );
-}
 
 function sortDesc(list: Article[]) {
   const byDateDesc = (a: Article, b: Article) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
@@ -474,56 +383,8 @@ function Portfolio() {
         <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
         <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div>
-            <p className="text-[0.65rem] uppercase tracking-[0.28em] text-ocean">Portfolio</p>
-            <h1 className="font-display text-5xl leading-[1.02] sm:text-6xl" style={{ marginTop: "3rem" }}>
-              Mes <em className="text-ocean">réalisations</em>
-            </h1>
-            <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
-              Des podcasts au datajournalisme… quelques réalisations&nbsp;!
-            </p>
-          </div>
-          <div className="mt-8 flex flex-col justify-center lg:col-span-2 lg:mt-0">
-            <p className="text-[0.6rem] uppercase tracking-[0.3em] text-muted-foreground">Ils m’ont accueilli</p>
-            <ul className="mt-6 flex flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
-              {[
-                { alt: "Le Parisien", href: "#section-parisien" },
-                { alt: "Sciences Po TV", href: "#section-sciences-po-tv" },
-                { alt: "Citoyens.com", href: "#section-citoyens" },
-                { alt: "Radio Germaine", href: "#section-radio-germaine" },
-                { alt: "France Télévisions", href: "/parcours#journalisme" },
-              ].map((l, i, arr) => (
-                <li key={l.alt} className="flex items-center gap-x-4">
-                  <span aria-hidden className="inline text-ocean-500 sm:hidden">
-                    •
-                  </span>
-                  {l.href.startsWith("/") ? (
-                    <Link
-                      to="/parcours"
-                      hash="journalisme"
-                      aria-label={`Aller à la section ${l.alt}`}
-                      className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
-                    >
-                      {l.alt}
-                    </Link>
-                  ) : (
-                    <a
-                      href={l.href}
-                      aria-label={`Aller à la section ${l.alt}`}
-                      className="micro-interactive active:scale-[0.98] group inline-flex items-baseline font-serif text-lg leading-none transition hover:text-ocean sm:text-xl"
-                    >
-                      {l.alt}
-                    </a>
-                  )}
-                  {i < arr.length - 1 && (
-                    <span aria-hidden className="hidden text-muted-foreground/60 sm:inline">
-                      —
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <PortfolioIntro />
+          <PortfolioWelcomed />
         </div>
       </div>
 

@@ -18,6 +18,8 @@ import { CRITICAL_CSS } from "../lib/critical-css";
 import { Search, SearchButton } from "@/components/Search";
 import { CookieBanner, CookiePreferencesButton } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ViewToggle } from "@/components/ViewToggle";
+import { useViewPreference } from "@/hooks/use-view-preference";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
 import { QueryPersistence } from "@/components/QueryPersistence";
@@ -102,6 +104,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(_){}})();`;
 
+/** Arrivée directe sur « / » avec la vue Scrollytelling mémorisée : on rejoint /recit en gardant l'ancre. */
+const VIEW_SCRIPT = `(function(){try{if(location.pathname==='/'&&localStorage.getItem('mg-view')==='recit'){location.replace('/recit'+location.hash);}}catch(_){}})();`;
+
 /** Bascule la feuille de styles non critique de media="print" vers "all" une fois téléchargée. */
 const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-async-css]');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';});})();`;
 
@@ -118,6 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <noscript>
           <link rel="stylesheet" href={appCss} />
         </noscript>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: VIEW_SCRIPT }} />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
       </head>
@@ -144,8 +150,13 @@ const navItems: ReadonlyArray<{
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
-  const isHome = useRouterState({ select: (state) => state.location.pathname === "/" });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // /recit se comporte comme l'accueil : la capsule du haut reste, ChapterNav remplace le rail.
+  const isRecit = pathname === "/recit";
+  const isHome = pathname === "/" || isRecit;
   const useRail = scrolled && !isHome;
+  const { view } = useViewPreference();
+  const homeTo = isRecit || view === "recit" ? "/recit" : "/";
   const hasProjets = useHasProjets();
   const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
@@ -171,7 +182,7 @@ function SiteHeader() {
             {visibleNavItems.map((item) => (
               <Link
                 key={item.to}
-                to={item.to}
+                to={item.to === "/" ? homeTo : item.to}
                 className="shrink-0 rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
                 activeOptions={{ exact: item.to === "/" }}
                 activeProps={{
@@ -184,12 +195,14 @@ function SiteHeader() {
             <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
             <SearchButton />
             <ThemeToggle />
+            <span className="mx-1 hidden h-5 w-px shrink-0 bg-border md:block" aria-hidden="true" />
+            <ViewToggle className="hidden md:flex" />
           </nav>
         </div>
       </header>
 
       {/* Desktop: vertical rail — appears once the user scrolls */}
-      <nav
+      {!isRecit && <nav
         aria-label="Navigation principale"
         aria-hidden={!useRail}
         inert={!useRail}
@@ -203,7 +216,7 @@ function SiteHeader() {
             return (
               <li key={item.to}>
                 <Link
-                  to={item.to}
+                  to={item.to === "/" ? homeTo : item.to}
                   aria-label={item.label}
                   title={item.label}
                   className="group relative flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
@@ -227,8 +240,11 @@ function SiteHeader() {
           <li>
             <ThemeToggle />
           </li>
+          <li>
+            <ViewToggle variant="icon" tooltip />
+          </li>
         </ul>
-      </nav>
+      </nav>}
 
       {/* Mobile: compact liquid-glass dock fixed at the bottom */}
       <nav
@@ -241,7 +257,7 @@ function SiteHeader() {
             return (
               <Link
                 key={item.to}
-                to={item.to}
+                to={item.to === "/" ? homeTo : item.to}
                 aria-label={item.label}
                 className="flex h-11 w-11 items-center justify-center rounded-full text-foreground/60 transition-all duration-200 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-90"
                 activeOptions={{ exact: item.to === "/" }}
@@ -255,6 +271,7 @@ function SiteHeader() {
           })}
           <SearchButton className="h-11 w-11" />
           <ThemeToggle className="h-11 w-11" />
+          <ViewToggle variant="icon" className="h-11 w-11" />
         </div>
       </nav>
     </>
