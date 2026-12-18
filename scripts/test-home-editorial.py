@@ -19,7 +19,6 @@ async def main():
     await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
     await page.get_by_role('button',name='Refuser',exact=True).click()
     await expect(page.get_by_role('heading',name='Mes coups de cœur.',exact=True)).to_be_visible()
-    await expect(page.locator('.editorial-scene')).to_have_attribute('data-intro','play')
     cartel=page.get_by_role('complementary',name='Article sélectionné',exact=True)
     await expect(cartel).to_have_count(0)
     buttons=page.get_by_role('button',name='Découvrir :')
@@ -28,16 +27,24 @@ async def main():
     first=buttons.first
     name=await first.get_attribute('aria-label')
     title=name.removeprefix('Découvrir : ')
+    scene=page.locator('.editorial-scene')
     if not reduced:
-     expected_image_animation='editorial-image-in' if width >= 900 else 'editorial-mobile-image-in'
-     await expect(page.locator('.editorial-title-line').first).to_have_css('animation-name','editorial-title-in' if width >= 900 else 'editorial-mobile-in')
-     await expect(first.locator('.editorial-image')).to_have_css('animation-name',expected_image_animation)
-     await expect(first.locator('.editorial-image')).to_have_css('animation-fill-mode','backwards')
-     await expect(first.locator('.editorial-image')).to_have_css('opacity','1')
-     await expect(first.locator('.editorial-label')).to_have_css('animation-name','editorial-label-in')
-    else:
-     await expect(page.locator('.editorial-title-line').first).to_have_css('animation-name','none')
-     await expect(first.locator('.editorial-image')).to_have_css('animation-name','none')
+     # Ouverture : nom au centre, vague d'au moins sept couvertures, puis mise en place.
+     await expect(scene).to_have_attribute('data-intro','play')
+     opening=page.locator('.editorial-opening')
+     await expect(opening.get_by_text('Mathys Gautier',exact=True)).to_have_count(1)
+     thumbs=await opening.locator('.editorial-opening-thumb').count()
+     assert thumbs + 4 >= 7, f"wave needs at least seven covers, got {thumbs + 4}"
+     assert await first.locator('.editorial-image').evaluate("image => image.getAnimations().length === 1")
+     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].currentTime > 2900")
+     await page.screenshot(path=str(ROOT/f"wave-{width}.png"))
+     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].currentTime > 4100")
+     await page.screenshot(path=str(ROOT/f"scatter-{width}.png"))
+    await expect(scene).to_have_attribute('data-intro','ready')
+    await expect(page.locator('.editorial-opening')).to_have_count(0)
+    assert await first.locator('.editorial-image').evaluate("image => image.getAnimations().length === 0")
+    await expect(first.locator('.editorial-image')).to_have_css('opacity','1')
+    await expect(first.locator('.editorial-label')).to_have_css('opacity','1')
     await page.screenshot(path=str(ROOT/f"start-{width}.png"))
     if width >= 900:
      await first.hover()

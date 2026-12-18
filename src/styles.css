@@ -501,6 +501,20 @@ h1 + p:not(.eyebrow) {
 .editorial-choice-arrow { opacity: 0; }
 .editorial-discover { margin-top: 3.5rem; padding-bottom: 2rem; }
 .editorial-hint { display: none; }
+/* Ouverture : nom, mots du titre et vague de couvertures, pilotés par HomeEditorial. */
+.editorial-opening { position: absolute; top: 0; left: 0; z-index: 2; width: 100%; overflow: hidden; pointer-events: none; }
+.editorial-opening-name,
+.editorial-opening-word { position: absolute; top: 50%; opacity: 0; white-space: nowrap; font-family: var(--font-display); line-height: 1; letter-spacing: -0.02em; }
+.editorial-opening-name { left: 0; width: 100%; margin-top: -.5em; text-align: center; font-size: clamp(1.75rem, 3vw, 2.75rem); }
+.editorial-opening-word { font-size: clamp(1.25rem, 3.4vw, 3rem); }
+.editorial-opening-word[data-side="left"] { right: 50%; }
+.editorial-opening-word[data-side="right"] { left: 50%; }
+.editorial-opening-thumb {
+  position: absolute; top: calc(50% - var(--tw, 4rem) * .3125); left: calc(50% - var(--tw, 4rem) / 2);
+  width: var(--tw, 4rem); aspect-ratio: 16 / 10; overflow: hidden; opacity: 0; border-radius: 2px; background: var(--muted);
+  box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--foreground) 45%, transparent); will-change: transform, opacity;
+}
+.editorial-opening-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .editorial-choice.is-selected .editorial-index,
 .editorial-choice:focus-visible .editorial-index {
   border-color: var(--ocean); background: var(--ocean); color: var(--primary-foreground);
@@ -554,47 +568,14 @@ h1 + p:not(.eyebrow) {
   .editorial-profile:focus-visible .editorial-down { animation: editorial-down .8s cubic-bezier(.215,.61,.355,1); }
   .editorial-cartel { animation: editorial-cartel-in .5s var(--ease-editorial) both; }
 
-  /* E1 : état final porté par le HTML ; backwards ne masque que la temporisation. */
-  .editorial-scene:not([data-intro="done"]) .editorial-intro .eyebrow {
-    animation: editorial-fade-in .7s var(--ease-editorial) .1s backwards;
+  /* E1 : avant l'hydratation la scène attend ; sans script elle apparaît seule. */
+  .editorial-scene:not([data-intro]) :is(.editorial-intro, .editorial-gallery, .editorial-discover, .editorial-hint) {
+    animation: editorial-fade-in .6s linear 6s backwards;
   }
-  .editorial-scene:not([data-intro="done"]) .editorial-title-line {
-    animation: editorial-title-in .9s var(--ease-editorial) backwards;
-  }
-  .editorial-scene:not([data-intro="done"]) .editorial-title-mask:nth-child(2) .editorial-title-line { animation-delay: .12s; }
-  .editorial-scene:not([data-intro="done"]) .editorial-image {
-    animation: editorial-image-in 1.1s var(--ease-editorial) .15s backwards;
-  }
-  .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(2) .editorial-image { animation-delay: .27s; }
-  .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(3) .editorial-image { animation-delay: .39s; }
-  .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(4) .editorial-image { animation-delay: .51s; }
-  .editorial-scene:not([data-intro="done"]) .editorial-label {
-    animation: editorial-label-in .55s var(--ease-editorial) 1.1s backwards;
-  }
-  .editorial-scene:not([data-intro="done"]) .editorial-discover {
-    animation: editorial-discover-in .55s var(--ease-editorial) 1.55s backwards;
-  }
+  .editorial-scene[data-intro="play"] .editorial-gallery { pointer-events: none; }
+  .editorial-scene[data-intro="play"] .editorial-image { will-change: transform, opacity; }
   .editorial-scene:not([data-intro="done"]) .editorial-profile .editorial-down {
-    animation: editorial-down 2.4s var(--ease-editorial) 2.1s infinite;
-  }
-
-  @media (max-width: 899px) {
-    .editorial-scene:not([data-intro="done"]) .editorial-title-line {
-      animation-name: editorial-mobile-in; animation-duration: .6s;
-    }
-    .editorial-scene:not([data-intro="done"]) .editorial-title-mask:nth-child(2) .editorial-title-line { animation-delay: .1s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-image {
-      animation-name: editorial-mobile-image-in; animation-duration: .7s;
-    }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(2) .editorial-image { animation-delay: .25s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(3) .editorial-image { animation-delay: .35s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(4) .editorial-image { animation-delay: .45s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-label { animation-delay: .6s; animation-duration: .5s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(2) .editorial-label { animation-delay: .7s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(3) .editorial-label { animation-delay: .8s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-artwork:nth-child(4) .editorial-label { animation-delay: .9s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-discover { animation-delay: 1.1s; }
-    .editorial-scene:not([data-intro="done"]) .editorial-profile .editorial-down { animation-delay: 1.6s; }
+    animation: editorial-down 2.4s var(--ease-editorial) 5.6s infinite;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -612,30 +593,6 @@ h1 + p:not(.eyebrow) {
   @keyframes editorial-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
-  }
-  @keyframes editorial-title-in {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  @keyframes editorial-image-in {
-    from { clip-path: inset(10%); transform: scale(1.2); }
-    to { clip-path: inset(0); transform: scale(1); }
-  }
-  @keyframes editorial-label-in {
-    from { opacity: 0; transform: scale(.85); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  @keyframes editorial-discover-in {
-    from { opacity: 0; translate: 0 1rem; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  @keyframes editorial-mobile-in {
-    from { opacity: 0; transform: translateY(1.5rem); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes editorial-mobile-image-in {
-    from { transform: translateY(1.5rem); }
-    to { transform: translateY(0); }
   }
   @keyframes editorial-cartel-in {
     from { opacity: 0; transform: translateY(1.5rem) scale(.96); }

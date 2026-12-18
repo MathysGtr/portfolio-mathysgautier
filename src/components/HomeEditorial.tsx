@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -18,27 +18,164 @@ export const homeEditorialQueryOptions = queryOptions({
       .order("date", { ascending: false })
       .order("id", { ascending: true });
     if (error) throw error;
-    return data ?? [];
+    // Couvertures des autres articles publiés : elles composent la vague d'ouverture.
+    const { data: covers, error: coversError } = await supabase
+      .from("articles")
+      .select("id,image_url,media_type")
+      .eq("is_published", true)
+      .not("image_url", "is", null)
+      .order("date", { ascending: false })
+      .order("id", { ascending: true })
+      .limit(30);
+    if (coversError) throw coversError;
+    return { articles: data ?? [], covers: covers ?? [] };
   },
 });
 
 // Une visite interne de l'accueil ne rejoue pas l'ouverture déjà affichée.
 let editorialIntroDone = false;
 
+const OPENING_MS = 5400;
+const EASE_IN_OUT = "cubic-bezier(.65,0,.35,1)";
+const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
+
+/**
+ * Ouverture façon Getty : le nom au centre, puis une vague de couvertures qui grandit
+ * entre les mots du titre, se disperse, et dont les visuels retenus rejoignent leur place.
+ */
+function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void) {
+  const rect = stage.getBoundingClientRect();
+  // Le bandeau cookies de la première visite ne doit pas recouvrir l'ouverture.
+  const banner = document.querySelector('[role="dialog"][aria-label="Préférences de cookies"]')?.getBoundingClientRect();
+  const floor = banner && banner.top > rect.top + 200 ? banner.top : window.innerHeight;
+  const height = Math.max(220, Math.min(rect.height, floor - Math.max(rect.top, 0)));
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + height / 2;
+  const waveWidth = Math.min(rect.width * 0.38, 440);
+  const thumb = waveWidth * 0.22;
+  const amplitude = waveWidth * 0.2;
+  const wordGap = waveWidth / 2 + thumb / 2 + 14;
+  opening.style.height = `${height}px`;
+  opening.style.setProperty("--tw", `${thumb}px`);
+
+  const ghosts = Array.from(opening.querySelectorAll<HTMLElement>(".editorial-opening-thumb"));
+  const cards = Array.from(stage.querySelectorAll<HTMLElement>(".editorial-gallery .editorial-image"));
+  const total = ghosts.length + cards.length;
+  const cardSlots = cards.map((_, k) => (cards.length > 1 ? Math.round((k * (total - 1)) / (cards.length - 1)) : Math.floor(total / 2)));
+  const freeSlots = Array.from({ length: total }, (_, slot) => slot).filter((slot) => !cardSlots.includes(slot));
+  const spread = Math.min(rect.width * 0.36, height * 0.34);
+  const at = (ms: number) => ms / OPENING_MS;
+  const [growStart, growEnd, hold, scatter] = [at(1200), at(2800), at(3300), at(4100)];
+  const options = { duration: OPENING_MS, easing: "linear" } as const;
+  const animations: Animation[] = [];
+
+  const path = (slot: number) => {
+    const u = total > 1 ? slot / (total - 1) : 0.5;
+    const angle = slot * 2.399963;
+    const radius = spread * Math.sqrt((slot + 0.5) / total);
+    return {
+      x: (u - 0.5) * waveWidth,
+      y: -Math.sin(u * Math.PI * 2) * amplitude,
+      sx: Math.cos(angle) * radius,
+      sy: Math.sin(angle) * radius * 0.8,
+    };
+  };
+  const frames = (place: (x: number, y: number, scale: number) => string, slot: number, last: Keyframe): Keyframe[] => {
+    const { x, y, sx, sy } = path(slot);
+    const wave = (g: number) => place(x * g, y * g, g);
+    return [
+      { offset: 0, opacity: 0, transform: wave(0.1) },
+      { offset: growStart, opacity: 0, transform: wave(0.1), easing: EASE_IN_OUT },
+      { offset: growStart + at(350), opacity: 1 },
+      { offset: growEnd, opacity: 1, transform: wave(1), easing: "linear" },
+      { offset: hold, opacity: 1, transform: wave(1.06), easing: EASE_IN_OUT },
+      { offset: scatter, opacity: 1, transform: place(sx, sy, 1.5), easing: EASE_OUT },
+      { offset: 1, ...last },
+    ];
+  };
+
+  ghosts.forEach((ghost, k) => {
+    const slot = freeSlots[k] ?? k;
+    const { sx, sy } = path(slot);
+    const place = (x: number, y: number, scale: number) => `translate(${x}px, ${y}px) scale(${scale})`;
+    ghost.style.zIndex = String(slot);
+    animations.push(ghost.animate(frames(place, slot, { opacity: 0, transform: place(sx * 1.9, sy * 1.9, 1.1) }), { ...options, fill: "both" }));
+  });
+  cards.forEach((card, k) => {
+    const box = card.getBoundingClientRect();
+    if (!box.width) return;
+    const ratio = thumb / box.width;
+    const dx = centerX - (box.left + box.width / 2);
+    const dy = centerY - (box.top + box.height / 2);
+    const place = (x: number, y: number, scale: number) => `translate(${dx + x}px, ${dy + y}px) scale(${scale * ratio})`;
+    animations.push(card.animate(frames(place, cardSlots[k] ?? k, { opacity: 1, transform: "translate(0px, 0px) scale(1)" }), { ...options, fill: "backwards" }));
+  });
+
+  const name = opening.querySelector<HTMLElement>(".editorial-opening-name");
+  if (name) {
+    const lift = `translateY(${-(height / 2 - 28)}px)`;
+    animations.push(name.animate([
+      { offset: 0, opacity: 0, transform: "translateY(0px)" },
+      { offset: at(400), opacity: 1 },
+      { offset: at(800), opacity: 1, transform: "translateY(0px)", easing: EASE_IN_OUT },
+      { offset: at(1300), opacity: 1 },
+      { offset: at(1700), opacity: 0, transform: lift },
+      { offset: 1, opacity: 0, transform: lift },
+    ], { ...options, fill: "both" }));
+  }
+  opening.querySelectorAll<HTMLElement>(".editorial-opening-word").forEach((word) => {
+    const side = word.dataset["side"] === "left" ? -1 : 1;
+    const move = (g: number) => `translate(${side * wordGap * g}px, -50%)`;
+    animations.push(word.animate([
+      { offset: 0, opacity: 0, transform: move(0.1) },
+      { offset: growStart, opacity: 0, transform: move(0.1), easing: EASE_IN_OUT },
+      { offset: growStart + at(500), opacity: 1 },
+      { offset: growEnd, opacity: 1, transform: move(1), easing: "linear" },
+      { offset: hold, opacity: 1, transform: move(1.06) },
+      { offset: hold + at(400), opacity: 0 },
+      { offset: 1, opacity: 0, transform: move(1.06) },
+    ], { ...options, fill: "both" }));
+  });
+  (stage.parentElement ?? stage).querySelectorAll<HTMLElement>(".editorial-intro, .editorial-label, .editorial-discover, .editorial-hint").forEach((element) => {
+    animations.push(element.animate([
+      { offset: 0, opacity: 0, translate: "0 1rem" },
+      { offset: scatter + at(200), opacity: 0, translate: "0 1rem", easing: EASE_OUT },
+      { offset: 1, opacity: 1, translate: "0 0" },
+    ], { ...options, fill: "backwards" }));
+  });
+
+  let cancelled = false;
+  const timer = window.setTimeout(() => { if (!cancelled) onEnd(); }, OPENING_MS);
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+    animations.forEach((animation) => animation.cancel());
+  };
+}
+
 export function HomeEditorial() {
-  const { data: articles } = useSuspenseQuery(homeEditorialQueryOptions);
+  const { data: { articles, covers } } = useSuspenseQuery(homeEditorialQueryOptions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [introDone] = useState(() => typeof window !== "undefined" && editorialIntroDone);
-  const [introReady, setIntroReady] = useState(false);
-  useEffect(() => {
-    editorialIntroDone = true;
-    setIntroReady(true);
-  }, []);
+  const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>(() => (typeof window !== "undefined" && editorialIntroDone ? "done" : undefined));
   const sectionRef = useRef<HTMLElement>(null);
+  const openingRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editorialIntroDone) return;
+    editorialIntroDone = true;
+    setIntro(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "play");
+  }, []);
+  useLayoutEffect(() => {
+    if (intro !== "play") return;
+    const stage = sectionRef.current?.querySelector<HTMLElement>(".editorial-stage");
+    if (!stage || !openingRef.current) return;
+    return playOpening(stage, openingRef.current, () => setIntro("ready"));
+  }, [intro]);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const isVideoMedia = (article: (typeof articles)[number]) => article.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(article.image_url ?? "");
+  const isVideoUrl = (cover: { image_url: string | null; media_type: string | null }) => cover.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(cover.image_url ?? "");
   const featured = [...articles].sort((a, b) => Number(!a.image_url || isVideoMedia(a)) - Number(!b.image_url || isVideoMedia(b))).slice(0, 4);
   const selected = featured.find((article) => article.id === selectedId);
+  const waveCovers = covers.filter((cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id)).slice(0, 14);
 
   // A mobile inset must not follow the visitor into the original home content.
   useEffect(() => {
@@ -79,7 +216,7 @@ export function HomeEditorial() {
     <section
       ref={sectionRef}
       aria-labelledby="editorial-title"
-      data-intro={introDone ? "done" : introReady ? "play" : undefined}
+      data-intro={intro}
       className="editorial-scene relative mx-auto max-w-7xl px-6"
       onKeyDown={(event) => {
         if (event.key === "Escape" && selected) {
@@ -89,6 +226,16 @@ export function HomeEditorial() {
       }}
     >
       <div className="editorial-stage">
+        {intro === "play" && (
+          <div ref={openingRef} className="editorial-opening" aria-hidden="true">
+            <p className="editorial-opening-name">Mathys Gautier</p>
+            <p className="editorial-opening-word" data-side="left">Mes <span className="italic text-ocean">coups</span></p>
+            <p className="editorial-opening-word" data-side="right"><span className="italic text-ocean">de cœur.</span></p>
+            {waveCovers.map((cover) => (
+              <span key={cover.id} className="editorial-opening-thumb"><img src={cover.image_url ?? undefined} alt="" width={160} height={100} decoding="async" /></span>
+            ))}
+          </div>
+        )}
         <div className="editorial-intro">
           <p className="eyebrow text-ocean">Mathys Gautier · Le Parisien</p>
           <h2 id="editorial-title" className="mt-5 font-display leading-[0.95] tracking-tight">
@@ -119,7 +266,7 @@ export function HomeEditorial() {
                     {article.image_url ? isVideo ? (
                       <span aria-hidden="true" className="flex h-full flex-col items-center justify-center gap-3 font-display text-4xl italic text-ocean">Le Parisien<span className="font-mono text-xs not-italic">Reportage vidéo ↗</span></span>
                     ) : (
-                      <img data-testid="editorial-photo" src={article.image_url} alt="" width={640} height={400} loading={index > 1 ? "lazy" : "eager"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
+                      <img data-testid="editorial-photo" src={article.image_url} alt="" width={640} height={400} loading="eager" fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <span aria-hidden="true" className="flex h-full items-center justify-center font-display text-6xl italic text-ocean">Le Parisien</span>
                     )}

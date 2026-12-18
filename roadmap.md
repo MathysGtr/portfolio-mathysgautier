@@ -53,3 +53,8 @@
 - [x] Remplacer la vidéo d’ouverture par la révélation CSS des titres, images, capsules et liens existants.
 - [x] Estomper les autres cartes au survol ou au focus et renforcer la carte active, sans changer le tactile.
 - [x] Contrôler les quatre configurations, la référence visuelle et les textes.
+
+## Ouverture Getty : nom, vague de couvertures, mise en place
+- [x] Afficher « Mathys Gautier » au centre, puis la vague des couvertures d’articles entre les mots du titre.
+- [x] Disperser la vague et amener les quatre visuels retenus à leur place, sur ordinateur et mobile.
+- [x] Contrôler les quatre configurations, la référence visuelle et les textes.
