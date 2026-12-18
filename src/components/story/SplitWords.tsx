@@ -6,7 +6,14 @@ import { Children, cloneElement, isValidElement, type CSSProperties, type ReactE
  * words, non-breaking spaces stay inside their word, <br /> and inline elements
  * (italics) are preserved.
  */
-export function SplitWords({ children }: { children: ReactNode }) {
+export function SplitWords({
+  children,
+  decorate,
+}: {
+  children: ReactNode;
+  /** Optional text-free graphic placed behind word `index` (0-based). */
+  decorate?: (index: number) => ReactNode;
+}) {
   let count = 0;
   const split = (node: ReactNode, path: string): ReactNode =>
     Children.map(node, (child, position) => {
@@ -17,9 +24,11 @@ export function SplitWords({ children }: { children: ReactNode }) {
           .map((part, at) => {
             if (!part) return null;
             if (/^[ \t\n\r]+$/.test(part)) return part;
-            const style = { "--i": count++ } as CSSProperties;
+            const index = count++;
+            const style = { "--i": index } as CSSProperties;
             return (
-              <span className="story-word" key={`${key}.${at}`}>
+              <span className="story-word" data-i={index} key={`${key}.${at}`}>
+                {decorate?.(index)}
                 <span style={style}>{part}</span>
               </span>
             );

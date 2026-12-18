@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import identiteUrl from "@/assets/portrait-637w.webp";
 import identite2xUrl from "@/assets/portrait-1274w.webp";
@@ -11,24 +12,31 @@ export function ProfileEyebrow() {
   );
 }
 
-export function ProfileTitle() {
-  return (
-          <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+/** `wrap` lets /recit animate the words; the text itself is only written here. */
+export function ProfileTitle({ wrap }: { wrap?: (children: ReactNode) => ReactNode } = {}) {
+  const content = (
+          <>
             Fouiller et croiser <br />
             <span className="italic text-ocean">les données,</span>
             <br />
             pour décrypter le réel.
+          </>
+  );
+  return (
+          <h1 className="mt-12 font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">
+            {wrap ? wrap(content) : content}
           </h1>
   );
 }
 
-export function ProfileIntro() {
+/** The profile paragraph, written once; /recit wraps parts of it without changing it. */
+export const PROFILE_INTRO =
+  "Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé en sciences sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me spécialise progressivement dans le datajournalisme en me formant à l’investigation, l’OSINT et l’analyse de données.";
+
+export function ProfileIntro({ render }: { render?: (text: string) => ReactNode } = {}) {
   return (
           <p className="mt-16 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Actuellement en master à l’École de Journalisme de Sciences Po Paris, doublement diplômé
-            en sciences sociales (Sciences Po) et en mathématiques (Université Paris Cité), je me
-            spécialise progressivement dans le datajournalisme en me formant à l’investigation,
-            l’OSINT et l’analyse de données.
+            {render ? render(PROFILE_INTRO) : PROFILE_INTRO}
           </p>
   );
 }

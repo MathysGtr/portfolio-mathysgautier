@@ -29,7 +29,7 @@
 
 - Use cmdk's native fuzzy scorer for search, normalizing accents and retaining field priorities and category limits to avoid a second search engine.
 - Render editorial view histograms with responsive React SVG and integer scales, retaining period controls and keyboard-accessible value tooltips without a chart dependency.
-- Keep the home editorial scene in HomeEditorial with a bounded visual selection, semantic theme tokens and CSS-only pointer/focus feedback; its compact inset opens only on activation and closes outside the scene to preserve the profile.
+- Keep the home editorial scene in HomeEditorial with a bounded visual selection, semantic theme tokens and CSS-only pointer/focus feedback (sole exception: the passive pointermove listener of usePointerLens, limited to the /recit profile lens, one CSS-variable write per frame and no React state); its compact inset opens only on activation and closes outside the scene to preserve the profile.
 - Run the node:test suites with `bun test src/lib/*.test.ts`, not Vitest; retain `python3 scripts/test-home-editorial.py` for home interaction checks because inset activation, themes and scrolling require a browser.
 - Render editorial rich text through RichText (allow-listed parse to React elements), never innerHTML, so stored content cannot become markup or scripts.
 - Pass the per-request CSP nonce via the request context to the router's `ssr.nonce`; never rewrite the rendered HTML, which would bless injected scripts and break streaming.

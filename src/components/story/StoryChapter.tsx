@@ -20,6 +20,7 @@ export function StoryChapter({
   label,
   tone = "paper",
   pinned = false,
+  fadeOut = false,
   children,
 }: {
   id: string;
@@ -27,6 +28,8 @@ export function StoryChapter({
   label: string;
   tone?: "paper" | "night";
   pinned?: boolean;
+  /** Fades the end of the chapter into the next background while it leaves (--p-out). */
+  fadeOut?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement | null>(null);
@@ -43,6 +46,7 @@ export function StoryChapter({
       data-tone={tone}
       data-chapter={index}
       data-pinned={pinned ? "true" : undefined}
+      data-fade={fadeOut ? "out" : undefined}
       className={`story-chapter${tone === "night" ? " tone-night" : ""}`}
     >
       <span id={labelId} className="sr-only">

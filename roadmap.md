@@ -65,3 +65,10 @@
 - [x] Ajouter ChapterNav (points, fil de progression, barre mobile).
 - [x] Ajouter le sélecteur de vue (préférence mg-view, redirection, header, rail, dock).
 - [x] Écrire scripts/test-home-chapters.py et passer les contrôles visuels, de texte et les tests.
+
+## Récit : chapitres Ouverture et Profil
+- [x] Ouverture : recul des images et remontée du titre à la sortie, respiration des quatre images.
+- [x] Profil A : titre mot à mot, filet, croix, portrait et loupe sans texte.
+- [x] Profil B : paragraphe épinglé, barres, surlignages synchronisés avec les cercles.
+- [x] Profil C : liens et chiffres en cascade, fondu de fin de chapitre.
+- [x] Contrôles : scripts/test-recit-profile.py, 20 captures, textes, tests.

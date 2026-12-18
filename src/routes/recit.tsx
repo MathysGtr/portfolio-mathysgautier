@@ -3,12 +3,12 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
 import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
-import { ProfileActions, ProfileEyebrow, ProfileIntro, ProfilePortrait, ProfileStats, ProfileTitle } from "@/components/HomeProfile";
 import { PortfolioIntro, PortfolioWelcomed } from "@/components/PortfolioCover";
 import { DatavizIntro, DatavizProjectBlock, datavizQueryOptions } from "@/components/DatavizParts";
 import { ParcoursEntryCard, ParcoursHeader, parcoursQueryOptions, toEntry } from "@/components/ParcoursParts";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 import { ChapterNav } from "@/components/story/ChapterNav";
+import { ProfileStory } from "@/components/story/ProfileStory";
 import { STORY_CHAPTERS, StoryChapter } from "@/components/story/StoryChapter";
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-meta";
@@ -64,19 +64,8 @@ function Recit() {
         <HomeEditorial titleAs="p" />
       </StoryChapter>
 
-      <StoryChapter id={profil.id} index={1} label={profil.label}>
-        <div className="story-rise mx-auto grid max-w-6xl gap-16 px-6 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-          <div className="flex flex-col justify-center">
-            <ProfileEyebrow />
-            <ProfileTitle />
-            <ProfileIntro />
-            <ProfileActions />
-            <ProfileStats />
-          </div>
-          <div className="lg:self-center">
-            <ProfilePortrait />
-          </div>
-        </div>
+      <StoryChapter id={profil.id} index={1} label={profil.label} fadeOut>
+        <ProfileStory />
       </StoryChapter>
 
       <StoryChapter id={aLaUne.id} index={2} label={aLaUne.label}>
