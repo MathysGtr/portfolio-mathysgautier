@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { InstagramEmbed } from "@/components/InstagramEmbed";
 import { articleAnchorId } from "@/data/search-index";
 import { recordContentView } from "@/lib/content-views";
-import { ArticleCard, type Access, type Article } from "@/components/ArticleCard";
+import { ArticleCard, toArticle, type Article } from "@/components/ArticleCard";
 import { PortfolioIntro, PortfolioWelcomed } from "@/components/PortfolioCover";
 import { PodcastMiniPlayer, playEpisode, stopEpisode, embedUrl, usePodcastPlayer } from "@/components/PodcastPlayer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -150,29 +150,6 @@ interface Episode {
   favorite?: boolean;
 }
 
-const MONTHS_FR = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-];
-
-function formatDateLabel(iso: string): string {
-  // iso is "YYYY-MM-DD"
-  const [y, m, d] = iso.split("-").map((n) => parseInt(n, 10));
-  if (!y || !m || !d) return iso;
-  return `${d} ${MONTHS_FR[m - 1]} ${y}`;
-}
-
-
 function sortDesc(list: Article[]) {
   const byDateDesc = (a: Article, b: Article) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   const favs = list.filter((a) => a.favorite).sort(byDateDesc);
@@ -214,26 +191,9 @@ const portfolioQueryOptions = queryOptions({
     if (outletsRes.error) throw outletsRes.error;
 
     const rows = articlesRes.data ?? [];
-    const mapArticle = (r: (typeof rows)[number]): Article => ({
-      id: r.id,
-      title: r.title,
-      excerpt: r.excerpt ?? "",
-      href: r.href ?? "",
-      date: r.date ?? "",
-      dateLabel: formatDateLabel(r.date ?? ""),
-      access: (r.access as Access | null) ?? "Gratuit",
-      favorite: r.favorite ?? undefined,
-      coauthor: r.coauthor ?? undefined,
-      section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
-      imageUrl: r.image_url ?? undefined,
-      imageCredit: r.image_credit ?? undefined,
-      imageAlt: r.image_alt ?? undefined,
-      mediaType: (r.media_type as "image" | "video" | null) ?? "image",
-    });
-
     return {
       outlets: (outletsRes.data ?? []) as MediaOutlet[],
-      allArticles: rows.map((r) => ({ ...mapArticle(r), outlet: r.outlet })) as OutletArticle[],
+      allArticles: rows.map((r) => ({ ...toArticle(r), outlet: r.outlet })) as OutletArticle[],
       allChroniques: (igRes.data ?? []).map((r) => ({
         id: r.id,
         title: r.title,

@@ -714,6 +714,47 @@ h1 + p:not(.eyebrow) {
   .story-actions a:not([class*="rounded-"])::after { transform: scaleX(0); }
   .story-actions a:hover::after, .story-actions a:focus-visible::after { transform: scaleX(1); }
 }
+/* À la une : sur grand écran, texte et image en deux colonnes séparées par un filet ; lettrine en pur CSS. */
+.story-highlights article { position: relative; }
+.story-highlights figure > div { clip-path: inset(0 round 1rem); }
+.story-highlights article:nth-child(1 of :has(> p)) > p { text-align: left; }
+.story-highlights article:nth-child(1 of :has(> p)) > p::first-letter {
+  float: left; margin: .06em .1em 0 0; font-family: var(--font-display); font-size: 3.4em; line-height: .78; color: var(--foreground);
+}
+@media (min-width: 1024px) {
+  .story-highlights article:has(> figure) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6rem; row-gap: 2.5rem; align-items: center;
+  }
+  .story-highlights article:has(> figure) > * { grid-column: 1; margin-block: 0; }
+  .story-highlights article:has(> figure) > figure { grid-column: 2; grid-row: 1 / span 2; max-width: none; }
+  .story-highlights article:has(> figure)::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--border); transform-origin: center top;
+  }
+}
+/* Portfolio : couverture, pile de fiches collantes, lien de fin. */
+.story-cover li > span:first-child { position: relative; }
+.story-cover > div:first-child > p:last-child { margin-top: 4rem; }
+.story-stack {
+  position: relative; display: flex; flex-direction: column; gap: 5rem;
+  max-width: 34rem; margin: 5rem auto 0; padding: 0; list-style: none;
+}
+.story-card {
+  --tilt: -1.2; --stack-top: 8svh; --stack-step: 3.25rem;
+  position: sticky; top: calc(var(--stack-top) + var(--i) * var(--stack-step));
+  display: flex; min-height: 38rem; border-radius: 1rem; background: var(--background); transform-origin: center top;
+}
+.story-card:nth-child(even) { --tilt: .9; }
+.story-card > a { width: 100%; }
+.story-card figure > div { aspect-ratio: 16 / 9; }
+.story-card figure :is(img, video) { height: 100%; object-fit: cover; }
+@media (max-width: 639.98px) {
+  .story-card { --tilt: -.6; --stack-top: 6svh; --stack-step: 2.75rem; min-height: 58svh; }
+  .story-card:nth-child(even) { --tilt: .45; }
+}
+.story-loop-link { position: relative; }
+.story-loop-link::after {
+  content: ""; position: absolute; right: 0; bottom: .3rem; left: 0; height: 1px; background: var(--ocean); pointer-events: none;
+}
 .story-ambient { animation-play-state: paused; }
 [data-in="true"] .story-ambient, .story-ambient[data-in="true"] { animation-play-state: running; }
 
@@ -798,6 +839,65 @@ h1 + p:not(.eyebrow) {
   @keyframes story-mask-up { from { transform: translateY(105%); } }
   @keyframes story-fade-in { from { opacity: 0; } }
 
+  /* À la une : chaque article a son propre data-in. */
+  .story-highlights article::before { transition: transform var(--dur-reveal) var(--ease-editorial); }
+  .story-highlights article:nth-child(2)::before { transition-delay: 110ms; }
+  .story-highlights article:nth-child(n + 3)::before { transition-delay: 220ms; }
+  .story-highlights article[data-in="false"]::before { transform: scaleY(0); }
+  .story-highlights figure > div {
+    transition: clip-path var(--dur-reveal) var(--ease-editorial);
+    translate: 0 calc((var(--p, .5) - .5) * var(--story-shift, 48px));
+  }
+  .story-highlights article:nth-child(even) figure > div { --story-shift: -48px; }
+  .story-highlights article[data-in="false"] figure > div { clip-path: inset(8% round 1rem); }
+  .story-highlights figure > div > :is(img, video) {
+    transition: transform calc(var(--dur-reveal) * 1.4) var(--ease-editorial);
+    animation: story-slow-zoom 16s ease-in-out infinite alternate;
+  }
+  .story-highlights article[data-in="false"] figure > div > :is(img, video) { transform: scale(1.18); }
+  @keyframes story-slow-zoom { from { scale: 1.04; } to { scale: 1.07; } }
+
+  /* Portfolio, couverture : surtitre en fondu, paragraphe en montée, médias en cascade, puces qui pulsent. */
+  .story-cover > div:first-child > p:first-child { transition: opacity var(--dur-mid) linear; }
+  .story-cover > div:first-child > p:last-child,
+  .story-cover > div:last-child :is(p, li) {
+    transition: opacity var(--dur-reveal) var(--ease-editorial), transform var(--dur-reveal) var(--ease-editorial);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  .story-cover > div:first-child > p:last-child { --i: 3; }
+  .story-cover li:nth-child(1) { --i: 1; }
+  .story-cover li:nth-child(2) { --i: 2; }
+  .story-cover li:nth-child(3) { --i: 3; }
+  .story-cover li:nth-child(4) { --i: 4; }
+  .story-cover li:nth-child(5) { --i: 5; }
+  .story-cover[data-in="false"] > div:first-child > p:first-child { opacity: 0; }
+  .story-cover[data-in="false"] > div:first-child > p:last-child,
+  .story-cover[data-in="false"] > div:last-child :is(p, li) { opacity: 0; transform: translateY(1.5rem); }
+  .story-cover li > span:first-child::after {
+    content: ""; position: absolute; top: 50%; left: 50%; width: .4em; height: .4em; margin: -.2em 0 0 -.2em;
+    border-radius: 50%; background: currentColor; animation: story-ping 4.8s var(--ease-editorial) infinite;
+  }
+
+  /* Portfolio, pile : --cover vient de useStackProgress ; chaque fiche a son propre data-in. */
+  .story-card {
+    transform: scale(calc(1 - var(--cover, 0) * .05)) translateY(calc(var(--cover, 0) * -14px))
+      rotate(calc(var(--tilt) * (1 - var(--cover, 0) * .5) * 1deg));
+  }
+  /* La fiche reste opaque (aucune transparence vers celles du dessous) : c'est son contenu qui s'efface. */
+  .story-card > a { opacity: calc(1 - var(--cover, 0) * .3); }
+  .story-card[data-in="false"] { transform: translateY(8vh) rotate(3deg); }
+  .story-card[data-in="true"] { animation: story-card-in 900ms var(--ease-editorial) backwards; }
+  .story-card figure img { animation: story-kenburns 18s ease-in-out infinite alternate; }
+  .story-loop-link::after { transform: scaleX(0); animation: story-underline-loop 6s var(--ease-editorial) infinite; }
+  @keyframes story-card-in { from { transform: translateY(8vh) rotate(3deg); } }
+  @keyframes story-kenburns { from { scale: 1; translate: 0 0; } to { scale: 1.08; translate: -1.5% 1%; } }
+  @keyframes story-underline-loop {
+    0% { transform: scaleX(0); transform-origin: left center; }
+    14% { transform: scaleX(1); transform-origin: left center; }
+    22% { transform: scaleX(1); transform-origin: right center; }
+    36%, 100% { transform: scaleX(0); transform-origin: right center; }
+  }
+
   .chapter-nav { transition: opacity .6s var(--ease-editorial); }
   .story-drift { animation: story-drift 14s ease-in-out infinite alternate; }
   .story-breathe { animation: story-breathe 9s ease-in-out infinite alternate; }
@@ -827,6 +927,8 @@ h1 + p:not(.eyebrow) {
   }
   .story-redact::after { transition: none; transform: scaleY(0); }
   /* État final sans épinglage : le paragraphe et ses cercles tiennent dans le flux. */
+  .story-stack { gap: 2rem; }
+  .story-stack .story-card { position: static; min-height: 0; }
   .story-profile-pin { height: auto; }
   .story-profile-pin .story-pin { position: relative; height: auto; }
   .story-profile-pin .story-venn .story-venn-fill { clip-path: circle(var(--r) at 0 50%) !important; }

@@ -1,7 +1,7 @@
 """Text policy check: every text of /recit must already exist on the site.
 
 Corpus: body textContent of /, /portfolio, /dataviz, /parcours and /contact
-(cookie banner refused). Target: /recit in reduced motion, fully scrolled.
+(cookie banner refused), folded lists read both folded and unfolded. Target: /recit in reduced motion, fully scrolled.
 Whitespace (non-breaking included) is removed on both sides before comparing.
 """
 import asyncio
@@ -13,6 +13,7 @@ BASE = "http://localhost:8080"
 CORPUS_PAGES = ["/", "/portfolio", "/dataviz", "/parcours", "/contact"]
 TARGET = "/recit"
 SELECTOR = "h1, h2, h3, p, li, dt, dd, figcaption, button, a"
+FOLDED = re.compile(r"^Voir \d+ autres? ")
 expect.set_options(timeout=15000)
 
 
@@ -68,6 +69,15 @@ async def main():
                 await expect(refuse).to_have_count(0)
             await page.evaluate(SCROLL_ALL)
             corpus += await page.evaluate("document.body.textContent || ''")
+            # Folded lists (« Voir 4 autres articles ») are site text too: unfold them and read again.
+            folded = page.get_by_role("button", name=FOLDED, expanded=False)
+            if await folded.count():
+                while await folded.count():
+                    remaining = await folded.count()
+                    await folded.first.click()
+                    await expect(folded).to_have_count(remaining - 1)
+                await page.evaluate(SCROLL_ALL)
+                corpus += await page.evaluate("document.body.textContent || ''")
         corpus = squash(corpus)
 
         await open_page(page, TARGET)

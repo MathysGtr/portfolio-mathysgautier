@@ -72,3 +72,9 @@
 - [x] Profil B : paragraphe épinglé, barres, surlignages synchronisés avec les cercles.
 - [x] Profil C : liens et chiffres en cascade, fondu de fin de chapitre.
 - [x] Contrôles : scripts/test-recit-profile.py, 20 captures, textes, tests.
+
+## Récit : chapitres À la une et Portfolio
+- [x] Requêtes légères du récit (5 articles, 1 projet, 6 jalons triés par année) et format de date partagé.
+- [x] À la une : filet entre colonnes, lettrine, images révélées, parallaxe et dérive lente.
+- [x] Portfolio : couverture animée, pile de cinq fiches collantes, lien de fin au soulignement en boucle.
+- [x] Contrôles : scripts/test-recit-portfolio.py, 20 captures, textes (listes dépliées), tests.

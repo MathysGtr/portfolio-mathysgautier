@@ -22,6 +22,13 @@ export function chapterProgress(top: number, height: number, viewport: number) {
 export const isFarAway = (top: number, height: number, viewport: number) =>
   top > viewport * 2 || top + height < -viewport;
 
+/**
+ * Stacked cards: share of a card hidden by the next one, 0 while the next card
+ * is still below it, 1 once it rests `stride` under the card's top edge.
+ */
+export const stackCover = (top: number, height: number, nextTop: number, stride: number) =>
+  round4(clamp01((top + height - nextTop) / Math.max(height - stride, 1)));
+
 /** Pinned container of N screens: p over the pinned distance, one smoothed k per phase. */
 export function pinProgress(top: number, height: number, viewport: number, phases: Phase[] = []) {
   const p = clamp01(-top / Math.max(height - viewport, 1));

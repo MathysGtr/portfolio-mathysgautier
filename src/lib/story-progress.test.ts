@@ -1,8 +1,16 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { chapterProgress, isFarAway, pinProgress, smoothstep } from "./story-progress";
+import { chapterProgress, isFarAway, pinProgress, smoothstep, stackCover } from "./story-progress";
 
 describe("story scroll progress", () => {
+  it("measures how much of a stacked card the next one covers", () => {
+    assert.equal(stackCover(64, 600, 744, 52), 0);
+    assert.equal(stackCover(64, 600, 664, 52), 0);
+    assert.equal(stackCover(64, 600, 390, 52), 0.5);
+    assert.equal(stackCover(64, 600, 116, 52), 1);
+    assert.equal(stackCover(64, 600, 90, 52), 1);
+  });
+
   it("runs chapter progress 0 to 1 across the screen, rounded to 4 decimals", () => {
     assert.deepEqual(chapterProgress(800, 800, 800), { p: 0, pIn: 0, pOut: 0 });
     assert.deepEqual(chapterProgress(0, 800, 800), { p: 0.5, pIn: 1, pOut: 0 });

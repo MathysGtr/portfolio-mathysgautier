@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { recordContentView } from "@/lib/content-views";
+import { PortfolioLink } from "@/components/PortfolioLink";
 
 export const homeEditorialQueryOptions = queryOptions({
   queryKey: ["home-editorial-favorites"],
@@ -291,7 +291,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
             <span className="editorial-label-bg glass absolute inset-0 rounded-full" aria-hidden="true" />
             <span className="relative">Découvrir le profil</span><ArrowDown className="editorial-down relative h-4 w-4" aria-hidden="true" />
           </a>
-          <Link to="/portfolio" className="no-link-underline inline-flex items-center gap-2 py-2 hover:text-ocean">Tout le portfolio <ArrowUpRight className="h-3 w-3" aria-hidden="true" /></Link>
+          <PortfolioLink />
         </div>
       </div>
 

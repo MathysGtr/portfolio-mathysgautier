@@ -8,9 +8,10 @@ import {
   ProfileTitle,
 } from "@/components/HomeProfile";
 import { SplitWords } from "@/components/story/SplitWords";
+import { StoryScreen } from "@/components/story/StoryScreen";
 import { wrapPhrases } from "@/components/story/wrapPhrases";
 import { usePointerLens } from "@/hooks/use-pointer-lens";
-import { useChapterProgress, useInView, usePinProgress } from "@/hooks/use-story";
+import { useInView, usePinProgress } from "@/hooks/use-story";
 import { segmentsAfter } from "@/lib/story-phrases";
 import type { Phase } from "@/lib/story-progress";
 
@@ -19,18 +20,6 @@ import type { Phase } from "@/lib/story-progress";
    passages du paragraphe existant, jamais à les afficher. */
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
-
-/** Screen with its own entrance (data-in) and its own --p / --p-in / --p-out. */
-function StoryScreen({ className, rootMargin, children }: { className: string; rootMargin?: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  useInView(ref, rootMargin ? { rootMargin } : {});
-  useChapterProgress(ref);
-  return (
-    <div ref={ref} className={className}>
-      {children}
-    </div>
-  );
-}
 
 /** Text-free layer behind the title: dot grid and cross-hair, seen through a round mask. */
 function ProfileLens() {

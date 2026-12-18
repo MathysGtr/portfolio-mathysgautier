@@ -1,5 +1,7 @@
 import { recordContentView } from "@/lib/content-views";
 import { AutoVideo } from "@/components/AutoVideo";
+import type { Tables } from "@/integrations/supabase/types";
+import { formatDateLabel } from "@/lib/utils";
 
 export type Access = "Premium" | "Gratuit";
 
@@ -18,6 +20,32 @@ export interface Article {
   imageCredit?: string;
   imageAlt?: string;
   mediaType?: "image" | "video";
+}
+
+export type ArticleRow = Pick<
+  Tables<"articles">,
+  | "id" | "title" | "excerpt" | "href" | "date" | "section" | "access" | "favorite" | "coauthor"
+  | "image_url" | "image_credit" | "image_alt" | "media_type"
+>;
+
+/** One database row → the card's article, shared by /portfolio and /recit. */
+export function toArticle(r: ArticleRow): Article {
+  return {
+    id: r.id,
+    title: r.title,
+    excerpt: r.excerpt ?? "",
+    href: r.href ?? "",
+    date: r.date ?? "",
+    dateLabel: formatDateLabel(r.date ?? ""),
+    access: (r.access as Access | null) ?? "Gratuit",
+    favorite: r.favorite ?? undefined,
+    coauthor: r.coauthor ?? undefined,
+    section: (r.section as "Articles" | "Dossiers" | null) ?? undefined,
+    imageUrl: r.image_url ?? undefined,
+    imageCredit: r.image_credit ?? undefined,
+    imageAlt: r.image_alt ?? undefined,
+    mediaType: (r.media_type as "image" | "video" | null) ?? "image",
+  };
 }
 
 export function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {

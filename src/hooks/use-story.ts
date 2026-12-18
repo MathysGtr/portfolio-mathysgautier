@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
-import { chapterProgress, isFarAway, pinProgress, type Phase } from "@/lib/story-progress";
+import { chapterProgress, isFarAway, pinProgress, stackCover, type Phase } from "@/lib/story-progress";
 
 type ElementRef = RefObject<HTMLElement | null>;
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -45,6 +45,39 @@ export function useInView(
     io.observe(el);
     return () => io.disconnect();
   }, [ref, rootMargin, once]);
+}
+
+/**
+ * Same as useInView, for each element matching `selector` inside the container:
+ * every one gets its own data-in, so a tall chapter reveals its parts as they come.
+ */
+export function useInViewEach(ref: ElementRef, selector: string, { rootMargin = "0px 0px -12% 0px" }: { rootMargin?: string } = {}) {
+  useLayoutEffect(() => {
+    ref.current?.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      el.setAttribute("data-in", rect.top >= window.innerHeight || rect.bottom <= 0 ? "false" : "true");
+    });
+  }, [ref, selector]);
+
+  useEffect(() => {
+    const elements = Array.from(ref.current?.querySelectorAll<HTMLElement>(selector) ?? []);
+    if (typeof IntersectionObserver === "undefined") {
+      elements.forEach((el) => el.setAttribute("data-in", "true"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-in", "true");
+          io.unobserve(entry.target);
+        }
+      },
+      { rootMargin, threshold: 0 },
+    );
+    elements.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ref, selector, rootMargin]);
 }
 
 /** Runs `write` in the shared scroll frame; with reduced motion, applies `settle` once instead. */
@@ -135,5 +168,35 @@ export function usePinProgress(
       phases.forEach((_, index) => setVar(el, `--k${index + 1}`, 1));
     },
     key,
+  );
+}
+
+/**
+ * Stack of sticky cards: writes --cover (0→1) on each card, the share hidden
+ * by the next one. Positions come from offsetTop, which ignores the cards' own
+ * transforms. Reduced motion: nothing is covered.
+ */
+export function useStackProgress(ref: ElementRef, selector: string) {
+  useScrollVars(
+    ref,
+    true,
+    (el) => {
+      const rect = el.getBoundingClientRect();
+      if (isFarAway(rect.top, rect.height, window.innerHeight)) return;
+      const cards = Array.from(el.querySelectorAll<HTMLElement>(selector));
+      const tops = cards.map((card) => card.offsetTop);
+      cards.forEach((card, index) => {
+        const next = cards[index + 1];
+        const nextTop = tops[index + 1];
+        if (!next || nextTop === undefined) {
+          setVar(card, "--cover", 0);
+          return;
+        }
+        const stride = (parseFloat(getComputedStyle(next).top) || 0) - (parseFloat(getComputedStyle(card).top) || 0);
+        setVar(card, "--cover", stackCover(tops[index] ?? 0, card.offsetHeight, nextTop, stride));
+      });
+    },
+    (el) => el.querySelectorAll<HTMLElement>(selector).forEach((card) => setVar(card, "--cover", 0)),
+    `stack:${selector}`,
   );
 }

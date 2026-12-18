@@ -1,13 +1,26 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
 /* Couverture du portfolio, partagée avec /recit. */
 
-export function PortfolioIntro({ as: Title = "h1" }: { as?: "h1" | "h2" }) {
+/** `wrap` lets /recit animate the title words; the text itself is only written here. */
+export function PortfolioIntro({
+  as: Title = "h1",
+  wrap,
+}: {
+  as?: "h1" | "h2";
+  wrap?: (children: ReactNode) => ReactNode;
+}) {
+  const title = (
+              <>
+              Mes <em className="text-ocean">réalisations</em>
+              </>
+  );
   return (
           <div>
             <p className="text-[0.65rem] uppercase tracking-[0.28em] text-ocean">Portfolio</p>
             <Title className="font-display text-5xl leading-[1.02] sm:text-6xl" style={{ marginTop: "3rem" }}>
-              Mes <em className="text-ocean">réalisations</em>
+              {wrap ? wrap(title) : title}
             </Title>
             <p className="mt-16 max-w-lg text-base leading-relaxed text-muted-foreground">
               Des podcasts au datajournalisme… quelques réalisations&nbsp;!

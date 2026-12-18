@@ -8,7 +8,7 @@ BASE = "http://localhost:8080"
 ROOT = Path("/tmp/browser/home-chapters")
 ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
-STORY_CODE = re.compile(r"components/story/|hooks/use-story|lib/story-progress|routes/recit\.tsx\?tsr-split")
+STORY_CODE = re.compile(r"components/story/|hooks/use-story|lib/story-|lib/recit-queries|routes/recit\.tsx\?tsr-split")
 LABELS = ["Mes coups de cœur.", "Datajournaliste en devenir", "À la une", "Portfolio", "Dataviz", "Parcours", "Contact"]
 
 

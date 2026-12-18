@@ -2,16 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
-import { HomeHighlights, highlightsQueryOptions } from "@/components/HomeHighlights";
-import { PortfolioIntro, PortfolioWelcomed } from "@/components/PortfolioCover";
-import { DatavizIntro, DatavizProjectBlock, datavizQueryOptions } from "@/components/DatavizParts";
-import { ParcoursEntryCard, ParcoursHeader, parcoursQueryOptions, toEntry } from "@/components/ParcoursParts";
+import { highlightsQueryOptions } from "@/components/HomeHighlights";
+import { DatavizIntro, DatavizProjectBlock } from "@/components/DatavizParts";
+import { ParcoursEntryCard, ParcoursHeader, toEntry } from "@/components/ParcoursParts";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 import { ChapterNav } from "@/components/story/ChapterNav";
+import { HighlightsStory } from "@/components/story/HighlightsStory";
+import { PortfolioStory } from "@/components/story/PortfolioStory";
 import { ProfileStory } from "@/components/story/ProfileStory";
 import { STORY_CHAPTERS, StoryChapter } from "@/components/story/StoryChapter";
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-meta";
+import { recitChaptersQueryOptions } from "@/lib/recit-queries";
 
 // Vue « Scrollytelling » : même contenu que le site, lu d'un seul trait. Les métadonnées sont
 // celles de l'accueil, dont cette page est une autre présentation (canonique vers « / »).
@@ -35,8 +37,7 @@ export const Route = createFileRoute("/recit")({
     await Promise.all([
       context.queryClient.ensureQueryData(homeEditorialQueryOptions),
       context.queryClient.ensureQueryData(highlightsQueryOptions),
-      context.queryClient.ensureQueryData(datavizQueryOptions),
-      context.queryClient.ensureQueryData(parcoursQueryOptions),
+      context.queryClient.ensureQueryData(recitChaptersQueryOptions),
     ]);
   },
   errorComponent: ({ error }) => (
@@ -49,8 +50,7 @@ export const Route = createFileRoute("/recit")({
 });
 
 function Recit() {
-  const { data: projects } = useSuspenseQuery(datavizQueryOptions);
-  const { data: parcours } = useSuspenseQuery(parcoursQueryOptions);
+  const { data: chapters } = useSuspenseQuery(recitChaptersQueryOptions);
   useEffect(() => listenDatawrapperResize(), []);
 
   const [ouverture, profil, aLaUne, portfolio, dataviz, parcoursChapter, contact] = STORY_CHAPTERS;
@@ -69,22 +69,11 @@ function Recit() {
       </StoryChapter>
 
       <StoryChapter id={aLaUne.id} index={2} label={aLaUne.label}>
-        <div className="story-rise mx-auto max-w-6xl px-6 pb-16 sm:pb-24">
-          <HomeHighlights />
-        </div>
+        <HighlightsStory />
       </StoryChapter>
 
       <StoryChapter id={portfolio.id} index={3} label={portfolio.label}>
-        <div className="story-rise mx-auto max-w-6xl px-6 py-16 sm:py-24">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
-            <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
-            <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
-            <div className="grid gap-10 px-8 py-16 sm:px-12 sm:py-20 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-              <PortfolioIntro as="h2" />
-              <PortfolioWelcomed basePath="/portfolio" />
-            </div>
-          </div>
-        </div>
+        <PortfolioStory articles={chapters.articles} />
       </StoryChapter>
 
       <StoryChapter id={dataviz.id} index={4} label={dataviz.label}>
@@ -94,9 +83,7 @@ function Recit() {
             <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
             <DatavizIntro as="h2" />
           </div>
-          {projects.map((project, i) => (
-            <DatavizProjectBlock key={project.id} project={project} isFirst={i === 0} />
-          ))}
+          {chapters.project && <DatavizProjectBlock project={chapters.project} isFirst />}
         </div>
       </StoryChapter>
 
@@ -108,7 +95,7 @@ function Recit() {
             <ParcoursHeader as="h2" />
           </div>
           <ol className="relative mt-12 ml-1 space-y-10 border-l border-ocean/35 pl-7 sm:ml-3 sm:pl-10">
-            {parcours.entries.map((row) => (
+            {chapters.timeline.map(({ row }) => (
               <ParcoursEntryCard key={row.id} entry={toEntry(row)} />
             ))}
           </ol>
