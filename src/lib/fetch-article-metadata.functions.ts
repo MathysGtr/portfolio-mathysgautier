@@ -30,6 +30,8 @@ async function assertPublicUrl(rawUrl: string): Promise<void> {
   blockList.addSubnet("169.254.0.0", 16);
   blockList.addSubnet("0.0.0.0", 8);
   blockList.addSubnet("100.64.0.0", 10); // CGNAT
+  blockList.addSubnet("192.0.0.0", 24); // IETF protocol assignments
+  blockList.addSubnet("198.18.0.0", 15); // benchmarking
   // IPv6 loopback / link-local / unique-local
   blockList.addAddress("::1", "ipv6");
   blockList.addSubnet("fc00::", 7, "ipv6");
@@ -42,6 +44,8 @@ async function assertPublicUrl(rawUrl: string): Promise<void> {
   blockList.addSubnet("::ffff:169.254.0.0", 112, "ipv6");
   blockList.addSubnet("::ffff:0.0.0.0", 104, "ipv6");
   blockList.addSubnet("::ffff:100.64.0.0", 106, "ipv6");
+  blockList.addSubnet("::ffff:192.0.0.0", 120, "ipv6");
+  blockList.addSubnet("::ffff:198.18.0.0", 111, "ipv6");
 
   const { hostname } = new URL(rawUrl);
   const host = hostname.replace(/^\[|\]$/g, "");
@@ -95,6 +99,25 @@ async function safeFetchFollowingRedirects(
   throw new Error("Trop de redirections");
 }
 
+/** Metadata sits in the <head>: stop reading once the cap is reached so a huge page cannot exhaust memory. */
+const MAX_HTML_BYTES = 1_000_000;
+
+async function readCapped(response: Response, maxBytes: number): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const decoder = new TextDecoder();
+  let text = "";
+  let received = 0;
+  while (received < maxBytes) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    text += decoder.decode(value, { stream: true });
+  }
+  if (received >= maxBytes) await reader.cancel().catch(() => undefined);
+  return text + decoder.decode();
+}
+
 export const fetchArticleMetadata = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { url: string }) => {
@@ -122,13 +145,13 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
       const { response, finalUrl: resolvedUrl } = await safeFetchFollowingRedirects(data.url, {
         signal: controller.signal,
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.fr)",
+          "User-Agent": "Mozilla/5.0 (compatible; MathysBot/1.0; +https://mathysgautier.com)",
           Accept: "text/html,application/xhtml+xml",
         },
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       finalUrl = resolvedUrl;
-      html = await response.text();
+      html = await readCapped(response, MAX_HTML_BYTES);
     } finally {
       clearTimeout(timeout);
     }

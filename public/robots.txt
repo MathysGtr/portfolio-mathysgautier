@@ -21,7 +21,6 @@ Disallow: /*.bmp
 
 # Espaces privés
 Disallow: /redaction/
-Disallow: /dashboard/
 
 User-agent: Googlebot-Image
 Disallow: /

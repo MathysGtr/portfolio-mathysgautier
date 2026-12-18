@@ -193,7 +193,6 @@ function RedactionAuth() {
               id="password"
               type="password"
               required
-              minLength={6}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
