@@ -16,7 +16,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CRITICAL_CSS } from "../lib/critical-css";
 import { Search, SearchButton } from "@/components/Search";
-import { IntroOverlay } from "@/components/IntroOverlay";
 import { CookieBanner, CookiePreferencesButton } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useImageProtection } from "@/hooks/use-image-protection";
@@ -307,7 +306,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <QueryPersistence />
-      {pathname === "/" && <IntroOverlay />}
       <Search />
       <CookieBanner />
 

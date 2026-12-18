@@ -63,8 +63,7 @@ export function CookieBanner() {
                 <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
                   <li>préférence de thème clair/sombre ;</li>
                   <li>mémorisation de ce choix de consentement (13 mois) ;</li>
-                  <li>cache de navigation des contenus (affichage plus rapide) ;</li>
-                  <li>animation d’introduction déjà vue (session en cours).</li>
+                  <li>cache de navigation des contenus (affichage plus rapide).</li>
                 </ul>
               </div>
               <span className="whitespace-nowrap text-muted-foreground">Toujours actifs</span>

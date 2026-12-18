@@ -7,9 +7,6 @@
   X-Robots-Tag: noindex, noimageindex
   Cache-Control: public, max-age=0, must-revalidate
 
-/intro.mp4
-  Cache-Control: public, max-age=0, must-revalidate
-
 /api/*
   Cache-Control: no-store
 

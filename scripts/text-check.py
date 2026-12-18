@@ -62,12 +62,7 @@ async def main():
         for index, path in enumerate(CORPUS_PAGES):
             await open_page(page, path)
             if index == 0:
-                skip = page.get_by_role("button", name="Passer l’intro", exact=True)
                 refuse = page.get_by_role("button", name="Refuser", exact=True)
-                await expect(skip.or_(refuse).first).to_be_visible()
-                if await skip.count():
-                    await skip.click()
-                    await expect(skip).to_have_count(0)
                 await expect(refuse).to_be_visible()
                 await refuse.click()
                 await expect(refuse).to_have_count(0)

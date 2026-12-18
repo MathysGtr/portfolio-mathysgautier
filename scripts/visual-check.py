@@ -64,12 +64,7 @@ async def capture(browser, path, width, height, theme, target):
     page = await context.new_page()
     response = await page.goto(BASE + path, wait_until="domcontentloaded")
     assert response is not None and response.status == 200, f"{path}: {response and response.status}"
-    skip = page.get_by_role("button", name="Passer l’intro", exact=True)
     refuse = page.get_by_role("button", name="Refuser", exact=True)
-    await expect(skip.or_(refuse).first).to_be_visible()
-    if await skip.count():
-        await skip.click()
-        await expect(skip).to_have_count(0)
     await expect(refuse).to_be_visible()
     await refuse.click()
     await expect(refuse).to_have_count(0)
@@ -94,6 +89,10 @@ def compare(name):
     a = np.asarray(before, dtype=np.int16)
     b = np.asarray(after, dtype=np.int16)
     changed = np.abs(a - b).max(axis=2) > CHANNEL_TOLERANCE
+    # Une vidéo peut changer de taille intrinsèque au chargement : ne comparer
+    # que les pixels visibles, jamais deux versions différentes d'un masque.
+    masked = np.all(a == (255, 0, 255), axis=2) | np.all(b == (255, 0, 255), axis=2)
+    changed &= ~masked
     ratio = float(changed.mean())
     if ratio <= MAX_RATIO:
         return None

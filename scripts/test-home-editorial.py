@@ -16,12 +16,10 @@ async def main():
    page.on('console', lambda m: m.type == 'error' and print('CONSOLE ERROR:',m.text))
    try:
     await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
-    await expect(page.get_by_role('button',name='Passer l’intro',exact=True)).to_be_visible()
-    await page.get_by_role('button',name='Passer l’intro',exact=True).click()
-    await expect(page.get_by_role('dialog',name='Animation d’introduction',exact=True)).to_have_count(0)
     await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
     await page.get_by_role('button',name='Refuser',exact=True).click()
     await expect(page.get_by_role('heading',name='Mes coups de cœur.',exact=True)).to_be_visible()
+    await expect(page.locator('.editorial-scene')).to_have_attribute('data-intro','play')
     cartel=page.get_by_role('complementary',name='Article sélectionné',exact=True)
     await expect(cartel).to_have_count(0)
     buttons=page.get_by_role('button',name='Découvrir :')
@@ -30,19 +28,38 @@ async def main():
     first=buttons.first
     name=await first.get_attribute('aria-label')
     title=name.removeprefix('Découvrir : ')
+    if not reduced:
+     expected_image_animation='editorial-image-in' if width >= 900 else 'editorial-mobile-image-in'
+     await expect(page.locator('.editorial-title-line').first).to_have_css('animation-name','editorial-title-in' if width >= 900 else 'editorial-mobile-in')
+     await expect(first.locator('.editorial-image')).to_have_css('animation-name',expected_image_animation)
+     await expect(first.locator('.editorial-image')).to_have_css('animation-fill-mode','backwards')
+     await expect(first.locator('.editorial-image')).to_have_css('opacity','1')
+     await expect(first.locator('.editorial-label')).to_have_css('animation-name','editorial-label-in')
+    else:
+     await expect(page.locator('.editorial-title-line').first).to_have_css('animation-name','none')
+     await expect(first.locator('.editorial-image')).to_have_css('animation-name','none')
     await page.screenshot(path=str(ROOT/f"start-{width}.png"))
     if width >= 900:
      await first.hover()
      await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 16, 0)")
      await expect(first.locator(".editorial-label-bg")).to_have_css("transform", "matrix(1.16, 0, 0, 1.16, 0, 0)")
+     await expect(first.locator('.editorial-index')).to_have_css('background-color','oklch(0.525 0.1146 238.7)')
+     await expect(page.locator('.editorial-artwork').nth(1)).to_have_css('opacity','0.45')
+     await expect(page.locator('.editorial-artwork').nth(1)).to_have_css('filter','saturate(0.6)')
+     hover_image=first.get_by_test_id('editorial-photo')
+     if await hover_image.count():
+      await expect(hover_image).to_have_css('transform','matrix(1.06, 0, 0, 1.06, 0, 0)')
     image=first.get_by_test_id("editorial-photo")
     if await image.count():
      await expect(image).to_have_js_property("complete", True)
      assert await image.evaluate("image => image.naturalWidth > 0")
     await expect(cartel).to_have_count(0)
-    await first.click()
-    await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
+    if width < 900:
+     await first.locator('.editorial-image').tap()
+    else:
+     await first.locator('.editorial-image').click()
     await expect(first).to_have_attribute('aria-expanded','true')
+    await expect(cartel.get_by_role('heading',name=title,exact=True)).to_be_visible()
     if not reduced:
      await expect(first.locator(".editorial-choice-title")).to_have_css("transform", "matrix(1, 0, 0, 1, 16, 0)")
      await expect(first.locator(".editorial-label-bg")).to_have_css("transform", "matrix(1.16, 0, 0, 1.16, 0, 0)")
@@ -58,7 +75,11 @@ async def main():
     await expect(first).to_be_focused()
     second=buttons.nth(1)
     title2=(await second.get_attribute('aria-label')).removeprefix('Découvrir : ')
-    await second.focus()
+    await first.press('Tab')
+    await expect(second).to_be_focused()
+    if not reduced:
+     await expect(second.locator('.editorial-choice-title')).to_have_css('transform','matrix(1, 0, 0, 1, 16, 0)')
+     await expect(page.locator('.editorial-artwork').first).to_have_css('opacity','0.45')
     await second.press('Enter')
     await expect(cartel.get_by_role('heading',name=title2,exact=True)).to_be_visible()
     image=cartel.get_by_role("img")
@@ -93,6 +114,28 @@ async def main():
     await expect(nav).to_be_in_viewport()
     await expect(page.get_by_role('img',name='Portrait de Mathys Gautier',exact=True)).to_be_visible()
     await page.screenshot(path=str(ROOT/f'profile-{width}.png'))
+    await page.evaluate("document.querySelector('.editorial-scene').__introNode = 'preserved'")
+    portfolio_link=page.get_by_role('link',name='Tout le portfolio',exact=True)
+    if width < 900:
+     await portfolio_link.tap()
+    else:
+     await portfolio_link.click()
+    await expect(page).to_have_url('http://localhost:8080/portfolio')
+    if width >= 900:
+     await page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+     top_nav=page.get_by_role('navigation',name='Navigation supérieure',exact=True)
+     await expect(page.locator('header').filter(has=top_nav)).to_have_css('opacity','1')
+     await top_nav.get_by_role('link',name='Accueil',exact=True).click()
+    else:
+     await page.get_by_role('navigation',name='Navigation principale',exact=True).get_by_role('link',name='Accueil',exact=True).tap()
+    returned_scene=page.locator('.editorial-scene')
+    await expect(returned_scene).to_be_visible()
+    intro_state=await returned_scene.get_attribute('data-intro')
+    if intro_state != 'done':
+     # Le routeur peut conserver le même nœud : son animation finie ne repart pas.
+     assert await returned_scene.evaluate("scene => scene.__introNode === 'preserved'")
+     assert await returned_scene.locator('.editorial-image').first.evaluate("image => image.getAnimations().length === 0")
+    await expect(page.get_by_role('heading',name='Mes coups de cœur.',exact=True)).to_be_visible()
     overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')
     assert not overflow, 'horizontal overflow'
     assert not errors, errors

@@ -45,6 +45,11 @@
 - [x] Respecter les couleurs et les polices existantes en clair et sombre ; vérifier ordinateur, mobile et clavier.
 
 ## Scénographie Getty de l’accueil
-- [ ] Remplacer la liste par quatre cartes visuelles aériennes et des capsules animées.
-- [ ] Adapter le cartel compact et les interactions tactiles, sans modifier le profil ni la navigation.
-- [ ] Vérifier les thèmes, le clavier, le défilement et les animations sur ordinateur et mobile.
+- [x] Remplacer la liste par quatre cartes visuelles aériennes et des capsules animées.
+- [x] Adapter le cartel compact et les interactions tactiles, sans modifier le profil ni la navigation.
+- [x] Vérifier les thèmes, le clavier, le défilement et les animations sur ordinateur et mobile.
+
+## Ouverture et survols E1/E2
+- [x] Remplacer la vidéo d’ouverture par la révélation CSS des titres, images, capsules et liens existants.
+- [x] Estomper les autres cartes au survol ou au focus et renforcer la carte active, sans changer le tactile.
+- [x] Contrôler les quatre configurations, la référence visuelle et les textes.

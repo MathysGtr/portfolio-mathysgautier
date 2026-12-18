@@ -22,9 +22,18 @@ export const homeEditorialQueryOptions = queryOptions({
   },
 });
 
+// Une visite interne de l'accueil ne rejoue pas l'ouverture déjà affichée.
+let editorialIntroDone = false;
+
 export function HomeEditorial() {
   const { data: articles } = useSuspenseQuery(homeEditorialQueryOptions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [introDone] = useState(() => typeof window !== "undefined" && editorialIntroDone);
+  const [introReady, setIntroReady] = useState(false);
+  useEffect(() => {
+    editorialIntroDone = true;
+    setIntroReady(true);
+  }, []);
   const sectionRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const isVideoMedia = (article: (typeof articles)[number]) => article.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(article.image_url ?? "");
@@ -70,6 +79,7 @@ export function HomeEditorial() {
     <section
       ref={sectionRef}
       aria-labelledby="editorial-title"
+      data-intro={introDone ? "done" : introReady ? "play" : undefined}
       className="editorial-scene relative mx-auto max-w-7xl px-6"
       onKeyDown={(event) => {
         if (event.key === "Escape" && selected) {
@@ -82,7 +92,8 @@ export function HomeEditorial() {
         <div className="editorial-intro">
           <p className="eyebrow text-ocean">Mathys Gautier · Le Parisien</p>
           <h2 id="editorial-title" className="mt-5 font-display leading-[0.95] tracking-tight">
-            Mes <span className="italic text-ocean">coups<br />de cœur.</span>
+            <span className="editorial-title-mask"><span className="editorial-title-line">Mes <span className="italic text-ocean">coups</span></span></span>
+            <span className="editorial-title-mask"><span className="editorial-title-line"><span className="italic text-ocean">de cœur.</span></span></span>
           </h2>
           <p className="mt-6 text-xs leading-relaxed text-muted-foreground">Une sélection de reportages.<br />Cliquez sur une image pour découvrir son histoire.</p>
         </div>

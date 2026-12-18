@@ -53,8 +53,7 @@ function Confidentialite() {
           <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
             <li>préférence de thème clair/sombre ;</li>
             <li>mémorisation de votre choix de consentement (13 mois) ;</li>
-            <li>cache de navigation des contenus déjà consultés, pour accélérer l’affichage ;</li>
-            <li>indicateur d’animation d’introduction déjà vue (durée de la session).</li>
+            <li>cache de navigation des contenus déjà consultés, pour accélérer l’affichage.</li>
           </ul>
         </section>
 
