@@ -3,10 +3,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
 import { highlightsQueryOptions } from "@/components/HomeHighlights";
-import { DatavizIntro, DatavizProjectBlock } from "@/components/DatavizParts";
-import { ParcoursEntryCard, ParcoursHeader, toEntry } from "@/components/ParcoursParts";
-import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 import { ChapterNav } from "@/components/story/ChapterNav";
+import { CareerStory } from "@/components/story/CareerStory";
+import { ContactStory } from "@/components/story/ContactStory";
+import { DatavizStory } from "@/components/story/DatavizStory";
 import { HighlightsStory } from "@/components/story/HighlightsStory";
 import { PortfolioStory } from "@/components/story/PortfolioStory";
 import { ProfileStory } from "@/components/story/ProfileStory";
@@ -76,39 +76,16 @@ function Recit() {
         <PortfolioStory articles={chapters.articles} />
       </StoryChapter>
 
-      <StoryChapter id={dataviz.id} index={4} label={dataviz.label}>
-        <div className="story-rise mx-auto max-w-6xl px-6 py-16 sm:py-24">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-background">
-            <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
-            <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
-            <DatavizIntro as="h2" />
-          </div>
-          {chapters.project && <DatavizProjectBlock project={chapters.project} isFirst />}
-        </div>
+      <StoryChapter id={dataviz.id} index={4} label={dataviz.label} tone="night">
+        <DatavizStory project={chapters.project} />
       </StoryChapter>
 
       <StoryChapter id={parcoursChapter.id} index={5} label={parcoursChapter.label}>
-        <div className="story-rise mx-auto max-w-5xl px-6 py-16 sm:py-24">
-          <div className="relative mb-8 overflow-hidden rounded-3xl border border-border bg-background">
-            <div className="absolute inset-x-0 top-0 h-px bg-ocean" aria-hidden />
-            <div className="absolute inset-x-0 bottom-0 h-px bg-ocean" aria-hidden />
-            <ParcoursHeader as="h2" />
-          </div>
-          <ol className="relative mt-12 ml-1 space-y-10 border-l border-ocean/35 pl-7 sm:ml-3 sm:pl-10">
-            {chapters.timeline.map(({ row }) => (
-              <ParcoursEntryCard key={row.id} entry={toEntry(row)} />
-            ))}
-          </ol>
-        </div>
+        <CareerStory timeline={chapters.timeline} />
       </StoryChapter>
 
       <StoryChapter id={contact.id} index={6} label={contact.label}>
-        <div className="story-rise mx-auto max-w-5xl px-6 py-16 sm:py-24">
-          <ContactIntro as="h2" />
-          <div className="mt-10 max-w-md space-y-4 text-sm leading-relaxed text-muted-foreground">
-            <ContactTopics />
-          </div>
-        </div>
+        <ContactStory />
       </StoryChapter>
     </div>
   );

@@ -10,7 +10,6 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Newspaper, FolderOpen, BarChart3, Route as RouteIcon, Mail, type LucideIcon } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -19,6 +18,7 @@ import { Search, SearchButton } from "@/components/Search";
 import { CookieBanner, CookiePreferencesButton } from "@/components/CookieBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ViewToggle } from "@/components/ViewToggle";
+import { navItems } from "@/components/nav-items";
 import { useViewPreference } from "@/hooks/use-view-preference";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
@@ -134,19 +134,6 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
-
-const navItems: ReadonlyArray<{
-  to: string;
-  label: string;
-  icon: LucideIcon;
-}> = [
-  { to: "/", label: "Accueil", icon: Home },
-  { to: "/portfolio", label: "Portfolio", icon: Newspaper },
-  { to: "/projets", label: "Projets", icon: FolderOpen },
-  { to: "/dataviz", label: "Dataviz", icon: BarChart3 },
-  { to: "/parcours", label: "Parcours", icon: RouteIcon },
-  { to: "/contact", label: "Contact", icon: Mail },
-];
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);

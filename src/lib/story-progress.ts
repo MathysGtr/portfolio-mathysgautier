@@ -18,6 +18,10 @@ export function chapterProgress(top: number, height: number, viewport: number) {
   };
 }
 
+/** Block crossed by the middle of the screen: 0 when its top reaches the middle, 1 when its bottom does. */
+export const centerProgress = (top: number, height: number, viewport: number) =>
+  round4(clamp01((viewport / 2 - top) / Math.max(height, 1)));
+
 /** More than one screen away: nothing to update. */
 export const isFarAway = (top: number, height: number, viewport: number) =>
   top > viewport * 2 || top + height < -viewport;

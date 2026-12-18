@@ -2,6 +2,7 @@ import { ExternalFrame } from "@/components/ExternalFrame";
 import { MediaAttachment } from "@/components/ProjectAttachments";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -73,12 +74,17 @@ export const datavizQueryOptions = queryOptions({
   },
 });
 
-export function DatavizIntro({ as: Title = "h1" }: { as?: "h1" | "h2" }) {
+export function DatavizIntro({ as: Title = "h1", wrap }: { as?: "h1" | "h2"; wrap?: (children: ReactNode) => ReactNode }) {
+  const title = (
+            <>
+            Visualisations de <em className="text-ocean">données</em>
+            </>
+  );
   return (
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-ocean mb-12">Dataviz</p>
           <Title className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Visualisations de <em className="text-ocean">données</em>
+            {wrap ? wrap(title) : title}
           </Title>
           <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Une petite sélection des datavisualisations réalisées ! On peut tout représenter avec de

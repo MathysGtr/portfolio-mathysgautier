@@ -28,11 +28,23 @@ export function ChapterNav() {
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
+    // Two chapters can touch the middle band at once: the one holding the very middle wins,
+    // and when one of them leaves, the other is active again.
+    const inBand = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id as StoryChapterId);
+          if (entry.isIntersecting) inBand.add(entry.target);
+          else inBand.delete(entry.target);
         }
+        const middle = window.innerHeight / 2;
+        let current: Element | undefined;
+        for (const chapter of STORY_CHAPTERS) {
+          const section = document.getElementById(chapter.id);
+          if (!section || !inBand.has(section)) continue;
+          if (!current || section.getBoundingClientRect().top <= middle) current = section;
+        }
+        if (current) setActive(current.id as StoryChapterId);
       },
       { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
     );

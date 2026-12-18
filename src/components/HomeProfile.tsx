@@ -41,6 +41,31 @@ export function ProfileIntro({ render }: { render?: (text: string) => ReactNode 
   );
 }
 
+/** « Mon parcours », also the closing link of the story's parcours chapter. */
+export function ProfileParcoursLink({ className = "" }: { className?: string }) {
+  return (
+            <Link
+              to="/parcours"
+              className={`micro-button group inline-flex w-full items-center justify-center rounded-full border border-foreground bg-transparent px-6 py-3 text-foreground hover:bg-foreground hover:text-paper sm:w-auto${className ? ` ${className}` : ""}`}
+            >
+              Mon parcours
+            </Link>
+  );
+}
+
+/** « Prendre contact », also the closing link of the story's contact chapter (children: a text-free icon). */
+export function ProfileContactLink({ className = "", children }: { className?: string; children?: ReactNode }) {
+  return (
+            <Link
+              to="/contact"
+              className={`group inline-flex w-full items-center justify-center px-6 py-3 text-foreground micro-interactive active:scale-95 sm:w-auto${className ? ` ${className}` : ""}`}
+            >
+              Prendre contact
+              {children}
+            </Link>
+  );
+}
+
 export function ProfileActions() {
   return (
           <div className="mt-10 flex flex-col items-stretch gap-4 text-sm sm:flex-row sm:flex-wrap sm:items-center">
@@ -51,18 +76,8 @@ export function ProfileActions() {
             >
               Voir les articles parus
             </Link>
-            <Link
-              to="/parcours"
-              className="micro-button group inline-flex w-full items-center justify-center rounded-full border border-foreground bg-transparent px-6 py-3 text-foreground hover:bg-foreground hover:text-paper sm:w-auto"
-            >
-              Mon parcours
-            </Link>
-            <Link
-              to="/contact"
-              className="group inline-flex w-full items-center justify-center px-6 py-3 text-foreground micro-interactive active:scale-95 sm:w-auto"
-            >
-              Prendre contact
-            </Link>
+            <ProfileParcoursLink />
+            <ProfileContactLink />
           </div>
   );
 }

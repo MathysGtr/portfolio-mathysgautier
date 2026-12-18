@@ -3,12 +3,26 @@ import type { ReactNode } from "react";
 /* Parties de la page Contact, partagées avec /recit. */
 
 /** children : compléments de la ligne « Mail : » (bouton de copie sur /contact). */
-export function ContactIntro({ as: Title = "h1", children }: { as?: "h1" | "h2"; children?: ReactNode }) {
+export function ContactIntro({
+  as: Title = "h1",
+  wrap,
+  children,
+}: {
+  as?: "h1" | "h2";
+  /** Lets /recit animate the title words; the text itself is only written here. */
+  wrap?: (children: ReactNode) => ReactNode;
+  children?: ReactNode;
+}) {
+  const title = (
+            <>
+            Une piste, <em className="text-ocean">une idée,</em> un projet&nbsp;?
+            </>
+  );
   return (
     <>
           <p className="eyebrow text-ocean mb-12">Contact</p>
           <Title className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Une piste, <em className="text-ocean">une idée,</em> un projet&nbsp;?
+            {wrap ? wrap(title) : title}
           </Title>
           <p className="mt-16 max-w-md text-base leading-relaxed text-muted-foreground">
             J’accueille avec beaucoup de plaisir les propositions de collaboration, de reportage ou même les questions !

@@ -178,11 +178,87 @@ async def mobile(browser):
         await context.close()
 
 
+CLS_SCRIPT = """
+window.__cls = 0; window.__shifts = [];
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    if (entry.hadRecentInput) continue;
+    window.__cls += entry.value;
+    window.__shifts.push({ value: +entry.value.toFixed(4), y: Math.round(scrollY),
+      nodes: (entry.sources || []).map((s) => s.node && (s.node.nodeName + '.' + String(s.node.className || '').slice(0, 60))) });
+  }
+}).observe({ type: 'layout-shift', buffered: true });
+"""
+FRAME = "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))"
+CHAPTER_IDS = ["ouverture", "profil", "a-la-une", "portfolio", "dataviz", "parcours", "contact"]
+
+
+async def walk(browser, width, height, reduced=False, touch=False):
+    """Scroll the story chapter by chapter: progress, active chapter, errors, overflow, layout stability."""
+    options = {"viewport": {"width": width, "height": height}, "reduced_motion": "reduce" if reduced else "no-preference"}
+    if touch:
+        options.update(is_mobile=True, has_touch=True)
+    context = await browser.new_context(**options)
+    await context.add_init_script(CLS_SCRIPT)
+    page = await context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    tag = f"{width}{' reduced' if reduced else ''}"
+    try:
+        await page.goto(BASE + "/recit", wait_until="domcontentloaded")
+        await refuse_cookies(page)
+        await expect(page.locator(".editorial-scene")).to_have_attribute("data-intro", "ready")
+        links = page.locator(".chapter-nav nav a")
+        await expect(links).to_have_count(7)
+        # Measured from here on: the dev server paints once without its stylesheet, on « / » as well,
+        # which is not a shift of the story. What counts is the stability while reading.
+        await page.evaluate("window.__cls = 0; window.__shifts = []")
+        for index, chapter in enumerate(CHAPTER_IDS):
+            section = f"document.getElementById('{chapter}')"
+            read_p = f"parseFloat({section}.style.getPropertyValue('--p'))"
+            box = await page.evaluate(f"(() => {{ const r = {section}.getBoundingClientRect(); return {{ top: r.top + scrollY, height: r.height }}; }})()")
+            seen = set()
+            position = box["top"] - height * 0.6
+            while position < box["top"] + box["height"] - height * 0.4:
+                await page.evaluate("(top) => window.scrollTo({ top, behavior: 'instant' })", max(position, 0))
+                await page.evaluate(FRAME)
+                seen.add(await page.evaluate(read_p))
+                position += height * 0.5
+            if reduced:
+                assert seen == {1.0}, f"{chapter}: --p must be settled at 1 in reduced motion, got {seen}"
+            else:
+                assert len(seen) > 1 and max(seen) > min(seen), f"{chapter}: --p does not move ({seen})"
+            # Milieu du chapitre au milieu de l'écran : c'est lui que désigne la navigation.
+            await page.evaluate("(top) => window.scrollTo({ top, behavior: 'instant' })", box["top"] + box["height"] / 2 - height / 2)
+            await expect(links.nth(index)).to_have_attribute("aria-current", "location")
+            await expect(page.locator('.chapter-nav nav a[aria-current="location"]')).to_have_count(1)
+        await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
+        await page.evaluate(FRAME)
+        assert not await page.evaluate("document.documentElement.scrollWidth > innerWidth"), f"{tag}: horizontal overflow"
+        if reduced:
+            animated = await page.evaluate("[...document.querySelectorAll('[class*=\"story-\"]')].filter((el) => getComputedStyle(el).animationName !== 'none').map((el) => String(el.className))")
+            assert not animated, f"animations left in reduced motion: {sorted(set(animated))}"
+        cls = await page.evaluate("window.__cls")
+        assert cls <= 0.01, f"{tag}: CLS {cls:.4f} > 0.01 — {await page.evaluate('window.__shifts')}"
+        assert not errors, errors
+        print(f"{tag}: chapters walked, --p {'settled' if reduced else 'moves'}, active chapter follows, no console error, no overflow, CLS {cls:.4f} OK")
+    except Exception:
+        await page.screenshot(path=str(ROOT / f"failure-walk-{width}{'-reduced' if reduced else ''}.png"))
+        raise
+    finally:
+        await context.close()
+
+
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         await desktop(browser)
         await mobile(browser)
+        await walk(browser, 1280, 900)
+        await walk(browser, 959, 954)
+        await walk(browser, 390, 844, touch=True)
+        await walk(browser, 390, 844, reduced=True, touch=True)
         await browser.close()
 
 

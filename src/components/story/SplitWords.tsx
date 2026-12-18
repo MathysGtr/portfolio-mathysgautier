@@ -9,10 +9,13 @@ import { Children, cloneElement, isValidElement, type CSSProperties, type ReactE
 export function SplitWords({
   children,
   decorate,
+  variant = "mask",
 }: {
   children: ReactNode;
   /** Optional text-free graphic placed behind word `index` (0-based). */
   decorate?: (index: number) => ReactNode;
+  /** "mask": words rise from a mask. "redact": each word sits under a bar that lifts. */
+  variant?: "mask" | "redact";
 }) {
   let count = 0;
   const split = (node: ReactNode, path: string): ReactNode =>
@@ -27,7 +30,7 @@ export function SplitWords({
             const index = count++;
             const style = { "--i": index } as CSSProperties;
             return (
-              <span className="story-word" data-i={index} key={`${key}.${at}`}>
+              <span className={variant === "redact" ? "story-redact story-redact-word" : "story-word"} style={variant === "redact" ? style : undefined} data-i={index} key={`${key}.${at}`}>
                 {decorate?.(index)}
                 <span style={style}>{part}</span>
               </span>

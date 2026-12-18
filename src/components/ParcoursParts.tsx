@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ExternalLink } from "lucide-react";
@@ -97,13 +98,18 @@ export const parcoursQueryOptions = queryOptions({
   },
 });
 
-export function ParcoursHeader({ as: Title = "h1" }: { as?: "h1" | "h2" }) {
+export function ParcoursHeader({ as: Title = "h1", wrap }: { as?: "h1" | "h2"; wrap?: (children: ReactNode) => ReactNode }) {
+  const title = (
+            <>
+            <span className="text-foreground">Mon </span>
+            <em className="text-ocean">parcours</em>
+            </>
+  );
   return (
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-ocean mb-12">Curriculum vitæ</p>
           <Title className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            <span className="text-foreground">Mon </span>
-            <em className="text-ocean">parcours</em>
+            {wrap ? wrap(title) : title}
           </Title>
           <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Rédactions, formations et engagements bénévoles : les différents jalons de mon parcours

@@ -78,3 +78,9 @@
 - [x] À la une : filet entre colonnes, lettrine, images révélées, parallaxe et dérive lente.
 - [x] Portfolio : couverture animée, pile de cinq fiches collantes, lien de fin au soulignement en boucle.
 - [x] Contrôles : scripts/test-recit-portfolio.py, 20 captures, textes (listes dépliées), tests.
+
+## Récit : chapitres Dataviz, Parcours et Contact
+- [x] Dataviz : ton nocturne, points épinglés (grille, nuage, barres), projet révélé, lien de fin.
+- [x] Parcours : courbe sans texte, six cartes, carte du milieu d’écran mise en avant, lien de fin.
+- [x] Contact : titre caviardé, petites annonces, lien au soulignement en boucle.
+- [x] Contrôles : parcours chapitre par chapitre (1280, 959, 390, 390 mouvement réduit), scripts/test-recit-ending.py, 20 captures, textes, tests.

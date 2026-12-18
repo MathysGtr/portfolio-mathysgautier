@@ -85,7 +85,7 @@ async def motion(browser, reference):
         await page.evaluate(SCROLL_TO, pin["top"] + pin["span"] * 0.2)
         await page.wait_for_function("(() => { const k = parseFloat(document.querySelector('.story-profile-pin').style.getPropertyValue('--k1')); return k > 0 && k < 1; })()")
         assert await page.evaluate(PIN_VAR, "--k2") == 0
-        assert (await page.locator(".story-pin").evaluate("(el) => Math.round(el.getBoundingClientRect().top)")) == 0
+        assert (await page.locator(".story-profile-pin .story-pin").evaluate("(el) => Math.round(el.getBoundingClientRect().top)")) == 0
         await expect(page.locator(".story-profile-pin")).to_have_attribute("data-in", "true")
         await page.evaluate(SCROLL_TO, pin["top"] + pin["span"])
         await page.wait_for_function("parseFloat(document.querySelector('.story-profile-pin').style.getPropertyValue('--k4')) === 1")
@@ -125,7 +125,7 @@ async def reduced(browser, reference):
         await pin.evaluate("(el) => el.scrollIntoView({ behavior: 'instant' })")
         await page.wait_for_function("parseFloat(document.querySelector('.story-profile-pin').style.getPropertyValue('--k4')) === 1")
         assert await pin.evaluate("(el) => el.getBoundingClientRect().height < innerHeight * 1.5"), "pin must not hold the scroll in reduced motion"
-        await expect(page.locator(".story-pin")).to_have_css("position", "relative")
+        await expect(page.locator(".story-profile-pin .story-pin")).to_have_css("position", "relative")
         await expect(page.locator(".story-venn-fill")).to_have_css("opacity", "1")
         await expect(page.locator(".story-bar").first).to_have_css("background-size", "0% 100%")
         assert (await page.locator(".story-venn-fill").evaluate("(el) => getComputedStyle(el).clipPath")).startswith("circle("), "intersection must stay clipped"

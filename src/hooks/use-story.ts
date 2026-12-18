@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
-import { chapterProgress, isFarAway, pinProgress, stackCover, type Phase } from "@/lib/story-progress";
+import { centerProgress, chapterProgress, isFarAway, pinProgress, stackCover, type Phase } from "@/lib/story-progress";
 
 type ElementRef = RefObject<HTMLElement | null>;
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -146,10 +146,13 @@ export function useChapterProgress(ref: ElementRef, { enabled = true }: { enable
   );
 }
 
-/** For a pinned container (N × 100svh): writes --p and one smoothed --k1…--kn per phase. */
+/**
+ * For a pinned container (N × 100svh): writes --p and one smoothed --k1…--kn per phase,
+ * on the container or on `targetRef` when parts outside it must follow the same phases.
+ */
 export function usePinProgress(
   ref: ElementRef,
-  { phases = [], enabled = true }: { phases?: Phase[]; enabled?: boolean } = {},
+  { phases = [], enabled = true, targetRef }: { phases?: Phase[]; enabled?: boolean; targetRef?: ElementRef } = {},
 ) {
   const key = JSON.stringify(phases);
   useScrollVars(
@@ -160,12 +163,14 @@ export function usePinProgress(
       const viewport = window.innerHeight;
       if (isFarAway(rect.top, rect.height, viewport)) return;
       const { p, k } = pinProgress(rect.top, rect.height, viewport, phases);
-      setVar(el, "--p", p);
-      k.forEach((value, index) => setVar(el, `--k${index + 1}`, value));
+      const target = targetRef?.current ?? el;
+      setVar(target, "--p", p);
+      k.forEach((value, index) => setVar(target, `--k${index + 1}`, value));
     },
     (el) => {
-      setVar(el, "--p", 1);
-      phases.forEach((_, index) => setVar(el, `--k${index + 1}`, 1));
+      const target = targetRef?.current ?? el;
+      setVar(target, "--p", 1);
+      phases.forEach((_, index) => setVar(target, `--k${index + 1}`, 1));
     },
     key,
   );
@@ -198,5 +203,20 @@ export function useStackProgress(ref: ElementRef, selector: string) {
     },
     (el) => el.querySelectorAll<HTMLElement>(selector).forEach((card) => setVar(card, "--cover", 0)),
     `stack:${selector}`,
+  );
+}
+
+/** Writes --p as the middle of the screen crosses the block (0 at its top, 1 at its bottom). */
+export function useCenterProgress(ref: ElementRef) {
+  useScrollVars(
+    ref,
+    true,
+    (el) => {
+      const rect = el.getBoundingClientRect();
+      if (isFarAway(rect.top, rect.height, window.innerHeight)) return;
+      setVar(el, "--p", centerProgress(rect.top, rect.height, window.innerHeight));
+    },
+    (el) => setVar(el, "--p", 1),
+    "center",
   );
 }
