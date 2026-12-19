@@ -71,6 +71,13 @@
       "when": 1797668931596,
       "tag": "0009_article_image_dimensions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797669734537,
+      "tag": "0010_highlight_image_dimensions",
+      "breakpoints": true
     }
   ]
 }

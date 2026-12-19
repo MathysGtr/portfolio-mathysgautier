@@ -156,7 +156,9 @@ export type Database = {
           id: string
           image_alt: string | null
           image_credit: string | null
+          image_height: number | null
           image_url: string | null
+          image_width: number | null
           is_published: boolean
           project_presentation: string | null
           title: string
@@ -172,7 +174,9 @@ export type Database = {
           id?: string
           image_alt?: string | null
           image_credit?: string | null
+          image_height?: number | null
           image_url?: string | null
+          image_width?: number | null
           is_published?: boolean
           project_presentation?: string | null
           title: string
@@ -187,7 +191,9 @@ export type Database = {
           id?: string
           image_alt?: string | null
           image_credit?: string | null
+          image_height?: number | null
           image_url?: string | null
+          image_width?: number | null
           is_published?: boolean
           project_presentation?: string | null
           title?: string

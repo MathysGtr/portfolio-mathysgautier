@@ -14,6 +14,8 @@ type HighlightRow = {
   image_url: string | null;
   image_credit: string | null;
   image_alt: string | null;
+  image_width: number | null;
+  image_height: number | null;
   display_order: number;
 };
 
@@ -27,9 +29,21 @@ function isVideoUrl(url: string): boolean {
   return /\.(webm|mp4|mov)(\?|$)/i.test(url);
 }
 
-/** Média au ratio d'origine, jamais rogné ; 16/10 réservé tant que ses dimensions sont inconnues. */
-function HighlightMedia({ url, alt }: { url: string; alt: string }) {
-  const [ratio, setRatio] = useState<string | null>(null);
+/** Média au ratio d'origine, jamais rogné ; sans dimensions enregistrées, 16/10 réservé jusqu'au chargement. */
+function HighlightMedia({
+  url,
+  alt,
+  width,
+  height,
+}: {
+  url: string;
+  alt: string;
+  width: number | null;
+  height: number | null;
+}) {
+  const [ratio, setRatio] = useState<string | null>(
+    width && height ? `${width} / ${height}` : null,
+  );
   const imgRef = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const img = imgRef.current;
@@ -71,7 +85,7 @@ export const highlightsQueryOptions = queryOptions({
     const { data, error } = await supabase
       .from("highlights")
       .select(
-        "id,content_type,content_id,title,description,project_presentation,image_url,image_credit,image_alt,display_order",
+        "id,content_type,content_id,title,description,project_presentation,image_url,image_credit,image_alt,image_width,image_height,display_order",
       )
       .eq("is_published", true)
       .order("display_order", { ascending: true });
@@ -168,7 +182,12 @@ export function HomeHighlights() {
 
               {h.image_url && (
                 <figure className="m-0 w-full max-w-2xl">
-                  <HighlightMedia url={h.image_url} alt={h.image_alt || h.title} />
+                  <HighlightMedia
+                    url={h.image_url}
+                    alt={h.image_alt || h.title}
+                    width={h.image_width}
+                    height={h.image_height}
+                  />
                   {h.image_credit && (
                     <figcaption className="mt-2 mb-6 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       Crédits : {h.image_credit}

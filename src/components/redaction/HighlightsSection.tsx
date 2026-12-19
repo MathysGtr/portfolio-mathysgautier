@@ -61,6 +61,8 @@ export type Highlight = {
   image_url: string | null;
   image_credit: string | null;
   image_alt: string | null;
+  image_width: number | null;
+  image_height: number | null;
   is_published: boolean;
   display_order: number;
   created_at: string;
@@ -251,6 +253,12 @@ function HighlightForm({
       : { ...empty },
   );
   const previewUrl = useMediaUrl(form.image_url);
+  // Dimensions du visuel, valables seulement pour l'adresse à laquelle elles ont été mesurées.
+  const [mediaSize, setMediaSize] = useState<{ url: string; width: number; height: number } | null>(
+    initial?.image_url && initial.image_width && initial.image_height
+      ? { url: initial.image_url, width: initial.image_width, height: initial.image_height }
+      : null,
+  );
   const [saving, setSaving] = useState(false);
   const [options, setOptions] = useState<Option[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -301,8 +309,9 @@ function HighlightForm({
     setImageError(null);
     setUploading(true);
     try {
-      const { url } = await uploadArticleMedia(file, crop);
+      const { url, width, height } = await uploadArticleMedia(file, crop);
       setForm((f) => ({ ...f, image_url: url }));
+      setMediaSize(width && height ? { url, width, height } : null);
     } catch (err) {
       setImageError(
         "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
@@ -363,6 +372,8 @@ function HighlightForm({
       image_url: form.image_url || null,
       image_credit: form.image_credit.trim() || null,
       image_alt: form.image_alt.trim() || null,
+      image_width: mediaSize && mediaSize.url === form.image_url ? mediaSize.width : null,
+      image_height: mediaSize && mediaSize.url === form.image_url ? mediaSize.height : null,
       is_published: form.is_published,
       display_order: Number(form.display_order) || 0,
     };
