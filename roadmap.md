@@ -90,3 +90,11 @@
 - [x] Parcours : courbe sans texte, six cartes, carte du milieu d’écran mise en avant, lien de fin.
 - [x] Contact : titre caviardé, petites annonces, lien au soulignement en boucle.
 - [x] Contrôles : parcours chapitre par chapitre (1280, 959, 390, 390 mouvement réduit), scripts/test-recit-ending.py, 20 captures, textes, tests.
+
+## Miniatures : qualité, poids et ratio d’origine
+- [x] Recadrage : format « Original » par défaut, gabarits 1200 px, export sans agrandissement.
+- [x] Images : réduction lissée par paliers, WebP adaptatif, fichiers conformes conservés.
+- [x] Vidéos : portrait 720×1280, débit relevé et plafonné au poids, décodage image par image, pause hors écran.
+- [x] Dimensions enregistrées et rattrapage à l’ouverture des Articles.
+- [x] Affichage au ratio d’origine (accueil, cartel, portfolio, à la une) et cache navigateur de 5 minutes.
+- [ ] Conserver tels quels les JPEG/PNG conformes : demande d’autoriser ces formats dans les contrôles des médias publics (à décider).

@@ -5,13 +5,14 @@ import { ArrowDown, ArrowUpRight, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { recordContentView } from "@/lib/content-views";
 import { PortfolioLink } from "@/components/PortfolioLink";
+import { ARTICLE_IMAGE_SIZES } from "@/components/ArticleCard";
 
 export const homeEditorialQueryOptions = queryOptions({
   queryKey: ["home-editorial-favorites"],
   queryFn: async () => {
     const { data, error } = await supabase
       .from("articles")
-      .select("id,title,excerpt,href,date,access,coauthor,image_url,image_credit,image_alt,media_type")
+      .select("id,title,excerpt,href,date,access,coauthor,image_url,image_credit,image_alt,media_type,image_width,image_height")
       .eq("is_published", true)
       .eq("favorite", true)
       .eq("outlet", "parisien")
@@ -325,7 +326,11 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
                   }}
                   className={`editorial-choice group w-full text-left focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ocean ${active ? "is-selected text-ocean" : "text-foreground"}`}
                 >
-                  <span className="editorial-image block aspect-[16/10] overflow-hidden rounded-sm bg-muted">
+                  <span
+                    className={`editorial-image mx-auto block overflow-hidden rounded-sm bg-muted ${
+                      article.image_url && !isVideo ? "w-fit max-w-full" : "aspect-[16/10]"
+                    }`}
+                  >
                     {article.image_url ? (
                       isVideo ? (
                         <span
@@ -339,12 +344,13 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
                           data-testid="editorial-photo"
                           src={article.image_url}
                           alt=""
-                          width={640}
-                          height={400}
+                          width={article.image_width ?? undefined}
+                          height={article.image_height ?? undefined}
+                          sizes={ARTICLE_IMAGE_SIZES}
                           loading="eager"
                           fetchPriority={index === 0 ? "high" : "auto"}
                           decoding="async"
-                          className="h-full w-full object-cover"
+                          className="block h-auto w-auto max-w-full"
                         />
                       )
                     ) : (
@@ -434,7 +440,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
             </h3>
             {selected.image_url && (
               <figure className="mt-4">
-                <div className="aspect-[16/9] overflow-hidden rounded-lg border border-border bg-muted">
+                <div className="mx-auto w-fit max-w-full overflow-hidden rounded-lg border border-border bg-muted">
                   {selected.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(selected.image_url) ? (
                     <video
                       src={selected.image_url}
@@ -442,7 +448,15 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
                       playsInline
                       preload="none"
                       aria-label={selected.image_alt || selected.title}
-                      className="h-full w-full object-contain"
+                      width={selected.image_width ?? undefined}
+                      height={selected.image_height ?? undefined}
+                      style={{
+                        aspectRatio:
+                          selected.image_width && selected.image_height
+                            ? `${selected.image_width} / ${selected.image_height}`
+                            : "16 / 9",
+                      }}
+                      className="block h-auto max-h-[45svh] w-full"
                     >
                       <track kind="captions" srcLang="fr" label="Sans dialogue" src="data:text/vtt,WEBVTT" />
                     </video>
@@ -450,10 +464,11 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
                     <img
                       src={selected.image_url}
                       alt={selected.image_alt || selected.title}
-                      width={480}
-                      height={270}
+                      width={selected.image_width ?? undefined}
+                      height={selected.image_height ?? undefined}
+                      sizes={ARTICLE_IMAGE_SIZES}
                       decoding="async"
-                      className="h-full w-full object-cover"
+                      className="block h-auto max-h-[45svh] w-auto max-w-full"
                     />
                   )}
                 </div>

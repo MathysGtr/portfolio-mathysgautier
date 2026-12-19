@@ -64,6 +64,13 @@
       "when": 1797592188347,
       "tag": "0008_protect_private_reads_and_check_active_editorial_session",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797668931596,
+      "tag": "0009_article_image_dimensions",
+      "breakpoints": true
     }
   ]
 }

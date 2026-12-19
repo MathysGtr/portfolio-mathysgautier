@@ -19,8 +19,10 @@ export function attachAutoplay(video: HTMLVideoElement | null) {
   video.setAttribute("webkit-playsinline", "");
   video.removeAttribute("controls");
 
+  // Hors écran, la vidéo reste en pause : aucun événement ne la relance.
+  let inView = true;
   const tryPlay = () => {
-    if (!video.paused) return;
+    if (!inView || !video.paused) return;
     video.muted = true;
     const p = video.play();
     if (p && typeof p.then === "function") {
@@ -40,10 +42,13 @@ export function attachAutoplay(video: HTMLVideoElement | null) {
   document.addEventListener("click", tryPlay, { once: true });
 
   // Safari ne démarre pas toujours une vidéo montée hors écran. On relance donc
-  // la lecture au moment précis où elle entre dans la zone visible.
+  // la lecture au moment précis où elle entre dans la zone visible, et on la met
+  // en pause dès qu'elle en sort.
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (entry?.isIntersecting) tryPlay();
+      inView = !!entry?.isIntersecting;
+      if (inView) tryPlay();
+      else video.pause();
     },
     { threshold: 0.01 },
   );

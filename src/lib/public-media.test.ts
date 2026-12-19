@@ -26,10 +26,11 @@ describe("public media revocation", () => {
     assert.equal(visible.status, 200);
     assert.equal(await visible.text(), "image");
     assert.equal(visible.headers.get("location"), null);
-    assert.match(visible.headers.get("cache-control") ?? "", /no-store/);
+    assert.equal(visible.headers.get("cache-control"), "private, max-age=300");
     published = false;
     const withdrawn = await servePublicMedia(request, file, "https://storage.example", "sb_publishable_test", backend);
     assert.equal(withdrawn.status, 404);
+    assert.equal(withdrawn.headers.get("cache-control"), "no-store");
     assert.equal(await withdrawn.text(), "Not found");
     assert.equal(publicationChecks, 2);
     assert.equal(storageChecks, 1);

@@ -64,8 +64,10 @@ export async function servePublicMedia(
       return mediaNotFound();
     }
     // Do not forward storage links, cookies, cache validators or error details.
+    // A visitor's own browser may reuse the file for five minutes; shared caches never store it,
+    // and every request that reaches the server checks publication again.
     const responseHeaders = new Headers({
-      "cache-control": "private, no-store, max-age=0",
+      "cache-control": "private, max-age=300",
       "x-robots-tag": "noindex, noimageindex",
       "x-content-type-options": "nosniff",
     });

@@ -20,12 +20,17 @@ export interface Article {
   imageCredit?: string;
   imageAlt?: string;
   mediaType?: "image" | "video";
+  imageWidth?: number;
+  imageHeight?: number;
 }
+
+/** Largeur d'affichage d'une miniature d'article, pour le choix de la ressource. */
+export const ARTICLE_IMAGE_SIZES = "(min-width: 900px) 28vw, 90vw";
 
 export type ArticleRow = Pick<
   Tables<"articles">,
   | "id" | "title" | "excerpt" | "href" | "date" | "section" | "access" | "favorite" | "coauthor"
-  | "image_url" | "image_credit" | "image_alt" | "media_type"
+  | "image_url" | "image_credit" | "image_alt" | "media_type" | "image_width" | "image_height"
 >;
 
 /** One database row → the card's article, shared by /portfolio and /recit. */
@@ -45,6 +50,7 @@ export function toArticle(r: ArticleRow): Article {
     imageCredit: r.image_credit ?? undefined,
     imageAlt: r.image_alt ?? undefined,
     mediaType: (r.media_type as "image" | "video" | null) ?? "image",
+    ...(r.image_width && r.image_height ? { imageWidth: r.image_width, imageHeight: r.image_height } : {}),
   };
 }
 
@@ -90,9 +96,23 @@ export function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <figure className="mt-4">
             <div className="img-zoom-container overflow-hidden rounded-md border border-border bg-muted">
               {a.mediaType === "video" ? (
-                <AutoVideo src={a.imageUrl} className="img-zoom block h-auto w-full" ariaHidden />
+                <AutoVideo
+                  src={a.imageUrl}
+                  className="img-zoom block h-auto w-full"
+                  ariaHidden
+                  width={a.imageWidth ?? null}
+                  height={a.imageHeight ?? null}
+                />
               ) : (
-                <img src={a.imageUrl} alt={a.imageAlt ?? ""} loading="lazy" className="img-zoom block h-auto w-full" />
+                <img
+                  src={a.imageUrl}
+                  alt={a.imageAlt ?? ""}
+                  loading="lazy"
+                  width={a.imageWidth}
+                  height={a.imageHeight}
+                  sizes={ARTICLE_IMAGE_SIZES}
+                  className="img-zoom block h-auto w-full"
+                />
               )}
             </div>
             {a.imageCredit && (

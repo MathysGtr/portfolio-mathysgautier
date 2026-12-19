@@ -11,32 +11,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { CropSpec } from "@/lib/media-encode";
+import { MAX_IMAGE_LONG_SIDE, drawDownscaled, type CropSpec } from "@/lib/media-encode";
 
 export type CropFormat = {
-  id: "square" | "landscape" | "portrait";
+  id: "original" | "square" | "landscape" | "portrait";
   label: string;
   width: number;
   height: number;
 };
 
+/** « Original » : ratio de la source, sans gabarit (largeur et hauteur ignorées). */
 export const CROP_FORMATS: CropFormat[] = [
-  { id: "square", label: "Carrée · 480×480", width: 480, height: 480 },
-  { id: "landscape", label: "Horizontale · 480×320", width: 480, height: 320 },
-  { id: "portrait", label: "Verticale · 320×480", width: 320, height: 480 },
+  { id: "original", label: "Original", width: 0, height: 0 },
+  { id: "square", label: "Carrée · 1200×1200", width: 1200, height: 1200 },
+  { id: "landscape", label: "Horizontale · 1200×800", width: 1200, height: 800 },
+  { id: "portrait", label: "Verticale · 800×1200", width: 800, height: 1200 },
 ];
 
 /** Résultat validé : image déjà recadrée, ou fichier animé + zone à appliquer à l'encodage. */
 export type CropResult =
   | { kind: "image"; file: File }
-  | { kind: "media"; file: File; crop: CropSpec };
-
-/** Format présélectionné selon l'orientation du fichier. */
-function pickFormat(ratio: number): CropFormat {
-  if (ratio > 1.1) return CROP_FORMATS[1]!;
-  if (ratio < 0.9) return CROP_FORMATS[2]!;
-  return CROP_FORMATS[0]!;
-}
+  | { kind: "media"; file: File; crop: CropSpec | null };
 
 function isGifFile(file: File): boolean {
   return file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
@@ -134,9 +129,12 @@ function clampArea(area: Area, natural: { w: number; h: number }) {
   };
 }
 
-/** Allègement : on réduit la résolution si elle dépasse le gabarit, jamais le contenu. */
+/** Allègement : on réduit la résolution si elle dépasse le gabarit, jamais le contenu ; aucun agrandissement. */
 function outputSize(rect: { width: number; height: number }, format: CropFormat) {
-  const scale = Math.min(1, format.width / rect.width, format.height / rect.height);
+  const scale =
+    format.id === "original"
+      ? Math.min(1, MAX_IMAGE_LONG_SIDE / Math.max(rect.width, rect.height))
+      : Math.min(1, format.width / rect.width, format.height / rect.height);
   return {
     width: Math.max(1, Math.round(rect.width * scale)),
     height: Math.max(1, Math.round(rect.height * scale)),
@@ -150,12 +148,8 @@ async function exportCrop(
   out: { width: number; height: number },
 ): Promise<File> {
   const img = await loadImage(src);
-  const canvas = document.createElement("canvas");
-  canvas.width = out.width;
-  canvas.height = out.height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Recadrage impossible.");
-  ctx.drawImage(img, rect.x, rect.y, rect.width, rect.height, 0, 0, out.width, out.height);
+  // PNG sans perte : la seule passe avec perte est l'encodage WebP qui suit.
+  const canvas = drawDownscaled(img, rect, out.width, out.height);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Recadrage impossible.");
   return new File([blob], "recadrage.png", { type: "image/png" });
@@ -220,7 +214,7 @@ export function ImageCropDialog({
       const img = await loadImage(url);
       if (cancelled) return;
       setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
-      setFormat(pickFormat(img.naturalWidth / img.naturalHeight));
+      setFormat(CROP_FORMATS[0]!);
     })();
 
     return () => {
@@ -231,12 +225,16 @@ export function ImageCropDialog({
 
   const handleAreaChange = useCallback((_: Area, pixels: Area) => setArea(pixels), []);
 
-  // Cadre de recadrage : gabarit du format, ajusté à la zone d'aperçu.
+  // Cadre de recadrage : gabarit du format (ou ratio de la source), ajusté à la zone d'aperçu.
+  const frame =
+    format.id === "original"
+      ? { width: naturalSize?.w ?? 1, height: naturalSize?.h ?? 1 }
+      : format;
   const cropSize =
     box.w && box.h
       ? (() => {
-          const s = Math.min(box.w / format.width, box.h / format.height);
-          return { width: Math.round(format.width * s), height: Math.round(format.height * s) };
+          const s = Math.min(box.w / frame.width, box.h / frame.height);
+          return { width: Math.round(frame.width * s), height: Math.round(frame.height * s) };
         })()
       : null;
 
@@ -260,15 +258,24 @@ export function ImageCropDialog({
   const out = rect ? outputSize(rect, format) : null;
 
   async function handleValidate() {
-    if (!src || !rect || !out || !file) return;
+    if (!src || !rect || !out || !file || !naturalSize) return;
     setBusy(true);
     try {
+      // « Original » sans zoom : le fichier source part tel quel vers l'encodage.
+      const untouched =
+        format.id === "original" &&
+        rect.x <= 1 &&
+        rect.y <= 1 &&
+        rect.width >= naturalSize.w - 2 &&
+        rect.height >= naturalSize.h - 2;
       if (animated) {
         onCropped({
           kind: "media",
           file,
-          crop: { rect, outWidth: out.width, outHeight: out.height },
+          crop: untouched ? null : { rect, outWidth: out.width, outHeight: out.height },
         });
+      } else if (untouched) {
+        onCropped({ kind: "image", file });
       } else {
         onCropped({ kind: "image", file: await exportCrop(src, rect, out) });
       }
@@ -322,7 +329,7 @@ export function ImageCropDialog({
                 image={src}
                 crop={crop}
                 zoom={zoom}
-                aspect={format.width / format.height}
+                aspect={frame.width / frame.height}
                 {...(cropSize ? { cropSize } : {})}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}

@@ -497,6 +497,8 @@ h1 + p:not(.eyebrow) {
 .editorial-artwork { position: relative; width: 82%; }
 .editorial-artwork:nth-child(even) { align-self: flex-end; }
 .editorial-image { box-shadow: 0 12px 35px -20px color-mix(in oklab, var(--foreground) 35%, transparent); }
+/* Visuel entier, à son ratio d'origine : il peut être plus petit que sa cellule. */
+.editorial-image img { max-height: 70svh; }
 .editorial-label-bg { pointer-events: none; }
 .editorial-label { z-index: 1; }
 .editorial-cartel.glass { background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(24px) saturate(140%); }
@@ -544,6 +546,7 @@ h1 + p:not(.eyebrow) {
   .editorial-intro { position: absolute; top: 36%; left: 30%; width: 40%; max-width: none; margin: 0; }
   .editorial-gallery { display: block; }
   .editorial-artwork { position: absolute; width: 27%; }
+  .editorial-image img { max-height: calc(clamp(780px, calc(100svh - 6rem), 1100px) * .25); }
   .editorial-artwork:nth-child(1) { top: 8%; left: 1%; }
   .editorial-artwork:nth-child(2) { top: 4%; right: 4%; width: 24%; }
   .editorial-artwork:nth-child(3) { bottom: 18%; left: 7%; width: 25%; }

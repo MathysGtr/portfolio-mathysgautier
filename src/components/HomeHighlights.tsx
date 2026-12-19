@@ -1,6 +1,8 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useRef, useState } from "react";
 import { AutoVideo } from "@/components/AutoVideo";
+import { ARTICLE_IMAGE_SIZES } from "@/components/ArticleCard";
 
 type HighlightRow = {
   id: string;
@@ -23,6 +25,44 @@ const TYPE_LABEL: Record<string, string> = {
 
 function isVideoUrl(url: string): boolean {
   return /\.(webm|mp4|mov)(\?|$)/i.test(url);
+}
+
+/** Média au ratio d'origine, jamais rogné ; 16/10 réservé tant que ses dimensions sont inconnues. */
+function HighlightMedia({ url, alt }: { url: string; alt: string }) {
+  const [ratio, setRatio] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth) setRatio(`${img.naturalWidth} / ${img.naturalHeight}`);
+  }, []);
+  return (
+    <div
+      className="relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-muted/30"
+      style={{ aspectRatio: ratio ?? "16 / 10" }}
+    >
+      {isVideoUrl(url) ? (
+        <AutoVideo
+          src={url}
+          className="absolute inset-0 h-full w-full"
+          ariaHidden
+          onSize={(width, height) => setRatio(`${width} / ${height}`)}
+        />
+      ) : (
+        <img
+          ref={imgRef}
+          src={url}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          sizes={ARTICLE_IMAGE_SIZES}
+          onLoad={(event) =>
+            setRatio(`${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`)
+          }
+          className="absolute inset-0 h-full w-full object-contain"
+        />
+      )}
+    </div>
+  );
 }
 
 export const highlightsQueryOptions = queryOptions({
@@ -128,23 +168,7 @@ export function HomeHighlights() {
 
               {h.image_url && (
                 <figure className="m-0 w-full max-w-2xl">
-                  <div className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-muted/30">
-                    {isVideoUrl(h.image_url) ? (
-                      <AutoVideo
-                        src={h.image_url}
-                        className="absolute inset-0 h-full w-full object-cover"
-                        ariaHidden
-                      />
-                    ) : (
-                      <img
-                        src={h.image_url}
-                        alt={h.image_alt || h.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
+                  <HighlightMedia url={h.image_url} alt={h.image_alt || h.title} />
                   {h.image_credit && (
                     <figcaption className="mt-2 mb-6 text-left text-xs uppercase tracking-[0.18em] text-muted-foreground">
                       Crédits : {h.image_credit}

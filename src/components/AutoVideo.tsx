@@ -8,6 +8,11 @@ type Props = {
   onEnded?: () => void;
   onError?: () => void;
   ariaHidden?: boolean;
+  /** Dimensions connues : réservent la place au ratio d'origine avant le chargement. */
+  width?: number | null;
+  height?: number | null;
+  /** Dimensions réelles, une fois les métadonnées lues. */
+  onSize?: (width: number, height: number) => void;
 };
 
 /**
@@ -19,8 +24,20 @@ type Props = {
  * React ne garantit pas (il applique `muted` comme propriété, souvent après le
  * `src`). On rend donc la balise sans `src` et on l'assigne nous-mêmes.
  */
-export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaHidden }: Props) {
+export function AutoVideo({
+  src,
+  className,
+  loop = true,
+  onEnded,
+  onError,
+  ariaHidden,
+  width,
+  height,
+  onSize,
+}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  const onSizeRef = useRef(onSize);
+  onSizeRef.current = onSize;
 
   useEffect(() => {
     const video = ref.current;
@@ -42,6 +59,11 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
     video.disableRemotePlayback = true;
     video.preload = "auto"; // effectif une fois la source posée
 
+    const reportSize = () => {
+      if (video.videoWidth && video.videoHeight) onSizeRef.current?.(video.videoWidth, video.videoHeight);
+    };
+    video.addEventListener("loadedmetadata", reportSize);
+
     // 2. Source posée seulement quand la vidéo approche de l'écran, puis lecture fiabilisée.
     let detach: (() => void) | void;
     const start = () => {
@@ -53,7 +75,10 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
     };
     if (typeof IntersectionObserver === "undefined") {
       start();
-      return () => detach?.();
+      return () => {
+        video.removeEventListener("loadedmetadata", reportSize);
+        detach?.();
+      };
     }
     const io = new IntersectionObserver(
       (entries) => {
@@ -66,6 +91,7 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
     );
     io.observe(video);
     return () => {
+      video.removeEventListener("loadedmetadata", reportSize);
       io.disconnect();
       detach?.();
     };
@@ -85,6 +111,7 @@ export function AutoVideo({ src, className, loop = true, onEnded, onError, ariaH
       onError={onError}
       aria-hidden={ariaHidden}
       className={className}
+      {...(width && height ? { width, height, style: { aspectRatio: `${width} / ${height}` } } : {})}
     >
       <track
         kind="captions"

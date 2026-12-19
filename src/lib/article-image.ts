@@ -4,19 +4,28 @@ import {
   encodeGifWithWebCodecs,
   encodeVideoWithWebCodecs,
   resolveOutputSize,
+  resolveImageSize,
+  drawDownscaled,
+  encodeWithinBudget,
+  imageByteBudget,
+  isCompliantImage,
+  isCompliantVideo,
+  inspectVideo,
+  ANIMATED_WEBP_QUALITY,
+  MAX_VIDEO_BYTES,
   MAX_VIDEO_WIDTH,
   VIDEO_BITS_PER_SECOND,
   bitrateFor,
   type CropSpec,
+  type EncodedVideo,
 } from "@/lib/media-encode";
 
 export type { CropSpec } from "@/lib/media-encode";
-export { MAX_VIDEO_WIDTH, VIDEO_BITS_PER_SECOND };
+export { MAX_VIDEO_BYTES, MAX_VIDEO_WIDTH, VIDEO_BITS_PER_SECOND };
 
 export const ARTICLE_IMAGES_BUCKET = "article-images";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
 export const MAX_SOURCE_VIDEO_BYTES = 500 * 1024 * 1024; // garde-fou avant compression
-export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 Mo après compression
 
 export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif"];
 export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
@@ -84,12 +93,17 @@ export type ArticleMediaKind = "image" | "video";
 export type UploadedArticleMedia = {
   url: string;
   mediaType: ArticleMediaKind;
+  /** Dimensions du fichier enregistré, quand elles sont connues. */
+  width: number | null;
+  height: number | null;
 };
 
 export function detectMediaKind(file: File): ArticleMediaKind | null {
   const name = file.name.toLowerCase();
   if (/\.gif$/.test(name) || file.type === "image/gif") return "video";
   if (/\.(png|jpe?g)$/.test(name) && ACCEPTED_IMAGE_TYPES.includes(file.type)) return "image";
+  // Média déjà enregistré, rouvert depuis la rédaction.
+  if (/\.webp$/.test(name) && file.type === "image/webp") return "image";
   if (/\.(mp4|mov|webm)$/.test(name) && ACCEPTED_VIDEO_TYPES.includes(file.type)) return "video";
   return null;
 }
@@ -113,7 +127,7 @@ export function validateImageFile(file: File): string | null {
 /* Images                                                              */
 /* ------------------------------------------------------------------ */
 
-async function encodeCanvasWebp(canvas: HTMLCanvasElement, quality = 0.85): Promise<Blob> {
+async function encodeCanvasWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/webp", quality),
   );
@@ -121,18 +135,44 @@ async function encodeCanvasWebp(canvas: HTMLCanvasElement, quality = 0.85): Prom
   return blob;
 }
 
+type EncodedImage = { blob: Blob; width: number; height: number };
+
+/**
+ * Prépare une image fixe : un WebP déjà conforme est conservé tel quel ; sinon
+ * réduction lissée (grand côté ≤ 2000 px) puis WebP à qualité adaptative.
+ */
+export async function encodeStillImage(
+  file: File | Blob,
+  crop?: CropSpec | null,
+): Promise<EncodedImage> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (
+      isCompliantImage({
+        type: file.type,
+        width: bitmap.width,
+        height: bitmap.height,
+        bytes: file.size,
+        cropped: !!crop,
+      })
+    ) {
+      return { blob: file, width: bitmap.width, height: bitmap.height };
+    }
+    const { width, height, rect } = resolveImageSize(bitmap.width, bitmap.height, crop);
+    const canvas = drawDownscaled(bitmap, rect, width, height);
+    const { result } = await encodeWithinBudget(
+      (quality) => encodeCanvasWebp(canvas, quality),
+      imageByteBudget(Math.max(width, height)),
+    );
+    return { blob: result, width, height };
+  } finally {
+    bitmap.close?.();
+  }
+}
+
 /** Convertit une image statique en WebP côté navigateur, avec recadrage optionnel. */
 export async function convertToWebp(file: File | Blob, crop?: CropSpec | null): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const { width, height, rect } = resolveOutputSize(bitmap.width, bitmap.height, crop);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Conversion WebP impossible.");
-  ctx.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-  bitmap.close?.();
-  return encodeCanvasWebp(canvas);
+  return (await encodeStillImage(file, crop)).blob;
 }
 
 /* --- WebP animé : muxage manuel des frames encodées par le canvas --- */
@@ -211,8 +251,11 @@ function buildAnimatedWebp(
 }
 
 /** Convertit un GIF animé en WebP animé ; retombe sur une image fixe si impossible. */
-export async function convertGifToAnimatedWebp(file: File, crop?: CropSpec | null): Promise<Blob> {
-  if (typeof ImageDecoder === "undefined") return convertToWebp(file, crop);
+export async function convertGifToAnimatedWebp(
+  file: File,
+  crop?: CropSpec | null,
+): Promise<EncodedImage> {
+  if (typeof ImageDecoder === "undefined") return encodeStillImage(file, crop);
 
   try {
     const decoder = new ImageDecoder({ data: await file.arrayBuffer(), type: "image/gif" });
@@ -222,33 +265,35 @@ export async function convertGifToAnimatedWebp(file: File, crop?: CropSpec | nul
     const count: number = track?.frameCount ?? 1;
     if (count <= 1) {
       decoder.close?.();
-      return convertToWebp(file, crop);
+      return encodeStillImage(file, crop);
     }
 
     const first = await decoder.decode({ frameIndex: 0 });
-    const size = resolveOutputSize(first.image.displayWidth, first.image.displayHeight, crop);
+    const size = resolveImageSize(first.image.displayWidth, first.image.displayHeight, crop);
     const { width, height, rect } = size;
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Conversion impossible.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     const frames: { data: Uint8Array; durationMs: number }[] = [];
     for (let i = 0; i < count; i++) {
       const { image } = i === 0 ? first : await decoder.decode({ frameIndex: i });
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-      const blob = await encodeCanvasWebp(canvas, 0.8);
+      const blob = await encodeCanvasWebp(canvas, ANIMATED_WEBP_QUALITY);
       const data = extractImageChunk(await blob.arrayBuffer());
       if (!data) throw new Error("Frame WebP illisible.");
       frames.push({ data, durationMs: (image.duration ?? 100000) / 1000 });
       image.close?.();
     }
     decoder.close?.();
-    return buildAnimatedWebp(frames, width, height);
+    return { blob: buildAnimatedWebp(frames, width, height), width, height };
   } catch {
-    return convertToWebp(file, crop);
+    return encodeStillImage(file, crop);
   }
 }
 
@@ -277,10 +322,20 @@ function pickVideoMimeType(): string {
  * Recompresse la vidéo côté navigateur, avec recadrage optionnel.
  * Encodage déterministe via WebCodecs ; repli MediaRecorder si indisponible.
  */
-export async function compressVideo(
-  file: File,
-  crop?: CropSpec | null,
-): Promise<{ blob: Blob; extension: string; contentType: string }> {
+export async function compressVideo(file: File, crop?: CropSpec | null): Promise<EncodedVideo> {
+  // Une vidéo déjà conforme est conservée telle quelle : aucune perte de génération.
+  if (!crop) {
+    const facts = await inspectVideo(file).catch(() => null);
+    if (facts && isCompliantVideo({ ...facts, bytes: file.size })) {
+      return {
+        blob: file,
+        extension: "mp4",
+        contentType: "video/mp4",
+        width: facts.width,
+        height: facts.height,
+      };
+    }
+  }
   try {
     return await encodeVideoWithWebCodecs(file, crop);
   } catch (err) {
@@ -310,7 +365,7 @@ export async function compressVideo(
         : file.name.toLowerCase().endsWith(".mov")
           ? "mov"
           : "mp4";
-      return { blob: file, extension, contentType: file.type || "video/mp4" };
+      return { blob: file, extension, contentType: file.type || "video/mp4", width: null, height: null };
     }
 
     await new Promise<void>((resolve, reject) => {
@@ -325,11 +380,18 @@ export async function compressVideo(
     canvas.height = height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Compression impossible.");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     const stream = canvas.captureStream(30);
     const recorder = new MediaRecorder(stream, {
       mimeType,
-      videoBitsPerSecond: bitrateFor(width, height),
+      videoBitsPerSecond: bitrateFor(
+        width,
+        height,
+        undefined,
+        Number.isFinite(video.duration) ? video.duration : undefined,
+      ),
     });
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => {
@@ -363,6 +425,8 @@ export async function compressVideo(
       blob: new Blob(parts, { type: mimeType }),
       extension: isWebm ? "webm" : "mp4",
       contentType: isWebm ? "video/webm" : "video/mp4",
+      width,
+      height,
     };
   } finally {
     video.pause();
@@ -375,9 +439,7 @@ export function isGif(file: File): boolean {
   return file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
 }
 
-type EncodedMedia =
-  | { mediaType: "video"; blob: Blob; extension: string; contentType: string }
-  | { mediaType: "image"; blob: Blob };
+type EncodedMedia = ({ mediaType: "video" } & EncodedVideo) | ({ mediaType: "image" } & EncodedImage);
 
 /**
  * Encode un GIF animé en vidéo WebM via WebCodecs (déterministe, frame par frame).
@@ -390,7 +452,7 @@ export async function encodeGifToVideo(file: File, crop?: CropSpec | null): Prom
       console.warn(
         `[article-image] encodeGifToVideo : vidéo anormalement petite (${encoded.blob.size} octets, seuil ${MIN_ENCODED_VIDEO_BYTES}) — repli sur convertGifToAnimatedWebp.`,
       );
-      return { mediaType: "image", blob: await convertGifToAnimatedWebp(file, crop) };
+      return { mediaType: "image", ...(await convertGifToAnimatedWebp(file, crop)) };
     }
     return { mediaType: "video", ...encoded };
   } catch (err) {
@@ -398,7 +460,7 @@ export async function encodeGifToVideo(file: File, crop?: CropSpec | null): Prom
       "[article-image] encodeGifToVideo a échoué (encodage GIF → vidéo WebCodecs) — repli sur convertGifToAnimatedWebp.",
       err,
     );
-    return { mediaType: "image", blob: await convertGifToAnimatedWebp(file, crop) };
+    return { mediaType: "image", ...(await convertGifToAnimatedWebp(file, crop)) };
   }
 }
 
@@ -424,9 +486,9 @@ export async function uploadArticleMedia(
   if (!kind) throw new Error("Format non accepté.");
 
   if (kind === "image") {
-    const blob = await convertToWebp(file);
+    const { blob, width, height } = await encodeStillImage(file);
     const url = await uploadBlob(blob, `${crypto.randomUUID()}.webp`, "image/webp");
-    return { url, mediaType: "image" };
+    return { url, mediaType: "image", width, height };
   }
 
   const encoded: EncodedMedia = isGif(file)
@@ -434,7 +496,7 @@ export async function uploadArticleMedia(
     : { mediaType: "video", ...(await compressVideo(file, crop)) };
   if (encoded.mediaType === "image") {
     const url = await uploadBlob(encoded.blob, `${crypto.randomUUID()}.webp`, "image/webp");
-    return { url, mediaType: "image" };
+    return { url, mediaType: "image", width: encoded.width, height: encoded.height };
   }
   if (encoded.blob.size > MAX_VIDEO_BYTES) {
     throw new Error(
@@ -446,5 +508,36 @@ export async function uploadArticleMedia(
     `${crypto.randomUUID()}.${encoded.extension}`,
     encoded.contentType,
   );
-  return { url, mediaType: "video" };
+  return { url, mediaType: "video", width: encoded.width, height: encoded.height };
+}
+
+/** Mesure un média déjà enregistré (rattrapage des dimensions manquantes). */
+export async function measureStoredMedia(
+  url: string,
+  kind: ArticleMediaKind,
+): Promise<{ width: number; height: number } | null> {
+  if (kind === "image" && !/\.(mp4|mov|webm)(\?|$)/i.test(url)) {
+    const bitmap = await createImageBitmap(await loadMediaBlob(url));
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close?.();
+    return size.width && size.height ? size : null;
+  }
+  const src = await resolveMediaUrl(url);
+  const video = document.createElement("video");
+  video.muted = true;
+  video.preload = "metadata";
+  try {
+    await new Promise<void>((resolve, reject) => {
+      video.onloadedmetadata = () => resolve();
+      video.onerror = () => reject(new Error("Vidéo illisible."));
+      video.src = src;
+    });
+    return video.videoWidth && video.videoHeight
+      ? { width: video.videoWidth, height: video.videoHeight }
+      : null;
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    releaseMediaUrl(src);
+  }
 }

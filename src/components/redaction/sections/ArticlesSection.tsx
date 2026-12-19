@@ -12,6 +12,7 @@ import {
   type ArticleMediaKind,
   type CropSpec,
   loadMediaBlob,
+  measureStoredMedia,
 } from "@/lib/article-image";
 const ImageCropDialog = lazy(() =>
   import("@/components/redaction/ImageCropDialog").then((m) => ({ default: m.ImageCropDialog })),
@@ -66,6 +67,9 @@ import { Req, normalizeDatawrapperUrl, normalizeSiteUrl, parseInstagramEmbed, pa
 
 /* ---------------- Articles ---------------- */
 
+/** Articles dont les dimensions ont déjà été mesurées (ou tentées) pendant cette session. */
+const measuredArticles = new Set<string>();
+
 const emptyArticle = {
   title: "",
   excerpt: "",
@@ -119,6 +123,43 @@ export function ArticlesSection() {
     load();
     loadOutlets();
   }, []);
+
+  // Rattrapage : dimensions manquantes des visuels publiés, mesurées une fois, en arrière-plan.
+  useEffect(() => {
+    if (!rows) return;
+    let cancelled = false;
+    void (async () => {
+      for (const row of rows) {
+        if (cancelled) return;
+        if (!row.is_published || !row.image_url || (row.image_width && row.image_height)) continue;
+        if (measuredArticles.has(row.id)) continue;
+        measuredArticles.add(row.id);
+        try {
+          const size = await measureStoredMedia(
+            row.image_url,
+            row.media_type === "video" ? "video" : "image",
+          );
+          if (!size) continue;
+          const { error } = await supabase
+            .from("articles")
+            .update({ image_width: size.width, image_height: size.height })
+            .eq("id", row.id);
+          if (error || cancelled) continue;
+          setRows(
+            (prev) =>
+              prev?.map((r) =>
+                r.id === row.id ? { ...r, image_width: size.width, image_height: size.height } : r,
+              ) ?? null,
+          );
+        } catch {
+          // Média illisible : l'affichage retombe sur ses dimensions naturelles.
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [rows]);
 
   const outletTitle = (slug: string) => outlets.find((o) => o.slug === slug)?.title ?? slug;
 
@@ -269,6 +310,11 @@ function ArticleForm({
       : { ...emptyArticle },
   );
   const previewUrl = useMediaUrl(form.image_url);
+  const [mediaSize, setMediaSize] = useState<{ width: number; height: number } | null>(
+    initial?.image_width && initial.image_height
+      ? { width: initial.image_width, height: initial.image_height }
+      : null,
+  );
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -283,8 +329,9 @@ function ArticleForm({
     setImageError(null);
     setUploading(true);
     try {
-      const { url, mediaType } = await uploadArticleMedia(file, crop);
+      const { url, mediaType, width, height } = await uploadArticleMedia(file, crop);
       setForm((f) => ({ ...f, image_url: url, media_type: mediaType }));
+      setMediaSize(width && height ? { width, height } : null);
     } catch (err) {
       setImageError(
         "Envoi impossible" + (err instanceof Error && err.message ? ` : ${err.message}` : "."),
@@ -310,6 +357,7 @@ function ArticleForm({
 
   function removeImage() {
     setForm((f) => ({ ...f, image_url: "", image_credit: "", image_alt: "", media_type: "image" }));
+    setMediaSize(null);
     setImageError(null);
   }
 
@@ -403,6 +451,8 @@ function ArticleForm({
       image_credit: form.image_url ? form.image_credit.trim() : null,
       image_alt: form.image_url ? form.image_alt.trim() || null : null,
       media_type: form.image_url ? form.media_type : "image",
+      image_width: form.image_url ? (mediaSize?.width ?? null) : null,
+      image_height: form.image_url ? (mediaSize?.height ?? null) : null,
     };
 
     const req = initial

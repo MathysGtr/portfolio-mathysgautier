@@ -23,7 +23,8 @@
 - Apply image indexing directives through the shared response helper, root metadata, robots.txt and static asset headers so pages remain searchable while their images are excluded.
 - Gate third-party previews through ExternalFrame with per-content activation; avoid page-level Instagram scripts to prevent connections before a visitor requests them.
 - Decode editorial entities as text at import/save time and remove only known tracking parameters; never use raw HTML to fix excerpts.
-- Cache only fingerprinted static assets immutably; media signing and private/API responses remain no-store so publication changes and revocation are respected.
+- Cache only fingerprinted static assets immutably; public media is `private, max-age=300` (browser only, publication re-checked on every server hit); media signing and private/API responses remain no-store.
+- Article media renders whole at its stored ratio (`image_width`/`image_height`, else natural size): no fixed aspect box or object-cover on article thumbnails; upload sizing, bitrate and byte budgets live in `lib/media-encode.ts`.
 - Serve public media by streaming the policy-checked authenticated storage endpoint without public signed redirects; each new request must respect publication withdrawal while preserving video ranges.
 - Resolve editorial previews with authenticated no-store downloads into local object URLs; revoke them on sign-out, disposal and interrupted downloads so drafts never receive reusable signed links.
 - Let dynamic route imports drive automatic production chunking rather than broad vendor chunks, which can pull editor/chart dependencies into initial preloads; keep public source maps disabled.

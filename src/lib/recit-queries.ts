@@ -21,7 +21,7 @@ export const recitChaptersQueryOptions = queryOptions({
     const [articlesRes, projectRes, entriesRes] = await Promise.all([
       supabase
         .from("articles")
-        .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type")
+        .select("id,title,excerpt,href,date,outlet,section,access,favorite,coauthor,image_url,image_credit,image_alt,media_type,image_width,image_height")
         .eq("is_published", true)
         .order("favorite", { ascending: false })
         .order("date", { ascending: false })

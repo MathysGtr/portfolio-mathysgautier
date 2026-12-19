@@ -40,6 +40,8 @@ export type Article = {
   image_credit: string | null;
   image_alt: string | null;
   media_type: string;
+  image_width: number | null;
+  image_height: number | null;
   created_at: string;
   updated_at: string;
 };
