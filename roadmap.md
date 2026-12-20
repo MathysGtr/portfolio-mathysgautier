@@ -46,7 +46,7 @@
 - [x] Vérifier la recherche et les statistiques sur ordinateur et mobile (session temporaire : séries à zéro ; échelle non nulle couverte par tests).
 
 ## Nouvel accueil éditorial
-- [x] Ajouter une sélection des coups de cœur du Parisien et un encart compact ouvert uniquement au clic.
+- [x] Ajouter une sélection d’articles du Parisien et un encart compact ouvert uniquement au clic.
 - [x] Conserver la présentation actuelle au défilement et les liens de navigation en haut de l’accueil.
 - [x] Respecter les couleurs et les polices existantes en clair et sombre ; vérifier ordinateur, mobile et clavier.
 

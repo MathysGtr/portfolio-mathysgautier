@@ -9,7 +9,7 @@ ROOT = Path("/tmp/browser/home-chapters")
 ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
 STORY_CODE = re.compile(r"components/story/|hooks/use-story|lib/story-|lib/recit-queries|routes/recit\.tsx\?tsr-split")
-LABELS = ["Ma sélection", "Datajournaliste en devenir", "À la une", "Portfolio", "Dataviz", "Parcours", "Contact"]
+LABELS = ["Ma sélection d’articles data.", "Datajournaliste en devenir", "À la une", "Portfolio", "Dataviz", "Parcours", "Contact"]
 
 
 async def refuse_cookies(page):

@@ -715,7 +715,7 @@ function ArticleForm({
                 checked={form.favorite}
                 onCheckedChange={(v) => setForm({ ...form, favorite: v })}
               />
-              <span className="text-sm">Coup de cœur</span>
+              <span className="text-sm">Sélection</span>
             </label>
             <label className="flex items-center gap-2">
               <Switch

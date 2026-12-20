@@ -79,8 +79,8 @@ export function ArticleCard({ a, isNew }: { a: Article; isNew?: boolean }) {
           <span className="flex items-center gap-2">
             {a.favorite && (
               <span
-                title="Coup de cœur"
-                aria-label="Coup de cœur"
+                title="Sélection"
+                aria-label="Sélection"
                 className="text-base leading-none text-red-600 transition-transform duration-300 group-hover:scale-110"
               >
                 ♥

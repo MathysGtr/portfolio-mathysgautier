@@ -356,7 +356,7 @@ function Portfolio() {
           "fav",
           <>
             <span className={hasFav ? "text-white" : "text-red-600"}>♥</span>
-            Coups de cœur
+            Ma sélection
           </>,
           "border-red-600 bg-red-600 text-white",
         )}
@@ -590,8 +590,8 @@ function Portfolio() {
                           <span>{ep.title}</span>
                           {ep.favorite && (
                             <span
-                              title="Coup de cœur"
-                              aria-label="Coup de cœur"
+                              title="Sélection"
+                              aria-label="Sélection"
                               className="text-base leading-none text-red-600"
                             >
                               ♥

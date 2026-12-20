@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUpRight, X } from "lucide-react";
@@ -6,19 +6,41 @@ import { supabase } from "@/integrations/supabase/client";
 import { recordContentView } from "@/lib/content-views";
 import { PortfolioLink } from "@/components/PortfolioLink";
 import { ARTICLE_IMAGE_SIZES } from "@/components/ArticleCard";
+import { EDITORIAL_TITLE } from "@/lib/home-meta";
+
+/** Nombre d'articles de la sélection (modifiable jusqu'à 8). */
+export const EDITORIAL_COUNT = 6;
+
+const ARTICLE_FIELDS =
+  "id,title,excerpt,href,date,access,coauthor,image_url,image_credit,image_alt,media_type,image_width,image_height";
 
 export const homeEditorialQueryOptions = queryOptions({
   queryKey: ["home-editorial-favorites"],
   queryFn: async () => {
     const { data, error } = await supabase
       .from("articles")
-      .select("id,title,excerpt,href,date,access,coauthor,image_url,image_credit,image_alt,media_type,image_width,image_height")
+      .select(ARTICLE_FIELDS)
       .eq("is_published", true)
       .eq("favorite", true)
       .eq("outlet", "parisien")
       .order("date", { ascending: false })
       .order("id", { ascending: true });
     if (error) throw error;
+    const articles = data ?? [];
+    // Sélection incomplète : les articles publiés les plus récents ayant une image la complètent.
+    let recent: typeof articles = [];
+    if (articles.length < EDITORIAL_COUNT) {
+      const { data: more, error: moreError } = await supabase
+        .from("articles")
+        .select(ARTICLE_FIELDS)
+        .eq("is_published", true)
+        .not("image_url", "is", null)
+        .order("date", { ascending: false })
+        .order("id", { ascending: true })
+        .limit(EDITORIAL_COUNT * 2 + articles.length);
+      if (moreError) throw moreError;
+      recent = more ?? [];
+    }
     // Couvertures des autres articles publiés : elles composent la vague d'ouverture.
     const { data: covers, error: coversError } = await supabase
       .from("articles")
@@ -29,7 +51,7 @@ export const homeEditorialQueryOptions = queryOptions({
       .order("id", { ascending: true })
       .limit(30);
     if (coversError) throw coversError;
-    return { articles: data ?? [], covers: covers ?? [] };
+    return { articles, recent, covers: covers ?? [] };
   },
 });
 
@@ -37,65 +59,112 @@ export const homeEditorialQueryOptions = queryOptions({
 let editorialIntroDone = false;
 
 const OPENING_MS = 5400;
+const OPENING_MS_PORTRAIT = 3600;
 const EASE_IN_OUT = "cubic-bezier(.65,0,.35,1)";
 const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
 
 /**
  * Ouverture façon Getty : le nom au centre, puis une vague de couvertures qui grandit
  * entre les mots du titre, se disperse, et dont les visuels retenus rejoignent leur place.
+ * Sur téléphone, la même séquence est composée à la verticale.
  */
 function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void) {
   const rect = stage.getBoundingClientRect();
+  const portrait = window.matchMedia("(max-width: 899px)").matches;
+  const duration = portrait ? OPENING_MS_PORTRAIT : OPENING_MS;
+  const viewWidth = document.documentElement.clientWidth;
+  const top = Math.max(rect.top, 0);
   // Le bandeau cookies de la première visite ne doit pas recouvrir l'ouverture.
   const banner = document
     .querySelector('[role="dialog"][aria-label="Préférences de cookies"]')
     ?.getBoundingClientRect();
-  const floor = banner && banner.top > rect.top + 200 ? banner.top : window.innerHeight;
-  const height = Math.max(220, Math.min(rect.height, floor - Math.max(rect.top, 0)));
-  const centerX = rect.left + rect.width / 2;
-  const centerY = rect.top + height / 2;
-  const waveWidth = Math.min(rect.width * 0.38, 440);
-  const thumb = waveWidth * 0.22;
-  const amplitude = waveWidth * 0.2;
-  const wordGap = waveWidth / 2 + thumb / 2 + 14;
-  opening.style.height = `${height}px`;
-  opening.style.setProperty("--tw", `${thumb}px`);
+  let floor = banner && banner.top > rect.top + 200 ? banner.top : window.innerHeight;
+  if (portrait) {
+    const dock = document.querySelector('nav[aria-label="Navigation principale"]')?.getBoundingClientRect();
+    if (dock && dock.height > 0 && dock.top > top + 200) floor = Math.min(floor, dock.top);
+  }
+  const height = Math.max(220, portrait ? floor - top : Math.min(rect.height, floor - top));
+  const centerX = portrait ? viewWidth / 2 : rect.left + rect.width / 2;
+  const centerY = (portrait ? top : rect.top) + height / 2;
+
+  // Paysage : vague horizontale entre les deux moitiés du titre. Portrait : vague verticale, titre empilé.
+  let waveLength: number, thumbWidth: number, thumbHeight: number, amplitude: number, wordGap: number;
+  let spreadX: number, spreadY: number;
+  if (portrait) {
+    const wordSize = Math.min(48, Math.max(32, viewWidth * 0.105));
+    // Hauteur disponible une fois les deux moitiés du titre placées (bandeau cookies compris).
+    const room = Math.max(60, height - 2 * (wordSize + 14) - 40);
+    thumbWidth = viewWidth * 0.24;
+    thumbHeight = Math.min(thumbWidth * 1.25, room * 0.45);
+    thumbWidth = thumbHeight * 0.8;
+    waveLength = Math.min(height * 0.46, room - thumbHeight);
+    amplitude = Math.min(viewWidth * 0.18, viewWidth / 2 - thumbWidth / 2 - 8);
+    wordGap = waveLength / 2 + thumbHeight / 2 + 14 + wordSize / 2;
+    spreadY = height * 0.36;
+    spreadX = Math.min(viewWidth * 0.26, spreadY * 0.6);
+    opening.style.top = `${-rect.top}px`;
+    opening.style.left = `${-rect.left}px`;
+    opening.style.width = `${viewWidth}px`;
+    opening.style.height = `${window.innerHeight}px`;
+    opening.style.setProperty("--cy", `${centerY}px`);
+  } else {
+    waveLength = Math.min(rect.width * 0.38, 440);
+    thumbWidth = waveLength * 0.22;
+    thumbHeight = thumbWidth * 0.625;
+    amplitude = waveLength * 0.2;
+    wordGap = waveLength / 2 + thumbWidth / 2 + 14;
+    spreadX = Math.min(rect.width * 0.36, height * 0.34);
+    spreadY = spreadX * 0.8;
+    opening.style.height = `${height}px`;
+  }
+  opening.style.setProperty("--tw", `${thumbWidth}px`);
+  opening.style.setProperty("--th", `${thumbHeight}px`);
 
   const ghosts = Array.from(opening.querySelectorAll<HTMLElement>(".editorial-opening-thumb"));
-  const cards = Array.from(stage.querySelectorAll<HTMLElement>(".editorial-gallery .editorial-image"));
+  // Positions réelles des cartes ; en portrait, seules celles du premier écran rejoignent la vague.
+  const cards = Array.from(stage.querySelectorAll<HTMLElement>(".editorial-gallery .editorial-image"))
+    .map((card) => ({ card, box: card.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && (!portrait || (box.top < window.innerHeight - 40 && box.bottom > top)));
   const total = ghosts.length + cards.length;
   const cardSlots = cards.map((_, k) =>
     cards.length > 1 ? Math.round((k * (total - 1)) / (cards.length - 1)) : Math.floor(total / 2),
   );
   const freeSlots = Array.from({ length: total }, (_, slot) => slot).filter((slot) => !cardSlots.includes(slot));
-  const spread = Math.min(rect.width * 0.36, height * 0.34);
   const at = (ms: number) => ms / OPENING_MS;
   const [growStart, growEnd, hold, scatter] = [at(1200), at(2800), at(3300), at(4100)];
-  const options = { duration: OPENING_MS, easing: "linear" } as const;
+  const options = { duration, easing: "linear" } as const;
   const animations: Animation[] = [];
 
   const path = (slot: number) => {
     const u = total > 1 ? slot / (total - 1) : 0.5;
     const angle = slot * 2.399963;
-    const radius = spread * Math.sqrt((slot + 0.5) / total);
+    const reach = Math.sqrt((slot + 0.5) / total);
+    const along = (u - 0.5) * waveLength;
+    const across = Math.sin(u * Math.PI * 2) * amplitude;
     return {
-      x: (u - 0.5) * waveWidth,
-      y: -Math.sin(u * Math.PI * 2) * amplitude,
-      sx: Math.cos(angle) * radius,
-      sy: Math.sin(angle) * radius * 0.8,
+      x: portrait ? across : along,
+      y: portrait ? along : -across,
+      sx: Math.cos(angle) * spreadX * reach,
+      sy: Math.sin(angle) * spreadY * reach,
     };
   };
-  const frames = (place: (x: number, y: number, scale: number) => string, slot: number, last: Keyframe): Keyframe[] => {
+  const frames = (
+    place: (x: number, y: number, scale: number) => string,
+    slot: number,
+    last: Keyframe,
+    clip?: string,
+  ): Keyframe[] => {
     const { x, y, sx, sy } = path(slot);
     const wave = (g: number) => place(x * g, y * g, g);
+    const clipped = clip ? { clipPath: clip } : {};
     return [
-      { offset: 0, opacity: 0, transform: wave(0.1) },
-      { offset: growStart, opacity: 0, transform: wave(0.1), easing: EASE_IN_OUT },
+      { offset: 0, opacity: 0, transform: wave(0.1), ...clipped },
+      { offset: growStart, opacity: 0, transform: wave(0.1), easing: EASE_IN_OUT, ...clipped },
       { offset: growStart + at(350), opacity: 1 },
-      { offset: growEnd, opacity: 1, transform: wave(1), easing: "linear" },
-      { offset: hold, opacity: 1, transform: wave(1.06), easing: EASE_IN_OUT },
-      { offset: scatter, opacity: 1, transform: place(sx, sy, 1.5), easing: EASE_OUT },
-      { offset: 1, ...last },
+      { offset: growEnd, opacity: 1, transform: wave(1), easing: "linear", ...clipped },
+      { offset: hold, opacity: 1, transform: wave(1.06), easing: EASE_IN_OUT, ...clipped },
+      { offset: scatter, opacity: 1, transform: place(sx, sy, portrait ? 1.25 : 1.5), easing: EASE_OUT, ...clipped },
+      { offset: 1, ...last, ...(clip ? { clipPath: "inset(0px 0px)" } : {}) },
     ];
   };
 
@@ -103,27 +172,35 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
     const slot = freeSlots[k] ?? k;
     const { sx, sy } = path(slot);
     const place = (x: number, y: number, scale: number) => `translate(${x}px, ${y}px) scale(${scale})`;
+    const away = portrait ? 1.35 : 1.9;
     ghost.style.zIndex = String(slot);
     animations.push(
-      ghost.animate(frames(place, slot, { opacity: 0, transform: place(sx * 1.9, sy * 1.9, 1.1) }), {
+      ghost.animate(frames(place, slot, { opacity: 0, transform: place(sx * away, sy * away, 1.1) }), {
         ...options,
         fill: "both",
       }),
     );
   });
-  cards.forEach((card, k) => {
-    const box = card.getBoundingClientRect();
-    if (!box.width) return;
-    const ratio = thumb / box.width;
+  cards.forEach(({ card, box }, k) => {
+    let ratio = thumbWidth / box.width;
+    let clip: string | undefined;
+    if (portrait) {
+      // La carte prend le format 4/5 de la vague, puis se découvre en rejoignant sa place.
+      const wide = box.width / box.height > thumbWidth / thumbHeight;
+      ratio = wide ? thumbHeight / box.height : thumbWidth / box.width;
+      const insetX = wide ? (box.width - (box.height * thumbWidth) / thumbHeight) / 2 : 0;
+      const insetY = wide ? 0 : (box.height - (box.width * thumbHeight) / thumbWidth) / 2;
+      clip = `inset(${insetY}px ${insetX}px)`;
+    }
     const dx = centerX - (box.left + box.width / 2);
     const dy = centerY - (box.top + box.height / 2);
     const place = (x: number, y: number, scale: number) =>
       `translate(${dx + x}px, ${dy + y}px) scale(${scale * ratio})`;
     animations.push(
-      card.animate(frames(place, cardSlots[k] ?? k, { opacity: 1, transform: "translate(0px, 0px) scale(1)" }), {
-        ...options,
-        fill: "backwards",
-      }),
+      card.animate(
+        frames(place, cardSlots[k] ?? k, { opacity: 1, transform: "translate(0px, 0px) scale(1)" }, clip),
+        { ...options, fill: "backwards" },
+      ),
     );
   });
 
@@ -146,7 +223,10 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
   }
   opening.querySelectorAll<HTMLElement>(".editorial-opening-word").forEach((word) => {
     const side = word.dataset["side"] === "left" ? -1 : 1;
-    const move = (g: number) => `translate(${side * wordGap * g}px, -50%)`;
+    const move = (g: number) =>
+      portrait
+        ? `translate(0px, calc(-50% + ${side * wordGap * g}px))`
+        : `translate(${side * wordGap * g}px, -50%)`;
     animations.push(
       word.animate(
         [
@@ -163,7 +243,7 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
     );
   });
   (stage.parentElement ?? stage)
-    .querySelectorAll<HTMLElement>(".editorial-intro, .editorial-label, .editorial-discover, .editorial-hint")
+    .querySelectorAll<HTMLElement>(".editorial-intro, .editorial-label, .editorial-discover")
     .forEach((element) => {
       animations.push(
         element.animate(
@@ -180,7 +260,7 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
   let cancelled = false;
   const timer = window.setTimeout(() => {
     if (!cancelled) onEnd();
-  }, OPENING_MS);
+  }, duration);
   return () => {
     cancelled = true;
     window.clearTimeout(timer);
@@ -191,7 +271,7 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
 /** titleAs : « p » sur /recit, où le seul h1 de la page doit précéder les h2. */
 export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" } = {}) {
   const {
-    data: { articles, covers },
+    data: { articles, recent, covers },
   } = useSuspenseQuery(homeEditorialQueryOptions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>(() =>
@@ -215,9 +295,15 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     article.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(article.image_url ?? "");
   const isVideoUrl = (cover: { image_url: string | null; media_type: string | null }) =>
     cover.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(cover.image_url ?? "");
-  const featured = [...articles]
+  const favorites = [...articles]
     .sort((a, b) => Number(!a.image_url || isVideoMedia(a)) - Number(!b.image_url || isVideoMedia(b)))
-    .slice(0, 4);
+    .slice(0, EDITORIAL_COUNT);
+  const featured = [
+    ...favorites,
+    ...recent.filter(
+      (article) => article.image_url && !isVideoMedia(article) && !favorites.some((favorite) => favorite.id === article.id),
+    ),
+  ].slice(0, EDITORIAL_COUNT);
   const selected = featured.find((article) => article.id === selectedId);
   const waveCovers = covers
     .filter((cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id))
@@ -256,7 +342,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     triggerRef.current?.focus({ preventScroll: true });
   };
 
-  if (articles.length === 0) return null;
+  if (featured.length === 0) return null;
 
   return (
     <section
@@ -271,15 +357,21 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
         }
       }}
     >
-      <div className="editorial-stage">
+      <div
+        className="editorial-stage"
+        style={{ "--editorial-rows": Math.ceil(featured.length / 2) } as CSSProperties}
+      >
         {intro === "play" && (
           <div ref={openingRef} className="editorial-opening" aria-hidden="true">
             <p className="editorial-opening-name">Mathys Gautier</p>
             <p className="editorial-opening-word" data-side="left">
-              Mes <span className="italic text-ocean">coups</span>
+              {EDITORIAL_TITLE.lead}
             </p>
             <p className="editorial-opening-word" data-side="right">
-              <span className="italic text-ocean">de cœur.</span>
+              {EDITORIAL_TITLE.elision}
+              <span className="italic text-ocean">
+                {EDITORIAL_TITLE.noun} {EDITORIAL_TITLE.tail}
+              </span>
             </p>
             {waveCovers.map((cover) => (
               <span key={cover.id} className="editorial-opening-thumb">
@@ -292,13 +384,17 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
           <p className="eyebrow text-ocean">Mathys Gautier</p>
           <Title id="editorial-title" className="editorial-title mt-5 font-display leading-[0.95] tracking-tight">
             <span className="editorial-title-mask">
+              <span className="editorial-title-line">{EDITORIAL_TITLE.lead} </span>
+            </span>
+            <span className="editorial-title-mask">
               <span className="editorial-title-line">
-                Quelques <span className="italic text-ocean">articles</span>
+                {EDITORIAL_TITLE.elision}
+                <span className="italic text-ocean">{EDITORIAL_TITLE.noun}</span>{" "}
               </span>
             </span>
             <span className="editorial-title-mask">
               <span className="editorial-title-line">
-                <span className="italic text-ocean">data.</span>
+                <span className="italic text-ocean">{EDITORIAL_TITLE.tail}</span>
               </span>
             </span>
           </Title>
@@ -309,7 +405,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
           </p>
         </div>
 
-        <ol className="editorial-gallery" aria-label="Reportages coups de cœur">
+        <ol className="editorial-gallery" aria-label="Ma sélection">
           {featured.map((article, index) => {
             const active = selectedId === article.id;
             const isVideo = isVideoMedia(article);
@@ -391,24 +487,15 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
         </div>
       </div>
 
-      {!selected && (
-        <p className="editorial-hint glass rounded-2xl px-4 py-3 text-[0.65rem] leading-relaxed text-muted-foreground">
-          <span className="mb-1 block font-mono uppercase tracking-[0.12em] text-ocean">La sélection</span>Cliquez sur
-          un reportage
-          <br />
-          pour en découvrir les détails.
-        </p>
-      )}
-
       {selected && (
         <aside
           id="editorial-cartel"
           aria-label="Article sélectionné"
-          className="editorial-cartel glass fixed right-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] left-4 z-[45] max-h-[55svh] overflow-y-auto rounded-2xl p-5 shadow-lg min-[900px]:absolute min-[900px]:right-6 min-[900px]:bottom-8 min-[900px]:left-auto min-[900px]:z-10 min-[900px]:max-h-[min(38rem,70svh)] min-[900px]:w-80"
+          className="editorial-cartel glass fixed right-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] left-4 z-[45] max-h-[55svh] overflow-y-auto rounded-2xl p-5 shadow-lg min-[900px]:right-6 min-[900px]:bottom-8 min-[900px]:left-auto min-[900px]:z-10 min-[900px]:max-h-[min(38rem,70svh)] min-[900px]:w-80"
         >
           <div className="flex items-center justify-between gap-3">
             <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ocean">
-              Le Parisien · Coup de cœur
+              Le Parisien · Sélection
             </p>
             <button
               type="button"

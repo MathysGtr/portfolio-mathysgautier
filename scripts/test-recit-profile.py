@@ -50,7 +50,7 @@ async def motion(browser, reference):
         image = page.locator(".story-root .editorial-image").first
         await expect(image).to_have_css("opacity", "1")
         chapter = "document.querySelector('#ouverture')"
-        await page.evaluate(SCROLL_TO, await page.evaluate(f"{chapter}.offsetHeight * 0.6"))
+        await page.evaluate(SCROLL_TO, await page.evaluate(f"{chapter}.getBoundingClientRect().bottom + scrollY - innerHeight * 0.5"))
         await page.wait_for_function(f"parseFloat({chapter}.style.getPropertyValue('--p-out')) > 0.3")
         assert float(await image.evaluate("(el) => getComputedStyle(el).opacity")) < 0.9
         assert (await image.evaluate("(el) => getComputedStyle(el).scale")) != "1"

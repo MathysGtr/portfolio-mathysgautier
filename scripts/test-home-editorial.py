@@ -5,6 +5,88 @@ from playwright.async_api import async_playwright, expect
 ROOT = Path("/tmp/browser/home-editorial")
 ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
+
+OVERLAPS = """() => {
+  const boxes = [...document.querySelectorAll('.editorial-artwork')].map((el) => el.getBoundingClientRect());
+  const intro = document.querySelector('.editorial-intro').getBoundingClientRect();
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const pairs = [];
+  boxes.forEach((a, i) => {
+    if (hit(a, intro)) pairs.push([i, 'intro']);
+    boxes.forEach((b, j) => { if (j > i && hit(a, b)) pairs.push([i, j]); });
+  });
+  return { count: boxes.length, pairs, scroll: getComputedStyle(document.querySelector('.editorial-scene')).getPropertyValue('--editorial-scroll') };
+}"""
+
+async def layout(browser):
+ # E5 : grille d'au moins six articles, sans aucune superposition, au repos et parallaxe engagée.
+ for width, height in [(1280, 900), (1440, 900), (1920, 1080)]:
+  context = await browser.new_context(viewport={"width": width, "height": height})
+  page = await context.new_page()
+  try:
+   await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+   await page.get_by_role('button',name='Refuser',exact=True).click()
+   await expect(page.locator('.editorial-scene')).to_have_attribute('data-intro','ready')
+   await expect(page.locator('.editorial-hint')).to_have_count(0)
+   rest = await page.evaluate(OVERLAPS)
+   assert rest['count'] >= 6, rest
+   assert not rest['pairs'], f"{width}: overlap at rest {rest['pairs']}"
+   await page.evaluate("window.scrollTo({top: 600, behavior: 'instant'})")
+   await page.wait_for_function("parseFloat(getComputedStyle(document.querySelector('.editorial-scene')).getPropertyValue('--editorial-scroll')) > 30")
+   moved = await page.evaluate(OVERLAPS)
+   assert not moved['pairs'], f"{width}: overlap after scrolling {moved['pairs']}"
+   assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth'), 'horizontal overflow'
+   await page.screenshot(path=str(ROOT/f"grid-{width}.png"))
+   print(f"{width}: {rest['count']} articles, no overlap at rest or with parallax {moved['scroll']} OK")
+  finally: await context.close()
+
+HOLD = """() => {
+  const thumb = document.querySelector('.editorial-opening-thumb');
+  const animation = thumb && thumb.getAnimations()[0];
+  if (!animation || animation.effect.getComputedTiming().progress < 0.55) return false;
+  const box = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height, opacity: getComputedStyle(el).opacity, text: el.textContent }; };
+  const banner = document.querySelector('[role="dialog"][aria-label="Préférences de cookies"]');
+  return {
+    words: [...document.querySelectorAll('.editorial-opening-word')].map(box),
+    thumbs: [...document.querySelectorAll('.editorial-opening-thumb')].map(box),
+    floor: banner ? banner.getBoundingClientRect().top : innerHeight,
+    duration: animation.effect.getComputedTiming().duration,
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  };
+}"""
+
+async def portrait_opening(browser):
+ # E5 : ouverture verticale sur téléphone, avec et sans bandeau cookies.
+ for width, height in [(390, 844), (360, 740), (430, 932)]:
+  for refuse in (False, True):
+   context = await browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
+   page = await context.new_page()
+   try:
+    if refuse:
+     await page.add_init_script("try { localStorage.setItem('mg-cookie-consent', JSON.stringify({necessary: true, analytics: false, date: new Date().toISOString(), version: 1})) } catch (e) {}")
+    await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+    await expect(page.locator('.editorial-scene')).to_have_attribute('data-intro','play')
+    state = await (await page.wait_for_function(HOLD)).json_value()
+    await page.screenshot(path=str(ROOT/f"portrait-{width}-{refuse}.png"))
+    assert state['duration'] == 3600, state['duration']
+    assert [w['text'].replace('\n','').strip() for w in state['words']] == ['Ma sélection', 'd’articles data.'], state['words']
+    for word in state['words']:
+     assert word['opacity'] == '1', word
+     assert word['left'] >= 0 and word['right'] <= width and word['top'] >= 0 and word['bottom'] <= state['floor'], f"{width}: title half cut {word} floor {state['floor']}"
+    assert state['words'][0]['bottom'] <= min(t['top'] for t in state['thumbs']) + 1, 'first half must sit above the wave'
+    assert state['words'][1]['top'] >= max(t['bottom'] for t in state['thumbs']) - 1, 'second half must sit below the wave'
+    for thumb in state['thumbs']:
+     assert thumb['height'] > thumb['width'], f"wave thumbnail must be portrait {thumb}"
+    assert not state['overflow'], 'horizontal overflow during the opening'
+    await expect(page.locator('.editorial-scene')).to_have_attribute('data-intro','ready')
+    assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth'), 'horizontal overflow'
+    assert await page.locator('.editorial-artwork').count() >= 6
+    print(f"{width}x{height} banner={not refuse}: vertical opening, both title halves whole, portrait thumbnails, no overflow OK")
+   except Exception:
+    await page.screenshot(path=str(ROOT/f"failure-portrait-{width}.png"))
+    raise
+   finally: await context.close()
+
 async def main():
  async with async_playwright() as p:
   browser = await p.chromium.launch(headless=True)
@@ -18,12 +100,12 @@ async def main():
     await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
     await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
     await page.get_by_role('button',name='Refuser',exact=True).click()
-    await expect(page.get_by_role('heading',name='Ma sélection',exact=True)).to_be_visible()
+    await expect(page.get_by_role('heading',name='Ma sélection d’articles data.',exact=True)).to_be_visible()
     cartel=page.get_by_role('complementary',name='Article sélectionné',exact=True)
     await expect(cartel).to_have_count(0)
     buttons=page.get_by_role('button',name='Découvrir :')
     count=await buttons.count()
-    assert count == 4, f"expected four visual reports, got {count}"
+    assert count >= 6, f"expected at least six visual reports, got {count}"
     first=buttons.first
     name=await first.get_attribute('aria-label')
     title=name.removeprefix('Découvrir : ')
@@ -34,11 +116,11 @@ async def main():
      opening=page.locator('.editorial-opening')
      await expect(opening.get_by_text('Mathys Gautier',exact=True)).to_have_count(1)
      thumbs=await opening.locator('.editorial-opening-thumb').count()
-     assert thumbs + 4 >= 7, f"wave needs at least seven covers, got {thumbs + 4}"
+     assert thumbs + count >= 7, f"wave needs at least seven covers, got {thumbs + count}"
      assert await first.locator('.editorial-image').evaluate("image => image.getAnimations().length === 1")
-     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].currentTime > 2900")
+     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].effect.getComputedTiming().progress > 0.54")
      await page.screenshot(path=str(ROOT/f"wave-{width}.png"))
-     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].currentTime > 4100")
+     await page.wait_for_function("document.querySelector('.editorial-opening-thumb').getAnimations()[0].effect.getComputedTiming().progress > 0.76")
      await page.screenshot(path=str(ROOT/f"scatter-{width}.png"))
     await expect(scene).to_have_attribute('data-intro','ready')
     await expect(page.locator('.editorial-opening')).to_have_count(0)
@@ -142,7 +224,7 @@ async def main():
      # Le routeur peut conserver le même nœud : son animation finie ne repart pas.
      assert await returned_scene.evaluate("scene => scene.__introNode === 'preserved'")
      assert await returned_scene.locator('.editorial-image').first.evaluate("image => image.getAnimations().length === 0")
-    await expect(page.get_by_role('heading',name='Ma sélection',exact=True)).to_be_visible()
+    await expect(page.get_by_role('heading',name='Ma sélection d’articles data.',exact=True)).to_be_visible()
     overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')
     assert not overflow, 'horizontal overflow'
     assert not errors, errors
@@ -152,5 +234,7 @@ async def main():
     await page.screenshot(path=str(ROOT/f'failure-{width}.png'))
     raise
    finally: await context.close()
+  await layout(browser)
+  await portrait_opening(browser)
   await browser.close()
 asyncio.run(main())
