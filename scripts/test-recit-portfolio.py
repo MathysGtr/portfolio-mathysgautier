@@ -1,4 +1,4 @@
-"""Chapitres « à la une » et « portfolio » de /recit, et données légères des chapitres suivants."""
+"""Chapitre « portfolio » de /recit, absence de « à la une », et données légères des chapitres suivants."""
 import asyncio
 import re
 from pathlib import Path
@@ -29,31 +29,27 @@ async def reference(browser):
     context = await browser.new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     page, _ = await open_page(context, "/")
     home = await page.evaluate("""() => ({
-      highlights: document.querySelector('[aria-labelledby="highlights-title"]').textContent,
       link: document.querySelector('.editorial-discover a[href="/portfolio"]').textContent,
     })""")
     await page.close()
     page, _ = await open_page(context, "/portfolio")
     cover = await page.evaluate("document.querySelector('main h1').parentElement.parentElement.textContent")
+    await page.close()
+    page, _ = await open_page(context, "/parcours")
+    # Ordre de la page Parcours pour les quatre catégories reprises par le récit.
+    roles = await page.evaluate("['journalisme', 'autres', 'engagements', 'formations'].flatMap((id) => [...document.querySelectorAll(`#${id} h4`)].map((h) => h.textContent))")
     await context.close()
-    return {**home, "cover": cover}
+    return {**home, "cover": cover, "roles": roles}
 
 
 async def desktop(browser, ref):
     context = await browser.new_context(viewport={"width": 1280, "height": 800})
     page, errors = await open_page(context, "/recit")
     try:
-        # À la une : HomeHighlights inchangé, filet et lettrine en pur CSS, entrée propre à chaque article.
-        une = page.locator("#a-la-une")
-        assert await une.locator('[aria-labelledby="highlights-title"]').text_content() == ref["highlights"]
-        article = une.locator("article").first
-        await expect(article).to_have_attribute("data-in", "false")
-        assert (await article.evaluate("(el) => getComputedStyle(el, '::before').width")) == "1px"
-        assert (await une.locator("article > p").first.evaluate("(el) => getComputedStyle(el, '::first-letter').float")) == "left"
-        await article.evaluate("(el) => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
-        await expect(article).to_have_attribute("data-in", "true")
-        await expect(une.locator("figure > div").first).to_have_css("clip-path", re.compile(r"^inset\(0(px)? round"))
-        await page.screenshot(path=str(ROOT / "une-1280.png"))
+        # « À la une » et le portrait ne font plus partie du récit.
+        await expect(page.locator("#a-la-une")).to_have_count(0)
+        await expect(page.locator('.story-root [aria-labelledby="highlights-title"]')).to_have_count(0)
+        await expect(page.locator(".story-chapter")).to_have_count(6)
 
         # Portfolio : couverture existante, cinq fiches ArticleCard sans texte ajouté, lien existant.
         chapter = page.locator("#portfolio")
@@ -87,14 +83,12 @@ async def desktop(browser, ref):
         assert await link.text_content() == ref["link"]
         await expect(link.locator("svg")).to_have_count(1)
 
-        # Chapitres suivants : un projet, six jalons triés par année croissante (l'année n'est pas affichée à part).
+        # Chapitres suivants : un projet ; les entrées publiées du parcours, dans l'ordre de la page Parcours.
         await expect(page.locator("#dataviz h2.font-serif")).to_have_count(1)
-        periods = await page.evaluate("[...document.querySelectorAll('#parcours ol > li > div:first-of-type > p')].map((p) => p.textContent)")
-        assert len(periods) == 6, periods
-        years = [int(YEAR.search(period).group(1)) for period in periods]
-        assert years == sorted(years), periods
+        roles = await page.evaluate("[...document.querySelectorAll('#parcours .story-career-list > li h4')].map((h) => h.textContent)")
+        assert roles == ref["roles"], (roles, ref["roles"])
         assert not errors, errors
-        print("1280 motion: highlights unchanged, rule and drop cap, cover, 5-card stack, cover progress, link, 1 project, 6 sorted entries OK")
+        print("1280 motion: cover, no highlights chapter, cover, 5-card stack, cover progress, link, 1 project, CV entries in page order OK")
     except Exception:
         await page.screenshot(path=str(ROOT / "failure-1280.png"))
         raise

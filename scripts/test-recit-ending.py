@@ -34,6 +34,10 @@ async def reference(browser):
     await expect(page.locator("main h1")).to_be_visible()
     ref["contact_title"] = await page.locator("main h1").text_content()
     ref["topics"] = await page.locator("main h2 + ul").text_content()
+    await page.goto(BASE + "/parcours", wait_until="domcontentloaded")
+    await expect(page.locator("main h1")).to_be_visible()
+    ref["labels"] = [await page.locator(f"#{slug} > h2").text_content() for slug in ["journalisme", "autres", "engagements", "formations"]]
+    ref["counts"] = [await page.locator(f"#{slug} h4").count() for slug in ["journalisme", "autres", "engagements", "formations"]]
     await context.close()
     return ref
 
@@ -74,26 +78,84 @@ async def desktop(browser, ref):
         assert (await link.text_content()).strip() == ref["dataviz"]
         await expect(link.locator("svg")).to_have_count(1)
 
-        # Parcours : six cartes existantes, courbe mesurée, un point par entrée, aucune année ajoutée.
+        # Parcours : expériences (trois sous-parties) puis formations, libellés et cartes de la page Parcours.
         career = page.locator(".story-career")
+        blocks = career.locator(".story-career-block")
+        await expect(blocks).to_have_count(2)
+        assert [await blocks.nth(i).get_attribute("data-block") for i in range(2)] == ["experiences", "formations"]
+        titles = career.locator("h3.story-career-title")
+        assert [await titles.nth(i).text_content() for i in range(await titles.count())] == ref["labels"]
+        await expect(blocks.nth(0).locator("h3")).to_have_count(3)
+        await expect(blocks.nth(1).locator("h3")).to_have_count(1)
+        lists = career.locator(".story-career-list")
+        assert [await lists.nth(i).locator("> li").count() for i in range(4)] == ref["counts"]
         cards = career.locator(".story-career-list > li")
-        await expect(cards).to_have_count(6)
-        curve = career.locator(".story-career-curve")
-        await expect(curve).to_have_attribute("aria-hidden", "true")
-        assert (await curve.text_content()) == ""
-        await expect(curve.locator(".story-career-dot")).to_have_count(6)
-        assert float(await curve.locator("svg").evaluate("(el) => el.style.getPropertyValue('--len')")) > 100
-        list_text = await career.locator(".story-career-list").text_content()
-        assert list_text == "".join([await cards.nth(i).text_content() for i in range(6)]), "text added to the timeline"
+        total = sum(ref["counts"])
+        await expect(cards).to_have_count(total)
+        # Aucun texte ajouté : le bloc ne contient que ses libellés et ses cartes.
+        expected = ""
+        for index in range(4):
+            expected += ref["labels"][index] + await lists.nth(index).text_content()
+        assert (await blocks.nth(0).text_content()) + (await blocks.nth(1).text_content()) == expected, "text added to the CV"
+        # Un seul style de frise : un fil par bloc, sans texte, visible à toutes les largeurs ; plus de courbe.
+        await expect(page.locator(".story-career-curve")).to_have_count(0)
+        threads = career.locator(".story-career-thread")
+        await expect(threads).to_have_count(2)
+        for index in range(2):
+            await expect(threads.nth(index)).to_be_visible()
+            await expect(threads.nth(index)).to_have_attribute("aria-hidden", "true")
+            assert (await threads.nth(index).text_content()) == ""
+            assert await blocks.nth(index).evaluate("(el) => Math.abs(el.querySelector('.story-career-thread').getBoundingClientRect().height - el.getBoundingClientRect().height) < 1")
+            await expect(threads.nth(index).locator("svg")).to_have_attribute("viewBox", "0 0 16 1000")
+            await expect(threads.nth(index).locator("svg")).to_have_attribute("preserveAspectRatio", "none")
+        # Teinte propre à chaque bloc, liste centrée de 48rem au plus, filet et respiration de 30svh entre les blocs.
+        accents = [await blocks.nth(i).evaluate("(el) => getComputedStyle(el.querySelector('.story-career-line')).stroke") for i in range(2)]
+        assert accents[0] != accents[1], accents
+        assert [await blocks.nth(i).evaluate("(el) => getComputedStyle(el.querySelector('.story-career-list > li')).borderLeftColor") for i in range(2)] == accents
+        assert [await blocks.nth(i).evaluate("(el) => getComputedStyle(el.querySelector('.story-career-list > li > span')).backgroundColor") for i in range(2)] == accents
+        box = await blocks.nth(0).bounding_box()
+        assert box["width"] == 768 and abs(box["x"] + box["width"] / 2 - 640) < 1, box
+        gap = await page.evaluate("(() => { const b = document.querySelectorAll('.story-career-block'); return b[1].getBoundingClientRect().top - b[0].getBoundingClientRect().bottom; })()")
+        assert abs(gap - 800 * 0.3) < 1, gap
+        await expect(career.locator(".story-career-gap .story-rule")).to_have_count(1)
+        # Le fil suit le défilement du bloc : 0 quand son haut atteint 60 % de l'écran, 1 quand son bas l'atteint.
+        first = blocks.nth(0)
+        top = await first.evaluate("(el) => el.getBoundingClientRect().top + scrollY")
+        height = await first.evaluate("(el) => el.offsetHeight")
+        P = "(el) => parseFloat(el.style.getPropertyValue('--p'))"
+        await page.evaluate(SCROLL_TO, top - 800 * 0.6 - 2)
+        await page.wait_for_function("parseFloat(document.querySelector('.story-career-block').style.getPropertyValue('--p')) === 0")
+        assert await first.locator(".story-career-line").evaluate("(el) => parseFloat(getComputedStyle(el).strokeDashoffset.replace(/[^0-9.]/g, ''))") == 1
+        # Lecture continue jusqu'à la moitié du bloc, pour que chaque carte croisée soit entrée.
+        position = top - 800 * 0.6
+        while position < top - 800 * 0.6 + height * 0.5:
+            await page.evaluate(SCROLL_TO, position)
+            await page.evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            position += 300
+        await page.evaluate(SCROLL_TO, top - 800 * 0.6 + height * 0.5)
+        await page.wait_for_function("Math.abs(parseFloat(document.querySelector('.story-career-block').style.getPropertyValue('--p')) - 0.5) < 0.01")
+        # Tête lumineuse au bout du tracé ; cartes éclairées jusqu'au point atteint, à 45 % au-delà.
+        head = await first.evaluate("(el) => { const h = el.querySelector('.story-career-head').getBoundingClientRect(); return (h.top + h.height / 2 - el.getBoundingClientRect().top) / el.offsetHeight; }")
+        assert abs(head - 0.5) < 0.02, head
+        await expect(first.locator(".story-career-head .story-ping")).to_have_count(1)
+        state = await first.evaluate("(el) => [...el.querySelectorAll('.story-career-list > li')].map((li) => ({ t: parseFloat(li.style.getPropertyValue('--t')), opacity: getComputedStyle(li).opacity, dot: (li.firstElementChild.getBoundingClientRect().top + 4 - el.getBoundingClientRect().top) / el.offsetHeight }))")
+        # Une carte pas encore entrée est décalée de 24 px : la mesure tolère ce décalage.
+        assert all(abs(item["t"] - item["dot"]) < 0.015 for item in state), state
+        assert any(item["t"] <= 0.5 for item in state) and any(item["t"] > 0.5 for item in state), state
+        for index, item in enumerate(state):
+            card = first.locator(".story-career-list > li").nth(index)
+            if item["t"] > 0.5:
+                # Carte entrée à l'écran que le fil n'a pas encore atteinte.
+                await card.evaluate("(el) => el.setAttribute('data-in', 'true')")
+            await expect(card).to_have_css("opacity", "1" if item["t"] <= 0.5 else "0.45")
+        await page.evaluate(SCROLL_TO, top - 800 * 0.6 + height + 2)
+        await page.wait_for_function("parseFloat(document.querySelector('.story-career-block').style.getPropertyValue('--p')) === 1")
+        assert await first.locator(".story-career-line").evaluate("(el) => parseFloat(getComputedStyle(el).strokeDashoffset.replace(/[^0-9.]/g, ''))") == 0
+        # La carte au milieu de l'écran est la seule marquée : son point pulse.
         await cards.nth(2).evaluate("(el) => el.scrollIntoView({ behavior: 'instant', block: 'center' })")
         await expect(cards.nth(2)).to_have_attribute("data-active", "")
-        await expect(career.locator("[data-active]")).to_have_count(2)
-        await expect(curve.locator(".story-career-dot").nth(2)).to_have_attribute("data-active", "")
-        await expect(cards.nth(2)).to_have_css("opacity", "1")
-        await expect(cards.nth(1)).to_have_css("opacity", "0.45")
-        await expect(curve).to_have_css("position", "sticky")
-        progress = float(await career.evaluate("(el) => el.style.getPropertyValue('--p')"))
-        assert 0.2 < progress < 0.8, progress
+        await expect(career.locator("[data-active]")).to_have_count(1)
+        assert (await cards.nth(2).evaluate("(el) => getComputedStyle(el.firstElementChild, '::after').animationName")) == "story-ping"
         await page.screenshot(path=str(ROOT / "career-1280.png"))
         end = page.locator('#parcours a[href="/parcours"]').last
         assert await end.text_content() == ref["parcours"]
@@ -112,7 +174,7 @@ async def desktop(browser, ref):
         await expect(cta.locator("svg")).to_have_count(1)
         await page.screenshot(path=str(ROOT / "contact-1280.png"))
         assert not errors, errors
-        print("1280 motion: dot phases, no iframe, project reveal, career curve and active card, contact texts and links OK")
+        print("1280 motion: dot phases, no iframe, project reveal, two CV blocks, thread progress, lit cards, active card, contact texts and links OK")
     except Exception:
         await page.screenshot(path=str(ROOT / "failure-1280.png"))
         raise
@@ -129,8 +191,21 @@ async def mobile(browser, reduced):
     try:
         await expect(page.locator('#dataviz .story-dots[data-size="s"] .story-dot')).to_have_count(40)
         await expect(page.locator('#dataviz .story-dots[data-size="l"]')).to_be_hidden()
-        await expect(page.locator(".story-career-curve")).to_be_hidden()
-        await expect(page.locator(".story-career-rail")).to_be_visible()
+        # Même frise que sur ordinateur : un fil par bloc, mêmes valeurs de progression.
+        await expect(page.locator(".story-career-curve")).to_have_count(0)
+        await expect(page.locator(".story-career-thread")).to_have_count(2)
+        block = page.locator(".story-career-block").first
+        top = await block.evaluate("(el) => el.getBoundingClientRect().top + scrollY")
+        height = await block.evaluate("(el) => el.offsetHeight")
+        await page.evaluate(SCROLL_TO, top - 844 * 0.6 + height * 0.5)
+        await expect(page.locator(".story-career-thread").first).to_be_visible()
+        if reduced:
+            await page.wait_for_function("parseFloat(document.querySelector('.story-career-block').style.getPropertyValue('--p')) === 1")
+            await expect(block.locator(".story-career-head")).to_be_hidden()
+            await expect(block.locator(".story-career-list > li").last).to_have_css("opacity", "1")
+        else:
+            await page.wait_for_function("Math.abs(parseFloat(document.querySelector('.story-career-block').style.getPropertyValue('--p')) - 0.5) < 0.01")
+        await page.screenshot(path=str(ROOT / f"career-390-{'reduced' if reduced else 'motion'}.png"))
         pin = page.locator(".story-dataviz-pin")
         await pin.evaluate("(el) => el.scrollIntoView({ behavior: 'instant' })")
         if reduced:

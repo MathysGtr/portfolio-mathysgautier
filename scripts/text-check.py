@@ -3,6 +3,8 @@
 Corpus: body textContent of /, /portfolio, /dataviz, /parcours and /contact
 (cookie banner refused), folded lists read both folded and unfolded. Target: /recit in reduced motion, fully scrolled.
 Whitespace (non-breaking included) is removed on both sides before comparing.
+Exempt, marked data-text-exempt: the view selector, the Venn scene labels and the back-to-top button.
+The exempt list is closed: any other marked element, or any other text in one, fails the check.
 """
 import asyncio
 import re
@@ -33,6 +35,21 @@ SCROLL_ALL = """async () => {
   window.scrollTo(0, document.documentElement.scrollHeight);
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 }"""
+
+# Every text allowed under data-text-exempt on /recit, whatever its tag (labels and aria-labels).
+EXEMPT_ALLOWED = {
+    "Onglets", "Scrollytelling", "Vue",
+    "Sciences sociales", "Mathématiques", "Datajournalisme", "Investigation", "OSINT", "Analyse de données",
+    "Double diplôme en sciences sociales et en mathématiques, spécialisation en datajournalisme",
+    "Remonter en haut de la page",
+}
+EXEMPT = """() => [...document.querySelectorAll('[data-text-exempt]')].flatMap((root) => {
+  const texts = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) texts.push(walker.currentNode.textContent.trim());
+  for (const el of [root, ...root.querySelectorAll('[aria-label]')]) texts.push((el.getAttribute('aria-label') || '').trim());
+  return texts.filter(Boolean);
+})"""
 
 COLLECT = """(selector) => [...document.querySelectorAll(selector)]
   .filter((el) => !el.closest('[data-text-exempt]') && !el.closest('iframe'))
@@ -83,6 +100,7 @@ async def main():
         await open_page(page, TARGET)
         await page.evaluate(SCROLL_ALL)
         items = await page.evaluate(COLLECT, SELECTOR)
+        exempt = await page.evaluate(EXEMPT)
         await browser.close()
 
     missing = []
@@ -91,6 +109,10 @@ async def main():
         if text and text not in corpus:
             missing.append(item)
 
+    unknown = sorted({text for text in exempt if text not in EXEMPT_ALLOWED})
+    if unknown:
+        print(f"ÉCHEC : texte(s) exempté(s) hors de la liste autorisée : {unknown}")
+        sys.exit(1)
     if missing:
         print(f"ÉCHEC : {len(missing)} texte(s) de {TARGET} absent(s) du site existant")
         for item in missing:

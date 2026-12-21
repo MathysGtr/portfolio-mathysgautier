@@ -3,7 +3,6 @@ import {
   ProfileActions,
   ProfileEyebrow,
   ProfileIntro,
-  ProfilePortrait,
   ProfileStats,
   ProfileTitle,
 } from "@/components/HomeProfile";
@@ -16,8 +15,9 @@ import { segmentsAfter } from "@/lib/story-phrases";
 import type { Phase } from "@/lib/story-progress";
 
 /* Chapitre « profil » du récit : les pièces de HomeProfile, recomposées en trois écrans.
-   Aucun texte n'est écrit ici : les chaînes ci-dessous ne servent qu'à retrouver des
-   passages du paragraphe existant, jamais à les afficher. */
+   Les chaînes SEGMENT_ENDS et HIGHLIGHTS ne servent qu'à retrouver des passages du paragraphe
+   existant, jamais à les afficher. Seuls textes écrits ici : les libellés de la scène des
+   cercles (VENN_*), exception voulue à la règle de texte. */
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
 
@@ -54,6 +54,13 @@ const HIGHLIGHTS = [
   { find: "l’analyse de données", k: 4, order: 2 },
 ] as const;
 const HIGHLIGHT_KEYS = HIGHLIGHTS.map((highlight) => highlight.find);
+/* The Venn scene: the only labels of the story that are not copied from the site. */
+const VENN_LABEL = "Double diplôme en sciences sociales et en mathématiques, spécialisation en datajournalisme";
+const VENN_PILLS = [
+  { label: "Investigation", x: 1.5, y: -0.14 },
+  { label: "OSINT", x: 0.86, y: 2.14 },
+  { label: "Analyse de données", x: 2.08, y: 2.14 },
+] as const;
 const PIN_PHASES: Phase[] = [
   [0, 0.35],
   [0.35, 0.7],
@@ -83,13 +90,24 @@ function ProfilePin() {
   return (
     <div ref={ref} className="story-profile-pin">
       <div className="story-pin">
-        <div className="story-venn story-ambient" aria-hidden="true">
-          <span className="story-venn-a" />
+        <div className="story-venn story-ambient" role="img" aria-label={VENN_LABEL} data-text-exempt="">
+          <span className="story-venn-a">
+            <span className="story-venn-label">Sciences sociales</span>
+          </span>
           <span className="story-venn-b">
             <span className="story-venn-fill" />
+            <span className="story-venn-label">Mathématiques</span>
           </span>
+          <span className="story-venn-core">
+            <span className="story-venn-word">Datajournalisme</span>
+          </span>
+          {VENN_PILLS.map((pill, index) => (
+            <span key={pill.label} className="story-venn-pill" style={vars({ "--px": pill.x, "--py": pill.y, "--j": index })}>
+              <span className="story-venn-chip story-ambient">{pill.label}</span>
+            </span>
+          ))}
         </div>
-        <div className="story-profile-intro relative mx-auto flex h-full max-w-6xl items-start px-6 pt-28 lg:items-center lg:pt-0">
+        <div className="story-profile-intro relative mx-auto flex h-full max-w-6xl items-start px-6 lg:items-center">
           <ProfileIntro render={renderIntro} />
         </div>
       </div>
@@ -102,20 +120,11 @@ export function ProfileStory() {
     <>
       <StoryScreen className="story-profile-a relative overflow-hidden">
         <ProfileLens />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-16 sm:py-24 lg:min-h-svh lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-          <div className="flex flex-col justify-center">
-            <div className="story-rise">
-              <ProfileEyebrow />
-            </div>
-            <ProfileTitle wrap={splitTitle} />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24 lg:min-h-svh">
+          <div className="story-rise">
+            <ProfileEyebrow />
           </div>
-          <div className="story-portrait-shift">
-            <div className="story-clip story-portrait">
-              <div className="story-breathe story-ambient">
-                <ProfilePortrait />
-              </div>
-            </div>
-          </div>
+          <ProfileTitle wrap={splitTitle} />
         </div>
       </StoryScreen>
 

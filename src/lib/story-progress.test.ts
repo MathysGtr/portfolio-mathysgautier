@@ -1,14 +1,15 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { centerProgress, chapterProgress, isFarAway, pinProgress, smoothstep, stackCover } from "./story-progress";
+import { anchorProgress, chapterProgress, isFarAway, pinProgress, smoothstep, stackCover } from "./story-progress";
 
 describe("story scroll progress", () => {
-  it("follows the middle of the screen through a block", () => {
-    assert.equal(centerProgress(400, 1000, 800), 0);
-    assert.equal(centerProgress(600, 1000, 800), 0);
-    assert.equal(centerProgress(-100, 1000, 800), 0.5);
-    assert.equal(centerProgress(-600, 1000, 800), 1);
-    assert.equal(centerProgress(-900, 1000, 800), 1);
+  it("draws the thread from 60 % of the screen: 0 at the top of the block, 1 at its bottom", () => {
+    assert.equal(anchorProgress(480, 1000, 800), 0);
+    assert.equal(anchorProgress(700, 1000, 800), 0);
+    assert.equal(anchorProgress(-20, 1000, 800), 0.5);
+    assert.equal(anchorProgress(-520, 1000, 800), 1);
+    assert.equal(anchorProgress(-900, 1000, 800), 1);
+    assert.equal(anchorProgress(-100, 1000, 800, 0.5), 0.5);
   });
 
   it("measures how much of a stacked card the next one covers", () => {

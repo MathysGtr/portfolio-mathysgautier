@@ -9,7 +9,8 @@ ROOT = Path("/tmp/browser/home-chapters")
 ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
 STORY_CODE = re.compile(r"components/story/|hooks/use-story|lib/story-|lib/recit-queries|routes/recit\.tsx\?tsr-split")
-LABELS = ["Ma sélection d’articles data.", "Datajournaliste en devenir", "À la une", "Portfolio", "Dataviz", "Parcours", "Contact"]
+FRAME = "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))"
+LABELS = ["Ma sélection d’articles data.", "Datajournaliste en devenir", "Portfolio", "Dataviz", "Parcours", "Contact"]
 
 
 async def refuse_cookies(page):
@@ -54,8 +55,8 @@ async def desktop(browser):
         await expect(recit).to_have_attribute("aria-checked", "true")
         await expect(top.get_by_role("link", name="Accueil", exact=True)).to_have_attribute("href", "/recit")
 
-        # Page /recit : sept chapitres, un seul h1 placé avant tous les h2.
-        await expect(page.locator(".story-chapter")).to_have_count(7)
+        # Page /recit : six chapitres, un seul h1 placé avant tous les h2.
+        await expect(page.locator(".story-chapter")).to_have_count(6)
         await expect(page.locator("h1")).to_have_count(1)
         await expect(page.locator("#profil h1")).to_have_count(1)
         order = await page.evaluate("[...document.querySelectorAll('main h1, main h2')].map((h) => h.tagName)")
@@ -63,23 +64,49 @@ async def desktop(browser):
         nav = page.get_by_role("navigation", name="Navigation principale", exact=True).filter(visible=True)
         await expect(nav).to_have_count(1)
         links = nav.get_by_role("link")
-        await expect(links).to_have_count(7)
-        assert [(await links.nth(i).text_content()).strip() for i in range(7)] == LABELS
+        await expect(links).to_have_count(6)
+        assert [(await links.nth(i).text_content()).strip() for i in range(6)] == LABELS
         assert not re.search(r"\d", await nav.inner_text()), "chapter nav must not show numbers"
         await expect(nav.locator('[aria-current="location"]')).to_have_count(1)
         await expect(links.nth(0)).to_have_attribute("aria-current", "location")
 
         # Clic sur un chapitre : défilement, focus sur son titre, point actif et ancre.
-        await links.nth(4).click()
+        await links.nth(3).click()
         await expect(page.locator("#dataviz")).to_be_in_viewport()
         await expect(page.locator("#dataviz h2").first).to_be_focused()
-        await expect(links.nth(4)).to_have_attribute("aria-current", "location")
+        await expect(links.nth(3)).to_have_attribute("aria-current", "location")
         await expect(page).to_have_url(BASE + "/recit#dataviz")
-        await links.nth(6).focus()
-        await links.nth(6).press("Enter")
+        await links.nth(5).focus()
+        await links.nth(5).press("Enter")
         await expect(page.locator("#contact h2").first).to_be_focused()
-        await expect(links.nth(6)).to_have_attribute("aria-current", "location")
+        await expect(links.nth(5)).to_have_attribute("aria-current", "location")
         await page.screenshot(path=str(ROOT / "recit-1280.png"))
+
+        # Bouton « remonter » : visible après 80 % d'un écran, sous la recherche, retour en haut et focus au début.
+        top_button = page.get_by_role("button", name="Remonter en haut de la page", exact=True)
+        await expect(top_button).to_be_visible()
+        await expect(top_button).to_have_attribute("data-text-exempt", "")
+        box = await top_button.bounding_box()
+        assert round(box["width"]) == 44 and round(box["height"]) == 44, box
+        assert abs(1280 - box["x"] - box["width"] - 20) < 1 and abs(900 - box["y"] - box["height"] - 20) < 1, box
+        assert int(await top_button.evaluate("(el) => getComputedStyle(el).zIndex")) < 50
+        await top_button.focus()
+        await top_button.press("Enter")
+        await page.wait_for_function("scrollY === 0")
+        await expect(page.locator("#ouverture")).to_be_focused()
+        await expect(top_button).to_be_hidden()
+        await page.evaluate("window.scrollTo({ top: innerHeight * 0.7, behavior: 'instant' })")
+        await page.evaluate(FRAME)
+        await expect(top_button).to_be_hidden()
+        await page.evaluate("window.scrollTo({ top: innerHeight * 0.9, behavior: 'instant' })")
+        await expect(top_button).to_be_visible()
+        await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+        await expect(top_button).to_be_hidden()
+        await page.goto(BASE + "/portfolio", wait_until="domcontentloaded")
+        await expect(page.locator("main h1").first).to_be_visible()
+        await expect(page.locator(".back-to-top")).to_have_count(0)
+        await page.goto(BASE + "/recit", wait_until="domcontentloaded")
+        await expect(page.locator(".story-chapter")).to_have_count(6)
 
         # Métadonnées : celles de l'accueil.
         home_title = "Mathys Gautier — Datajournaliste en devenir"
@@ -160,6 +187,24 @@ async def mobile(browser):
         await page.evaluate("window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })")
         await page.wait_for_function("parseFloat(document.querySelector('.chapter-nav').style.getPropertyValue('--story-progress')) > 0.95")
         await expect(bar).to_be_visible()
+        # Bouton « remonter » : au-dessus du dock, puis au-dessus du bandeau de cookies quand il revient.
+        top_button = page.get_by_role("button", name="Remonter en haut de la page", exact=True)
+        await expect(top_button).to_be_visible()
+        box = await top_button.bounding_box()
+        dock_box = await dock.bounding_box()
+        assert abs(844 - box["y"] - box["height"] - 80) < 1, box
+        assert box["y"] + box["height"] <= dock_box["y"], (box, dock_box)
+        await page.evaluate("localStorage.removeItem('mg-cookie-consent'); window.dispatchEvent(new CustomEvent('mg-consent-change', { detail: null }))")
+        banner = page.get_by_role("dialog", name="Préférences de cookies", exact=True)
+        await expect(banner).to_be_visible()
+        await page.wait_for_function("document.querySelector('.back-to-top').style.getPropertyValue('--cookie-lift') !== ''")
+        panel = await banner.locator("> div").bounding_box()
+        box = await top_button.bounding_box()
+        assert box["y"] + box["height"] <= panel["y"], (box, panel)
+        await page.screenshot(path=str(ROOT / "recit-390-banner.png"))
+        await banner.get_by_role("button", name="Refuser", exact=True).tap()
+        await expect(banner).to_have_count(0)
+        await page.wait_for_function("document.querySelector('.back-to-top').style.getPropertyValue('--cookie-lift') === ''")
         await page.screenshot(path=str(ROOT / "recit-390.png"))
         overflow = await page.evaluate("document.documentElement.scrollWidth > innerWidth")
         assert not overflow, "horizontal overflow on /recit"
@@ -189,8 +234,7 @@ new PerformanceObserver((list) => {
   }
 }).observe({ type: 'layout-shift', buffered: true });
 """
-FRAME = "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))"
-CHAPTER_IDS = ["ouverture", "profil", "a-la-une", "portfolio", "dataviz", "parcours", "contact"]
+CHAPTER_IDS = ["ouverture", "profil", "portfolio", "dataviz", "parcours", "contact"]
 
 
 async def walk(browser, width, height, reduced=False, touch=False):
@@ -210,7 +254,7 @@ async def walk(browser, width, height, reduced=False, touch=False):
         await refuse_cookies(page)
         await expect(page.locator(".editorial-scene")).to_have_attribute("data-intro", "ready")
         links = page.locator(".chapter-nav nav a")
-        await expect(links).to_have_count(7)
+        await expect(links).to_have_count(6)
         # Measured from here on: the dev server paints once without its stylesheet, on « / » as well,
         # which is not a shift of the story. What counts is the stability while reading.
         await page.evaluate("window.__cls = 0; window.__shifts = []")

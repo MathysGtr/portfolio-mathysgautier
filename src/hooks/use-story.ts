@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, type RefObject } from "react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
-import { centerProgress, chapterProgress, isFarAway, pinProgress, stackCover, type Phase } from "@/lib/story-progress";
+import { anchorProgress, chapterProgress, isFarAway, pinProgress, stackCover, type Phase } from "@/lib/story-progress";
 
 type ElementRef = RefObject<HTMLElement | null>;
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -206,17 +206,26 @@ export function useStackProgress(ref: ElementRef, selector: string) {
   );
 }
 
-/** Writes --p as the middle of the screen crosses the block (0 at its top, 1 at its bottom). */
-export function useCenterProgress(ref: ElementRef) {
+/**
+ * Writes --p as the block passes a line of the screen (`anchor`, 0.6 = 60 % of its height):
+ * 0 when its top reaches the line, 1 when its bottom does. `after` runs in the same frame
+ * for values derived from p; it must only read the element it is given.
+ */
+export function useAnchorProgress(ref: ElementRef, anchor = 0.6, after?: (el: HTMLElement, p: number) => void) {
   useScrollVars(
     ref,
     true,
     (el) => {
       const rect = el.getBoundingClientRect();
       if (isFarAway(rect.top, rect.height, window.innerHeight)) return;
-      setVar(el, "--p", centerProgress(rect.top, rect.height, window.innerHeight));
+      const p = anchorProgress(rect.top, rect.height, window.innerHeight, anchor);
+      setVar(el, "--p", p);
+      after?.(el, p);
     },
-    (el) => setVar(el, "--p", 1),
-    "center",
+    (el) => {
+      setVar(el, "--p", 1);
+      after?.(el, 1);
+    },
+    `anchor:${anchor}`,
   );
 }

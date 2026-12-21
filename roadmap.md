@@ -98,3 +98,10 @@
 - [x] Dimensions enregistrées et rattrapage à l’ouverture des Articles.
 - [x] Affichage au ratio d’origine (accueil, cartel, portfolio, à la une) et cache navigateur de 5 minutes.
 - [ ] Conserver tels quels les JPEG/PNG conformes : demande d’autoriser ces formats dans les contrôles des médias publics (à décider).
+
+## Récit : six chapitres, cercles légendés, CV en deux blocs, bouton « remonter »
+- [x] Retirer « À la une » et le portrait du récit ; écran du titre centré et élargi.
+- [x] Cercles : six libellés (exception à la règle de texte), mot central à 65 %, pastilles à 80 %.
+- [x] CV : expériences puis formations, un fil par bloc à toutes les largeurs, cartes éclairées par le fil.
+- [x] Bouton « remonter » au-dessus du dock et du bandeau de cookies.
+- [x] Contrôles : textes, chapitres, profil, portfolio, fin du récit, captures de référence.

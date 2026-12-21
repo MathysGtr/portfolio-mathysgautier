@@ -38,11 +38,20 @@ async def motion(browser, reference):
         await expect(page.locator(".story-bar")).to_have_count(3)
         await expect(page.locator(".story-hl")).to_have_count(6)
         # Calques graphiques : aucun texte, masqués aux lecteurs d'écran.
-        for selector in [".story-lens", ".story-venn", ".story-title-rule", ".story-title-cross", ".story-stats-rule"]:
+        for selector in [".story-lens", ".story-title-rule", ".story-title-cross", ".story-stats-rule"]:
             layer = page.locator(selector)
             await expect(layer).to_have_count(1)
             await expect(layer).to_have_attribute("aria-hidden", "true")
             assert (await layer.text_content()) == "", selector
+
+        # Écran A sans portrait ; scène des cercles : une image nommée, six libellés exemptés de la règle de texte.
+        await expect(page.locator("#profil img")).to_have_count(0)
+        venn = page.locator(".story-venn")
+        await expect(venn).to_have_attribute("role", "img")
+        await expect(venn).to_have_attribute("aria-label", "Double diplôme en sciences sociales et en mathématiques, spécialisation en datajournalisme")
+        await expect(venn).to_have_attribute("data-text-exempt", "")
+        labels = await venn.evaluate("(el) => [...el.querySelectorAll('.story-venn-label, .story-venn-word, .story-venn-chip')].map((n) => n.textContent)")
+        assert labels == ["Sciences sociales", "Mathématiques", "Datajournalisme", "Investigation", "OSINT", "Analyse de données"], labels
 
         # Ouverture : les images reculent à la sortie, sans toucher aux cartes elles-mêmes.
         screen = page.locator(".story-profile-a")
@@ -85,6 +94,33 @@ async def motion(browser, reference):
         await page.evaluate(SCROLL_TO, pin["top"] + pin["span"] * 0.2)
         await page.wait_for_function("(() => { const k = parseFloat(document.querySelector('.story-profile-pin').style.getPropertyValue('--k1')); return k > 0 && k < 1; })()")
         assert await page.evaluate(PIN_VAR, "--k2") == 0
+        # Avant 65 % : ni le mot du centre ni les pastilles. Après 65 % : le mot ; après 80 % : les pastilles.
+        word = page.locator(".story-venn-word")
+        chips = page.locator(".story-venn-chip")
+        assert (await word.evaluate("(el) => getComputedStyle(el).transform")) != "none"
+        await expect(chips.first).to_have_css("opacity", "0")
+        await page.evaluate(SCROLL_TO, pin["top"] + pin["span"] * 0.7)
+        await expect(word).to_have_css("transform", "matrix(1, 0, 0, 1, 0, 0)")
+        await expect(chips.first).to_have_css("opacity", "0")
+        await page.evaluate(SCROLL_TO, pin["top"] + pin["span"] * 0.86)
+        for index in range(3):
+            await expect(chips.nth(index)).to_have_css("opacity", "1")
+            await expect(chips.nth(index)).to_have_css("transform", "matrix(1, 0, 0, 1, 0, 0)")
+        assert (await chips.first.evaluate("(el) => getComputedStyle(el).animationDuration")) == "3.5s"
+        geometry = await page.evaluate("""() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const a = box('.story-venn-a'), b = box('.story-venn-b');
+          const centre = (r) => r.left + r.width / 2;
+          const labels = [...document.querySelectorAll('.story-venn-label')].map((n) => n.getBoundingClientRect());
+          const size = (n) => parseFloat(getComputedStyle(n).fontSize);
+          return {
+            aOnly: labels[0].right <= b.left + 6, bOnly: labels[1].left >= a.right - 6,
+            core: Math.abs(centre(box('.story-venn-core')) - (a.right + b.left) / 2) < 6,
+            min: Math.min(...[...document.querySelectorAll('.story-venn-label, .story-venn-word, .story-venn-chip')].map(size)),
+            inside: box('.story-venn-b').right <= innerWidth,
+          };
+        }""")
+        assert geometry["aOnly"] and geometry["bOnly"] and geometry["core"] and geometry["inside"] and geometry["min"] >= 12, geometry
         assert (await page.locator(".story-profile-pin .story-pin").evaluate("(el) => Math.round(el.getBoundingClientRect().top)")) == 0
         await expect(page.locator(".story-profile-pin")).to_have_attribute("data-in", "true")
         await page.evaluate(SCROLL_TO, pin["top"] + pin["span"])
@@ -107,7 +143,7 @@ async def motion(browser, reference):
         assert await page.evaluate(TEXTS) == reference
         await page.screenshot(path=str(ROOT / "c-1280.png"))
         assert not errors, errors
-        print("1280 motion: texts unchanged, text-free layers, opening exit, lens, pinned phases, stats OK")
+        print("1280 motion: texts unchanged, no portrait, text-free layers, Venn labels, opening exit, lens, pinned phases, stats OK")
     except Exception:
         await page.screenshot(path=str(ROOT / "failure-motion.png"))
         raise
@@ -129,7 +165,13 @@ async def reduced(browser, reference):
         await expect(page.locator(".story-venn-fill")).to_have_css("opacity", "1")
         await expect(page.locator(".story-bar").first).to_have_css("background-size", "0% 100%")
         assert (await page.locator(".story-venn-fill").evaluate("(el) => getComputedStyle(el).clipPath")).startswith("circle("), "intersection must stay clipped"
-        assert await page.evaluate("document.querySelector('.story-venn').getBoundingClientRect().top >= document.querySelector('.story-profile-pin p').getBoundingClientRect().bottom"), "circles must not cover the paragraph"
+        # Téléphone : cercles et pastilles au-dessus du paragraphe, état final, libellés d'au moins 12 px.
+        assert await page.evaluate("Math.max(...[...document.querySelectorAll('.story-venn, .story-venn-chip')].map((n) => n.getBoundingClientRect().bottom)) <= document.querySelector('.story-profile-pin p').getBoundingClientRect().top"), "circles must sit above the paragraph"
+        for index in range(3):
+            await expect(page.locator(".story-venn-chip").nth(index)).to_have_css("opacity", "1")
+        await expect(page.locator(".story-venn-word")).to_have_css("transform", "none")
+        assert await page.evaluate("Math.min(...[...document.querySelectorAll('.story-venn-label, .story-venn-word, .story-venn-chip')].map((n) => parseFloat(getComputedStyle(n).fontSize))) >= 12")
+        assert await page.evaluate("[...document.querySelectorAll('.story-venn-label, .story-venn-chip')].every((n) => { const r = n.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })"), "labels must stay on screen"
         await page.screenshot(path=str(ROOT / "b-390-reduced.png"))
         assert not await page.evaluate("document.documentElement.scrollWidth > innerWidth"), "horizontal overflow"
         assert not errors, errors

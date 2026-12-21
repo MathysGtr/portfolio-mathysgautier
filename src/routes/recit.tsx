@@ -2,12 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
-import { highlightsQueryOptions } from "@/components/HomeHighlights";
+import { BackToTop } from "@/components/story/BackToTop";
 import { ChapterNav } from "@/components/story/ChapterNav";
 import { CareerStory } from "@/components/story/CareerStory";
 import { ContactStory } from "@/components/story/ContactStory";
 import { DatavizStory } from "@/components/story/DatavizStory";
-import { HighlightsStory } from "@/components/story/HighlightsStory";
 import { PortfolioStory } from "@/components/story/PortfolioStory";
 import { ProfileStory } from "@/components/story/ProfileStory";
 import { STORY_CHAPTERS, StoryChapter } from "@/components/story/StoryChapter";
@@ -36,7 +35,6 @@ export const Route = createFileRoute("/recit")({
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(homeEditorialQueryOptions),
-      context.queryClient.ensureQueryData(highlightsQueryOptions),
       context.queryClient.ensureQueryData(recitChaptersQueryOptions),
     ]);
   },
@@ -53,11 +51,12 @@ function Recit() {
   const { data: chapters } = useSuspenseQuery(recitChaptersQueryOptions);
   useEffect(() => listenDatawrapperResize(), []);
 
-  const [ouverture, profil, aLaUne, portfolio, dataviz, parcoursChapter, contact] = STORY_CHAPTERS;
+  const [ouverture, profil, portfolio, dataviz, parcoursChapter, contact] = STORY_CHAPTERS;
 
   return (
     <div className="story-root">
       <ChapterNav />
+      <BackToTop />
 
       <StoryChapter id={ouverture.id} index={0} label={ouverture.label}>
         {/* Le seul h1 de la page est celui du profil : ce titre reste un paragraphe ici. */}
@@ -68,23 +67,19 @@ function Recit() {
         <ProfileStory />
       </StoryChapter>
 
-      <StoryChapter id={aLaUne.id} index={2} label={aLaUne.label}>
-        <HighlightsStory />
-      </StoryChapter>
-
-      <StoryChapter id={portfolio.id} index={3} label={portfolio.label}>
+      <StoryChapter id={portfolio.id} index={2} label={portfolio.label}>
         <PortfolioStory articles={chapters.articles} />
       </StoryChapter>
 
-      <StoryChapter id={dataviz.id} index={4} label={dataviz.label} tone="night">
+      <StoryChapter id={dataviz.id} index={3} label={dataviz.label} tone="night">
         <DatavizStory project={chapters.project} />
       </StoryChapter>
 
-      <StoryChapter id={parcoursChapter.id} index={5} label={parcoursChapter.label}>
-        <CareerStory timeline={chapters.timeline} />
+      <StoryChapter id={parcoursChapter.id} index={4} label={parcoursChapter.label}>
+        <CareerStory career={chapters.career} />
       </StoryChapter>
 
-      <StoryChapter id={contact.id} index={6} label={contact.label}>
+      <StoryChapter id={contact.id} index={5} label={contact.label}>
         <ContactStory />
       </StoryChapter>
     </div>
