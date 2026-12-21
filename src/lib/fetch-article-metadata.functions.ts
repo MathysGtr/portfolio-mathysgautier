@@ -1,6 +1,7 @@
 import { decodeEditorialText } from "@/lib/editorial-cleanup";
 import { createServerFn } from "@tanstack/react-start";
 import { requireActiveEditorialSession } from "@/lib/editorial-session.server";
+import { assertAllowedMetadataUrl } from "@/lib/metadata-hosts";
 
 const OWNER_USER_ID = "b06ca5ae-8294-4c34-a9f6-67134ce8e4a7";
 
@@ -80,6 +81,7 @@ async function safeFetchFollowingRedirects(
   for (let i = 0; i <= maxRedirects; i++) {
     // Re-validate DNS + BlockList at every hop (including the initial request)
     // so a redirect to an internal IP cannot bypass the check.
+    assertAllowedMetadataUrl(currentUrl);
     await assertPublicUrl(currentUrl);
 
     const response = await fetch(currentUrl, { ...init, redirect: "manual" });
@@ -131,6 +133,7 @@ export const fetchArticleMetadata = createServerFn({ method: "POST" })
     if (parsed.protocol !== "https:") throw new Error("URL invalide : https requis");
     if (parsed.username || parsed.password) throw new Error("URL invalide");
     if (parsed.port && parsed.port !== "443") throw new Error("Port non autorisé");
+    assertAllowedMetadataUrl(parsed.toString());
     return { url: parsed.toString() };
   })
   .handler(async ({ data, context }): Promise<ArticleMetadata> => {
