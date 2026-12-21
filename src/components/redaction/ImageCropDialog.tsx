@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { MAX_IMAGE_LONG_SIDE, drawDownscaled, type CropSpec } from "@/lib/media-encode";
+import { IMAGE_DECODE_ERROR_MESSAGE } from "@/lib/article-image";
 
 export type CropFormat = {
   id: "original" | "square" | "landscape" | "portrait";
@@ -44,8 +45,12 @@ function isVideoFile(file: File): boolean {
 async function loadImage(src: string): Promise<HTMLImageElement> {
   const img = new Image();
   img.src = src;
-  await img.decode();
-  return img;
+  try {
+    await img.decode();
+    return img;
+  } catch {
+    throw new Error(IMAGE_DECODE_ERROR_MESSAGE);
+  }
 }
 
 function canvasToUrl(canvas: HTMLCanvasElement): Promise<string> {
@@ -170,6 +175,7 @@ export function ImageCropDialog({
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [naturalSize, setNaturalSize] = useState<{ w: number; h: number } | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const boxRef = useRef<HTMLDivElement>(null);
@@ -190,11 +196,13 @@ export function ImageCropDialog({
     if (!file) {
       setSrc(null);
       setNaturalSize(null);
+      setLoadError(null);
       return;
     }
     let cancelled = false;
     let url: string | null = null;
     setSrc(null);
+    setLoadError(null);
     setCrop({ x: 0, y: 0 });
     setArea(null);
     setNaturalSize(null);
@@ -215,7 +223,13 @@ export function ImageCropDialog({
       if (cancelled) return;
       setNaturalSize({ w: img.naturalWidth, h: img.naturalHeight });
       setFormat(CROP_FORMATS[0]!);
-    })();
+    })().catch(() => {
+      if (!cancelled) {
+        setLoadError(
+          isGifFile(file) || isVideoFile(file) ? "Aperçu impossible." : IMAGE_DECODE_ERROR_MESSAGE,
+        );
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -279,6 +293,8 @@ export function ImageCropDialog({
       } else {
         onCropped({ kind: "image", file: await exportCrop(src, rect, out) });
       }
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Recadrage impossible.");
     } finally {
       setBusy(false);
     }
@@ -301,6 +317,12 @@ export function ImageCropDialog({
               " L’aperçu est figé sur une frame ; le recadrage s’applique à toute la séquence."}
           </DialogDescription>
         </DialogHeader>
+
+        {loadError && (
+          <p role="alert" className="text-sm text-destructive">
+            {loadError}
+          </p>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {CROP_FORMATS.map((f) => (

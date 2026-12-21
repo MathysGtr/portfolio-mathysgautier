@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright, expect
 ROOT = Path("/tmp/browser/home-editorial")
 ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
+WAVE_COVERS = {"desktop": 8, "portrait": 6}
 
 OVERLAPS = """() => {
   const boxes = [...document.querySelectorAll('.editorial-artwork')].map((el) => el.getBoundingClientRect());
@@ -87,6 +88,34 @@ async def portrait_opening(browser):
     raise
    finally: await context.close()
 
+async def light_opening(browser):
+ # saveData et les connexions 2G/3G suppriment la vague et raccourcissent l'ouverture.
+ for label, connection in [('saveData', "{saveData: true, effectiveType: '4g'}"), ('3g', "{saveData: false, effectiveType: '3g'}")]:
+  context = await browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+  await context.add_init_script(f"Object.defineProperty(navigator, 'connection', {{value: {connection}, configurable: true}})")
+  page = await context.new_page()
+  media_requests=[]
+  page.on('request', lambda request: media_requests.append(request.url) if '/api/public/media/' in request.url else None)
+  try:
+   await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
+   scene=page.locator('.editorial-scene')
+   await expect(scene).to_have_attribute('data-intro','play')
+   await expect(page.locator('.editorial-opening-thumb')).to_have_count(0)
+   await expect(page.locator('.editorial-opening-name')).to_have_text('Mathys Gautier')
+   await page.wait_for_function("document.querySelector('.editorial-image').getAnimations().length === 1")
+   duration=await page.locator('.editorial-image').first.evaluate("image => image.getAnimations()[0].effect.getComputedTiming().duration")
+   assert duration == 1800, duration
+   await page.screenshot(path=str(ROOT/f"light-opening-{label}.png"))
+   await expect(scene).to_have_attribute('data-intro','ready')
+   count=await page.locator('.editorial-artwork').count()
+   assert len(media_requests) <= count, f"{label}: unexpected wave media requests {media_requests}"
+   print(f"390 {label}: no wave, 1800 ms opening, {len(media_requests)} card media requests OK")
+  except Exception:
+   print(await page.locator('body').aria_snapshot())
+   await page.screenshot(path=str(ROOT/f"failure-light-{label}.png"))
+   raise
+  finally: await context.close()
+
 async def main():
  async with async_playwright() as p:
   browser = await p.chromium.launch(headless=True)
@@ -96,6 +125,8 @@ async def main():
    errors=[]
    page.on('pageerror', lambda e: errors.append(str(e)))
    page.on('console', lambda m: m.type == 'error' and print('CONSOLE ERROR:',m.text))
+   media_requests=[]
+   page.on('request', lambda request: media_requests.append(request.url) if '/api/public/media/' in request.url else None)
    try:
     await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
     await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
@@ -124,6 +155,9 @@ async def main():
      await page.screenshot(path=str(ROOT/f"scatter-{width}.png"))
     await expect(scene).to_have_attribute('data-intro','ready')
     await expect(page.locator('.editorial-opening')).to_have_count(0)
+    if width == 390 and not reduced:
+     assert len(media_requests) <= WAVE_COVERS['portrait'] + count, f"opening media requests: {len(media_requests)} > {WAVE_COVERS['portrait'] + count}"
+     print(f"390: opening used {len(media_requests)} media requests, within {WAVE_COVERS['portrait']} wave covers + {count} cards")
     assert await first.locator('.editorial-image').evaluate("image => image.getAnimations().length === 0")
     await expect(first.locator('.editorial-image')).to_have_css('opacity','1')
     await expect(first.locator('.editorial-label')).to_have_css('opacity','1')
@@ -236,5 +270,6 @@ async def main():
    finally: await context.close()
   await layout(browser)
   await portrait_opening(browser)
+  await light_opening(browser)
   await browser.close()
 asyncio.run(main())

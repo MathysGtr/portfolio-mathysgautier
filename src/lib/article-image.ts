@@ -24,13 +24,15 @@ export type { CropSpec } from "@/lib/media-encode";
 export { MAX_VIDEO_BYTES, MAX_VIDEO_WIDTH, VIDEO_BITS_PER_SECOND };
 
 export const ARTICLE_IMAGES_BUCKET = "article-images";
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
+export const MAX_SOURCE_IMAGE_BYTES = 40 * 1024 * 1024; // 40 Mo avant compression
 export const MAX_SOURCE_VIDEO_BYTES = 500 * 1024 * 1024; // garde-fou avant compression
+export const IMAGE_DECODE_ERROR_MESSAGE =
+  "Format non lisible par ce navigateur : exportez la photo en JPG.";
 
-export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif"];
+export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 export const ACCEPTED_UPLOAD_ACCEPT =
-  "image/png,image/jpeg,image/gif,video/mp4,video/quicktime,video/webm,.png,.jpg,.jpeg,.gif,.mp4,.mov,.webm";
+  "image/png,image/jpeg,image/gif,image/webp,video/mp4,video/quicktime,video/webm,.png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm";
 
 /** Préfixe stocké en base : le serveur ne sert le fichier que pour un contenu publié. */
 export const MEDIA_PROXY_PREFIX = "/api/public/media/";
@@ -101,21 +103,19 @@ export type UploadedArticleMedia = {
 export function detectMediaKind(file: File): ArticleMediaKind | null {
   const name = file.name.toLowerCase();
   if (/\.gif$/.test(name) || file.type === "image/gif") return "video";
-  if (/\.(png|jpe?g)$/.test(name) && ACCEPTED_IMAGE_TYPES.includes(file.type)) return "image";
-  // Média déjà enregistré, rouvert depuis la rédaction.
-  if (/\.webp$/.test(name) && file.type === "image/webp") return "image";
+  if (/\.(png|jpe?g|webp)$/.test(name) && ACCEPTED_IMAGE_TYPES.includes(file.type)) return "image";
   if (/\.(mp4|mov|webm)$/.test(name) && ACCEPTED_VIDEO_TYPES.includes(file.type)) return "video";
   return null;
 }
 
-/** Valide le fichier choisi (image png/jpg/gif ou vidéo mp4/mov/webm). Renvoie un message d'erreur ou null. */
+/** Valide le fichier choisi (image png/jpg/gif/webp ou vidéo mp4/mov/webm). Renvoie un message d'erreur ou null. */
 export function validateImageFile(file: File): string | null {
   const kind = detectMediaKind(file);
   if (!kind) {
-    return "Format non accepté : uniquement PNG, JPG, GIF, MP4, MOV ou WebM.";
+    return "Format non accepté : uniquement PNG, JPG, GIF, WebP, MP4, MOV ou WebM.";
   }
-  if (kind === "image" && file.size > MAX_IMAGE_BYTES) {
-    return "Image trop lourde : 5 Mo maximum.";
+  if (kind === "image" && file.size > MAX_SOURCE_IMAGE_BYTES) {
+    return "Image trop lourde : 40 Mo maximum avant compression.";
   }
   if (kind === "video" && file.size > MAX_SOURCE_VIDEO_BYTES) {
     return "Vidéo trop lourde : 500 Mo maximum avant compression.";
@@ -145,7 +145,12 @@ export async function encodeStillImage(
   file: File | Blob,
   crop?: CropSpec | null,
 ): Promise<EncodedImage> {
-  const bitmap = await createImageBitmap(file);
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(IMAGE_DECODE_ERROR_MESSAGE);
+  }
   try {
     if (
       isCompliantImage({

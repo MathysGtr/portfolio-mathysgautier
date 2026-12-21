@@ -60,18 +60,32 @@ let editorialIntroDone = false;
 
 const OPENING_MS = 5400;
 const OPENING_MS_PORTRAIT = 3600;
+const OPENING_MS_LIGHT = 1800;
+export const WAVE_COVERS = { desktop: 8, portrait: 6 } as const;
 const EASE_IN_OUT = "cubic-bezier(.65,0,.35,1)";
 const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
+
+function shouldUseLightOpening(): boolean {
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  return (
+    connection?.saveData === true ||
+    ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")
+  );
+}
 
 /**
  * Ouverture façon Getty : le nom au centre, puis une vague de couvertures qui grandit
  * entre les mots du titre, se disperse, et dont les visuels retenus rejoignent leur place.
  * Sur téléphone, la même séquence est composée à la verticale.
  */
-function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void) {
+function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void, light = false) {
   const rect = stage.getBoundingClientRect();
   const portrait = window.matchMedia("(max-width: 899px)").matches;
-  const duration = portrait ? OPENING_MS_PORTRAIT : OPENING_MS;
+  const duration = light ? OPENING_MS_LIGHT : portrait ? OPENING_MS_PORTRAIT : OPENING_MS;
   const viewWidth = document.documentElement.clientWidth;
   const top = Math.max(rect.top, 0);
   // Le bandeau cookies de la première visite ne doit pas recouvrir l'ouverture.
@@ -119,6 +133,80 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
   }
   opening.style.setProperty("--tw", `${thumbWidth}px`);
   opening.style.setProperty("--th", `${thumbHeight}px`);
+
+  if (light) {
+    // Connexion économe ou lente : nom, titre et simple apparition des cartes en 1,8 s.
+    const animations: Animation[] = [];
+    const options = { duration, easing: EASE_OUT } as const;
+    const name = opening.querySelector<HTMLElement>(".editorial-opening-name");
+    if (name) {
+      animations.push(
+        name.animate(
+          [
+            { offset: 0, opacity: 0, transform: "translateY(8px)" },
+            { offset: 0.2, opacity: 1, transform: "translateY(0px)" },
+            { offset: 0.65, opacity: 1, transform: "translateY(0px)" },
+            { offset: 1, opacity: 0, transform: "translateY(-8px)" },
+          ],
+          { ...options, fill: "both" },
+        ),
+      );
+    }
+    opening.querySelectorAll<HTMLElement>(".editorial-opening-word").forEach((word) => {
+      const side = word.dataset["side"] === "left" ? -1 : 1;
+      const gap = wordGap * 0.35;
+      const transform = portrait
+        ? `translate(0px, calc(-50% + ${side * gap}px))`
+        : `translate(${side * gap}px, -50%)`;
+      animations.push(
+        word.animate(
+          [
+            { offset: 0, opacity: 0, transform },
+            { offset: 0.25, opacity: 1, transform },
+            { offset: 0.7, opacity: 1, transform },
+            { offset: 1, opacity: 0, transform },
+          ],
+          { ...options, fill: "both" },
+        ),
+      );
+    });
+    stage.querySelectorAll<HTMLElement>(".editorial-gallery .editorial-image").forEach((card, index) => {
+      const start = Math.min(0.55, 0.2 + index * 0.05);
+      animations.push(
+        card.animate(
+          [
+            { offset: 0, opacity: 0, transform: "translateY(12px)" },
+            { offset: start, opacity: 0, transform: "translateY(12px)" },
+            { offset: 1, opacity: 1, transform: "translateY(0px)" },
+          ],
+          { ...options, fill: "both" },
+        ),
+      );
+    });
+    (stage.parentElement ?? stage)
+      .querySelectorAll<HTMLElement>(".editorial-intro, .editorial-label, .editorial-discover")
+      .forEach((element) => {
+        animations.push(
+          element.animate(
+            [
+              { offset: 0, opacity: 0, translate: "0 0.5rem" },
+              { offset: 0.65, opacity: 0, translate: "0 0.5rem" },
+              { offset: 1, opacity: 1, translate: "0 0" },
+            ],
+            { ...options, fill: "both" },
+          ),
+        );
+      });
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (!cancelled) onEnd();
+    }, duration);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      animations.forEach((animation) => animation.cancel());
+    };
+  }
 
   const ghosts = Array.from(opening.querySelectorAll<HTMLElement>(".editorial-opening-thumb"));
   // Positions réelles des cartes ; en portrait, seules celles du premier écran rejoignent la vague.
@@ -274,11 +362,21 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     data: { articles, recent, covers },
   } = useSuspenseQuery(homeEditorialQueryOptions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [portrait, setPortrait] = useState(false);
+  const [lightOpening, setLightOpening] = useState(false);
   const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>(() =>
     typeof window !== "undefined" && editorialIntroDone ? "done" : undefined,
   );
   const sectionRef = useRef<HTMLElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 899px)");
+    const update = () => setPortrait(media.matches);
+    update();
+    setLightOpening(shouldUseLightOpening());
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   useEffect(() => {
     if (editorialIntroDone) return;
     editorialIntroDone = true;
@@ -288,8 +386,8 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     if (intro !== "play") return;
     const stage = sectionRef.current?.querySelector<HTMLElement>(".editorial-stage");
     if (!stage || !openingRef.current) return;
-    return playOpening(stage, openingRef.current, () => setIntro("ready"));
-  }, [intro]);
+    return playOpening(stage, openingRef.current, () => setIntro("ready"), lightOpening);
+  }, [intro, lightOpening]);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const isVideoMedia = (article: (typeof articles)[number]) =>
     article.media_type === "video" || /\.(mp4|mov|webm)(\?|$)/i.test(article.image_url ?? "");
@@ -305,9 +403,11 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     ),
   ].slice(0, EDITORIAL_COUNT);
   const selected = featured.find((article) => article.id === selectedId);
-  const waveCovers = covers
-    .filter((cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id))
-    .slice(0, 14);
+  const waveCovers = lightOpening
+    ? []
+    : covers
+        .filter((cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id))
+        .slice(0, WAVE_COVERS[portrait ? "portrait" : "desktop"]);
 
   // A mobile inset must not follow the visitor into the original home content.
   useEffect(() => {
@@ -375,7 +475,14 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
             </p>
             {waveCovers.map((cover) => (
               <span key={cover.id} className="editorial-opening-thumb">
-                <img src={cover.image_url ?? undefined} alt="" width={160} height={100} decoding="async" />
+                <img
+                  src={cover.image_url ?? undefined}
+                  alt=""
+                  width={160}
+                  height={100}
+                  decoding="async"
+                  fetchPriority="low"
+                />
               </span>
             ))}
           </div>
