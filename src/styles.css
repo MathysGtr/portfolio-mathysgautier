@@ -1846,9 +1846,6 @@ h1 + p:not(.eyebrow) {
   .story-card[data-in="true"] {
     animation: story-card-in 900ms var(--ease-editorial) backwards;
   }
-  .story-card figure img {
-    animation: story-kenburns 18s ease-in-out infinite alternate;
-  }
   .story-loop-link::after {
     transform: scaleX(0);
     animation: story-underline-loop 6s var(--ease-editorial) infinite;
