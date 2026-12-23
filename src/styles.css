@@ -561,45 +561,38 @@ h1 + p:not(.eyebrow) {
   margin-top: 3.5rem;
   padding-bottom: 2rem;
 }
-/* Ouverture : nom, mots du titre et vague de couvertures, pilotés par HomeEditorial. */
+/* Ouverture : nom seul dans le HTML serveur, puis vague de couvertures en plein écran. */
 .editorial-opening {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 100%;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   overflow: hidden;
   pointer-events: none;
 }
-.editorial-opening-name,
-.editorial-opening-word {
+.editorial-opening-bg {
   position: absolute;
-  top: var(--cy, 50%);
-  opacity: 0;
+  inset: 0;
+  background: var(--background);
+}
+.editorial-opening-name {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  translate: 0 -50%;
+  opacity: 1;
   white-space: nowrap;
+  text-align: center;
+  color: var(--foreground);
   font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
-.editorial-opening-name {
-  left: 0;
-  width: 100%;
-  margin-top: -0.5em;
-  text-align: center;
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-}
-.editorial-opening-word {
-  font-size: clamp(1.25rem, 3.4vw, 3rem);
-}
-.editorial-opening-word[data-side="left"] {
-  right: 50%;
-}
-.editorial-opening-word[data-side="right"] {
-  left: 50%;
-}
 .editorial-opening-thumb {
   position: absolute;
-  top: calc(var(--cy, 50%) - var(--th, 2.5rem) / 2);
+  top: calc(50% - var(--th, 2.5rem) / 2);
   left: calc(50% - var(--tw, 4rem) / 2);
   width: var(--tw, 4rem);
   height: var(--th, 2.5rem);
@@ -615,21 +608,14 @@ h1 + p:not(.eyebrow) {
   height: 100%;
   object-fit: cover;
 }
-/* Téléphone : titre empilé et centré, au-dessus et en dessous d'une vague verticale. */
 @media (max-width: 899px) {
   .editorial-opening-name {
     font-size: clamp(1.25rem, 6vw, 1.75rem);
   }
-  .editorial-opening-word {
-    font-size: clamp(2rem, 10.5vw, 3rem);
-    white-space: normal;
-    text-align: center;
-  }
-  .editorial-opening-word[data-side] {
-    right: 0;
-    left: 0;
-    margin: 0;
-    padding: 0 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-opening {
+    display: none;
   }
 }
 .editorial-choice.is-selected .editorial-index,
@@ -772,6 +758,9 @@ h1 + p:not(.eyebrow) {
   .editorial-scene:not([data-intro]) :is(.editorial-intro, .editorial-artwork, .editorial-discover) {
     animation: editorial-fade-in 0.6s linear 6s backwards;
   }
+  .editorial-scene:not([data-intro]) .editorial-opening {
+    animation: editorial-opening-out 0.6s linear 6s forwards;
+  }
   .editorial-scene[data-intro="play"] .editorial-gallery {
     pointer-events: none;
   }
@@ -812,6 +801,16 @@ h1 + p:not(.eyebrow) {
     }
     to {
       opacity: 1;
+    }
+  }
+  @keyframes editorial-opening-out {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
     }
   }
   @keyframes editorial-cartel-in {

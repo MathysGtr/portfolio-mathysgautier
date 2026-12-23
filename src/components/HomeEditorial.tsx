@@ -87,8 +87,8 @@ function shouldUseLightOpening(): boolean {
 function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void, light = false) {
   const portrait = window.matchMedia("(max-width: 899px)").matches;
   const duration = light ? OPENING_MS_LIGHT : portrait ? OPENING_MS_PORTRAIT : OPENING_MS;
-  const viewWidth = document.documentElement.clientWidth;
-  const height = window.innerHeight;
+  const viewWidth = opening.clientWidth;
+  const height = opening.clientHeight;
   const centerX = viewWidth / 2;
   const centerY = height / 2;
   const nameEnd = NAME_MS / duration;
