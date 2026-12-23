@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,8 +8,10 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
+- Do not write or run tests, screenshots or check scripts (visual-check.py, text-check.py, test-*.py, bun test) unless explicitly asked. This overrides every rule below.
 - Two views. « Onglets » = the current site: routes /, /portfolio, /projets, /dataviz, /parcours, /contact with tab/rail/dock navigation. « Scrollytelling » = the extra route /recit.
 - The Onglets view must NOT change. The only allowed changes on it, exhaustively: E1 Getty-style opening replacing the intro video; E2 Getty-style hover on the home scene; E3 the view selector in the navigation; E4 invisible fixes (metadata, security, cache); E5 selection of 6 articles, grid without overlap, « Sélection » label, vertical mobile opening. Any other visual or functional difference is a regression; python3 scripts/visual-check.py --check must pass after every change.
 - Story code is imported only by routes/recit.tsx. Six chapters: no « À la une », no portrait.
