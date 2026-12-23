@@ -14,6 +14,7 @@ import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DatavizRouteImport } from './routes/dataviz'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
+import { Route as OngletsRouteImport } from './routes/onglets'
 import { Route as ParcoursRouteImport } from './routes/parcours'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as ProjetsRouteImport } from './routes/projets'
@@ -46,6 +47,11 @@ const DatavizRoute = DatavizRouteImport.update({
 const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
   id: '/mentions-legales',
   path: '/mentions-legales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OngletsRoute = OngletsRouteImport.update({
+  id: '/onglets',
+  path: '/onglets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParcoursRoute = ParcoursRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/dataviz': typeof DatavizRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/onglets': typeof OngletsRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/dataviz': typeof DatavizRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/onglets': typeof OngletsRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/dataviz': typeof DatavizRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/onglets': typeof OngletsRoute
   '/parcours': typeof ParcoursRoute
   '/portfolio': typeof PortfolioRoute
   '/projets': typeof ProjetsRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dataviz'
     | '/mentions-legales'
+    | '/onglets'
     | '/parcours'
     | '/portfolio'
     | '/projets'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dataviz'
     | '/mentions-legales'
+    | '/onglets'
     | '/parcours'
     | '/portfolio'
     | '/projets'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dataviz'
     | '/mentions-legales'
+    | '/onglets'
     | '/parcours'
     | '/portfolio'
     | '/projets'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DatavizRoute: typeof DatavizRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
+  OngletsRoute: typeof OngletsRoute
   ParcoursRoute: typeof ParcoursRoute
   PortfolioRoute: typeof PortfolioRoute
   ProjetsRoute: typeof ProjetsRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/mentions-legales'
       fullPath: '/mentions-legales'
       preLoaderRoute: typeof MentionsLegalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onglets': {
+      id: '/onglets'
+      path: '/onglets'
+      fullPath: '/onglets'
+      preLoaderRoute: typeof OngletsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/parcours': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DatavizRoute: DatavizRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
+  OngletsRoute: OngletsRoute,
   ParcoursRoute: ParcoursRoute,
   PortfolioRoute: PortfolioRoute,
   ProjetsRoute: ProjetsRoute,

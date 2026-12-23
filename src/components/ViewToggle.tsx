@@ -1,17 +1,15 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { GalleryVertical, LayoutGrid } from "lucide-react";
-import { useViewPreference, type ViewPreference } from "@/hooks/use-view-preference";
+import { useViewPreference } from "@/hooks/use-view-preference";
+import { DEFAULT_VIEW, VIEW_PATHS, type ViewPreference } from "@/lib/view-preference";
 
 const OPTIONS = [
   { value: "onglets", label: "Onglets", icon: LayoutGrid },
   { value: "recit", label: "Scrollytelling", icon: GalleryVertical },
 ] as const;
 
-/**
- * Sélecteur de vue. « Scrollytelling » mène à /recit ; « Onglets » ramène à l'accueil depuis
- * /recit et ne déplace pas le visiteur ailleurs. La préférence est écrite avant la navigation.
- */
+/** Sélecteur de vue : la préférence est enregistrée avant de rejoindre la page choisie. */
 export function ViewToggle({
   variant = "segmented",
   tooltip = false,
@@ -22,16 +20,17 @@ export function ViewToggle({
   className?: string;
 }) {
   const { view, mounted, setView } = useViewPreference();
-  const onRecit = useRouterState({ select: (state) => state.location.pathname === "/recit" });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const navigate = useNavigate();
   const group = useRef<HTMLDivElement>(null);
+  const displayedView = pathname === VIEW_PATHS.recit ? "recit" : pathname === VIEW_PATHS.onglets ? "onglets" : null;
   // Rien n'est coché avant le montage : le serveur ne connaît pas la préférence.
-  const current: ViewPreference | null = mounted ? (onRecit ? "recit" : view) : null;
+  const current: ViewPreference | null = mounted ? (displayedView ?? view) : null;
 
   const choose = (next: ViewPreference) => {
     setView(next);
-    if (next === "recit" && !onRecit) void navigate({ to: "/recit" });
-    if (next === "onglets" && onRecit) void navigate({ to: "/" });
+    const to = VIEW_PATHS[next];
+    if (pathname !== to) void navigate({ to });
   };
 
   if (variant === "icon") {
@@ -78,7 +77,7 @@ export function ViewToggle({
             type="button"
             role="radio"
             aria-checked={checked}
-            tabIndex={(current ?? "onglets") === option.value ? 0 : -1}
+            tabIndex={(current ?? DEFAULT_VIEW) === option.value ? 0 : -1}
             onClick={() => choose(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean active:scale-95 ${

@@ -20,6 +20,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ViewToggle } from "@/components/ViewToggle";
 import { navItems } from "@/components/nav-items";
 import { useViewPreference } from "@/hooks/use-view-preference";
+import { DEFAULT_VIEW, VIEW_PATHS, VIEW_STORAGE_KEY } from "@/lib/view-preference";
 import { useImageProtection } from "@/hooks/use-image-protection";
 import { useHasProjets } from "@/hooks/use-has-projets";
 import { QueryPersistence } from "@/components/QueryPersistence";
@@ -104,8 +105,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(_){}})();`;
 
-/** Arrivée directe sur « / » avec la vue Scrollytelling mémorisée : on rejoint /recit en gardant l'ancre. */
-const VIEW_SCRIPT = `(function(){try{if(location.pathname==='/'&&localStorage.getItem('mg-view')==='recit'){location.replace('/recit'+location.hash);}}catch(_){}})();`;
+/** Arrivée directe sur « / » avec la vue Onglets mémorisée : redirection avant l'affichage. */
+const VIEW_SCRIPT = `(function(){try{var v=localStorage.getItem('${VIEW_STORAGE_KEY}')||'${DEFAULT_VIEW}';if(location.pathname==='/'&&v==='onglets'){location.replace('${VIEW_PATHS.onglets}'+location.hash);}}catch(_){}})();`;
 
 /** Bascule la feuille de styles non critique de media="print" vers "all" une fois téléchargée. */
 const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-async-css]');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';});})();`;
@@ -138,12 +139,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  // /recit se comporte comme l'accueil : la capsule du haut reste, ChapterNav remplace le rail.
-  const isRecit = pathname === "/recit";
-  const isHome = pathname === "/" || isRecit;
+  // Le récit est l'accueil racine : la capsule du haut reste, ChapterNav remplace le rail.
+  const isRecit = pathname === VIEW_PATHS.recit;
+  const isHome = pathname === VIEW_PATHS.onglets || isRecit;
   const useRail = scrolled && !isHome;
   const { view } = useViewPreference();
-  const homeTo = isRecit || view === "recit" ? "/recit" : "/";
+  const homeTo = isHome ? (isRecit ? VIEW_PATHS.recit : VIEW_PATHS.onglets) : VIEW_PATHS[view];
   const hasProjets = useHasProjets();
   const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
@@ -266,6 +267,12 @@ function SiteHeader() {
 }
 
 function SiteFooter() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { view } = useViewPreference();
+  const isRecit = pathname === VIEW_PATHS.recit;
+  const isHome = pathname === VIEW_PATHS.onglets || isRecit;
+  const homeTo = isHome ? (isRecit ? VIEW_PATHS.recit : VIEW_PATHS.onglets) : VIEW_PATHS[view];
+
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-6xl px-6 pt-10 pb-6">
@@ -280,8 +287,10 @@ function SiteFooter() {
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="font-serif text-3xl leading-none tracking-tight">
-              <span className="font-light text-foreground/70">Mathys</span>{" "}
-              <em className="font-semibold not-italic text-ocean">Gautier</em>
+              <Link to={homeTo} aria-label="Accueil" className="no-link-underline inline-block">
+                <span className="font-light text-foreground/70">Mathys</span>{" "}
+                <em className="font-semibold not-italic text-ocean">Gautier</em>
+              </Link>
             </p>
           </div>
           <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">

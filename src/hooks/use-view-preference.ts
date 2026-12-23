@@ -1,25 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
+import {
+  DEFAULT_VIEW,
+  VIEW_STORAGE_KEY,
+  parseViewPreference,
+  type ViewPreference,
+} from "@/lib/view-preference";
 
-export type ViewPreference = "onglets" | "recit";
+export type { ViewPreference } from "@/lib/view-preference";
 
 /** Même famille que mg-theme : la vue choisie est mémorisée dans le navigateur, sans cookie. */
-export const VIEW_STORAGE_KEY = "mg-view";
 const CHANGE_EVENT = "mg-view-change";
 
 function readView(): ViewPreference {
   try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === "recit" ? "recit" : "onglets";
+    return parseViewPreference(localStorage.getItem(VIEW_STORAGE_KEY));
   } catch {
-    return "onglets";
+    return DEFAULT_VIEW;
   }
 }
 
 /**
- * Vue préférée (« onglets » par défaut). `mounted` reste faux pendant le rendu serveur et
- * l'hydratation ; la valeur suit les autres contrôles de la page et les autres onglets du navigateur.
+ * Vue préférée (DEFAULT_VIEW sans choix enregistré). `mounted` reste faux pendant le rendu serveur
+ * et l'hydratation ; la valeur suit les autres contrôles et les autres onglets du navigateur.
  */
 export function useViewPreference() {
-  const [view, setState] = useState<ViewPreference>("onglets");
+  const [view, setState] = useState<ViewPreference>(DEFAULT_VIEW);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
