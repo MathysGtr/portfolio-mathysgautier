@@ -39,4 +39,4 @@
 - Run the node:test suites with `bun test src/lib/*.test.ts`, not Vitest; retain `python3 scripts/test-home-editorial.py` for home interaction checks because inset activation, themes and scrolling require a browser.
 - Render editorial rich text through RichText (allow-listed parse to React elements), never innerHTML, so stored content cannot become markup or scripts.
 - Pass the per-request CSP nonce via the request context to the router's `ssr.nonce`; never rewrite the rendered HTML, which would bless injected scripts and break streaming.
-- Keep the restrictive `mfa_requise_*` policies on every RLS table and storage.objects, and add them to new tables, so writes need an aal2 session regardless of the UI. Private reads also need aal2; editorial server actions check the current auth.sessions row so sign-out revokes access.
+- Keep the restrictive `mfa_requise_*` policies on every RLS table and storage.objects, and add them to new tables, gating writes, private reads and editorial server actions on `editorial_session_is_active()` (aal2 and live auth.sessions row) so sign-out revokes access.
