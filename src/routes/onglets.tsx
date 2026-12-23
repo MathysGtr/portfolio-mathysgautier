@@ -13,23 +13,19 @@ export const Route = createFileRoute("/onglets")({
       { title: HOME_TITLE },
       {
         name: "description",
-        content:
-          HOME_DESCRIPTION,
+        content: HOME_DESCRIPTION,
       },
       { name: "robots", content: "noimageindex" },
       { property: "og:title", content: HOME_TITLE },
       {
         property: "og:description",
-        content:
-          HOME_DESCRIPTION,
+        content: HOME_DESCRIPTION,
       },
       { property: "og:url", content: "https://mathysgautier.com/onglets" },
       { property: "og:site_name", content: "Mathys Gautier, portfolio" },
     ],
 
-    links: [
-      { rel: "canonical", href: "https://mathysgautier.com/onglets" },
-    ],
+    links: [{ rel: "canonical", href: "https://mathysgautier.com/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -40,8 +36,7 @@ export const Route = createFileRoute("/onglets")({
           jobTitle: "Datajournaliste",
           url: "https://mathysgautier.com/",
           image: `https://mathysgautier.com${identiteUrl}`,
-          description:
-            HOME_DESCRIPTION,
+          description: HOME_DESCRIPTION,
         }),
       },
       {
@@ -66,17 +61,15 @@ export const Route = createFileRoute("/onglets")({
       {error instanceof Error ? error.message : "Une erreur est survenue."}
     </div>
   ),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>
-  ),
+  notFoundComponent: () => <div className="mx-auto max-w-5xl px-6 py-24 text-sm">Contenu introuvable.</div>,
   component: Home,
 });
 
 function Home() {
   return (
     <>
-    <HomeEditorial />
-    <HomeProfile />
+      <HomeEditorial />
+      <HomeProfile />
     </>
   );
 }
