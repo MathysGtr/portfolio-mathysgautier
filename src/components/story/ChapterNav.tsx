@@ -1,12 +1,53 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { User, type LucideIcon } from "lucide-react";
 import { subscribeScroll } from "@/components/portfolio-scroll";
+import { navItems } from "@/components/nav-items";
 import { STORY_CHAPTERS, type StoryChapterId } from "@/components/story/StoryChapter";
 
 const FIRST = STORY_CHAPTERS[0].id;
 
+function iconFor(path: string): LucideIcon {
+  const item = navItems.find((entry) => entry.to === path);
+  if (!item) throw new Error(`Icône de navigation absente : ${path}`);
+  return item.icon;
+}
+
+const CHAPTER_ICONS: Record<StoryChapterId, LucideIcon> = {
+  ouverture: iconFor("/"),
+  profil: User,
+  portfolio: iconFor("/portfolio"),
+  dataviz: iconFor("/dataviz"),
+  parcours: iconFor("/parcours"),
+  contact: iconFor("/contact"),
+};
+
+function ChapterLink({
+  chapter,
+  active,
+  onGo,
+}: {
+  chapter: (typeof STORY_CHAPTERS)[number];
+  active: boolean;
+  onGo: (event: MouseEvent<HTMLAnchorElement>, id: StoryChapterId) => void;
+}) {
+  const Icon = CHAPTER_ICONS[chapter.id];
+  return (
+    <a
+      href={`#${chapter.id}`}
+      aria-label={chapter.label}
+      aria-current={active ? "location" : undefined}
+      onClick={(event) => onGo(event, chapter.id)}
+      className="chapter-nav-link no-link-underline"
+    >
+      <Icon aria-hidden="true" />
+      <span className="chapter-nav-label">{chapter.label}</span>
+    </a>
+  );
+}
+
 /**
- * Navigation du récit : un point par chapitre sur un fil qui se remplit avec la lecture
- * (à partir de 768 px), une fine barre de progression en haut sur mobile. Ni compteur ni numéro.
+ * Navigation du récit : une icône par chapitre sur un fil qui se remplit avec la lecture
+ * (à partir de 768 px), une barre d’icônes et de progression en haut sur mobile. Ni compteur ni numéro.
  */
 export function ChapterNav() {
   const [active, setActive] = useState<StoryChapterId>(FIRST);
@@ -79,44 +120,32 @@ export function ChapterNav() {
 
   return (
     <div ref={root} className="chapter-nav">
-      <div
-        aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-ocean md:hidden"
-        style={{ transform: "scaleX(var(--story-progress, 0))" }}
-      />
-      <nav aria-label="Navigation principale" className="fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 md:block">
-        <ol className="relative flex flex-col gap-2">
-          <li aria-hidden="true" className="absolute top-2.5 bottom-2.5 left-1/2 w-px -translate-x-1/2 bg-border">
-            <span className="block h-full w-full origin-top bg-ocean" style={{ transform: "scaleY(var(--story-progress, 0))" }} />
+      <div className="chapter-nav-mobile">
+        <div className="chapter-nav-mobile-bar">
+          <nav aria-label="Navigation principale">
+            <ol>
+              {STORY_CHAPTERS.map((chapter) => (
+                <li key={chapter.id}>
+                  <ChapterLink chapter={chapter} active={chapter.id === active} onGo={go} />
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div className="chapter-nav-mobile-progress" aria-hidden="true">
+            <span style={{ transform: "scaleX(var(--story-progress, 0))" }} />
+          </div>
+        </div>
+      </div>
+      <nav aria-label="Navigation principale" className="chapter-nav-desktop">
+        <ol>
+          <li aria-hidden="true" className="chapter-nav-thread">
+            <span style={{ transform: "scaleY(var(--story-progress, 0))" }} />
           </li>
-          {STORY_CHAPTERS.map((chapter) => {
-            const isActive = chapter.id === active;
-            return (
-              <li key={chapter.id} className="relative">
-                <a
-                  href={`#${chapter.id}`}
-                  aria-current={isActive ? "location" : undefined}
-                  onClick={(event) => go(event, chapter.id)}
-                  className="group no-link-underline relative flex h-5 w-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean"
-                >
-                  <span
-                    className={`glass pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full px-3 py-1 text-xs transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 ${
-                      isActive ? "translate-x-0 text-ocean opacity-100" : "translate-x-1.5 text-foreground opacity-0"
-                    }`}
-                  >
-                    {chapter.label}
-                  </span>
-                  {isActive && <span aria-hidden="true" className="story-ping absolute h-[11px] w-[11px] rounded-full bg-ocean" />}
-                  <span
-                    aria-hidden="true"
-                    className={`relative rounded-full transition-all duration-300 ease-out ${
-                      isActive ? "h-[11px] w-[11px] bg-ocean" : "h-[5px] w-[5px] bg-muted-foreground group-hover:bg-foreground"
-                    }`}
-                  />
-                </a>
-              </li>
-            );
-          })}
+          {STORY_CHAPTERS.map((chapter) => (
+            <li key={chapter.id}>
+              <ChapterLink chapter={chapter} active={chapter.id === active} onGo={go} />
+            </li>
+          ))}
         </ol>
       </nav>
     </div>
