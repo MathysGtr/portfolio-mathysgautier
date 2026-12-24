@@ -86,6 +86,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Mathys Gautier" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "https://mathysgautier.com/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "640" },
+      { name: "twitter:image", content: "https://mathysgautier.com/og-image.jpg" },
     ],
 
     links: [
@@ -159,32 +163,36 @@ function SiteHeader() {
     <>
       {/* Desktop: horizontal top nav — visible at the top of the page */}
       <header
-        className={`sticky top-4 z-40 px-4 transition-all duration-500 ease-out ${isHome ? "block" : "hidden md:block"} ${
-          useRail ? "pointer-events-none -translate-y-4 opacity-0" : "translate-y-0 opacity-100"
-        }`}
+        className={`sticky top-4 z-40 px-4 transition-all duration-500 ease-out ${
+          isRecit ? "hidden md:block" : isHome ? "block" : "hidden md:block"
+        } ${useRail ? "pointer-events-none -translate-y-4 opacity-0" : "translate-y-0 opacity-100"}`}
         aria-hidden={useRail}
         inert={useRail}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-end">
           <nav aria-label="Navigation supérieure" className="glass flex max-w-full items-center gap-1 overflow-x-auto rounded-full px-2 py-1.5 text-xs md:text-sm">
-            {visibleNavItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to === "/" ? homeTo : item.to}
-                className="shrink-0 rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
-                activeOptions={{ exact: item.to === "/" }}
-                activeProps={{
-                  className: "text-ocean bg-ocean-50",
-                }}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+            {!isRecit && (
+              <>
+                {visibleNavItems.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to === "/" ? homeTo : item.to}
+                    className="shrink-0 rounded-full px-3.5 py-1.5 text-foreground/70 transition-all duration-300 ease-out hover:text-foreground hover:bg-foreground/5 active:scale-95"
+                    activeOptions={{ exact: item.to === "/" }}
+                    activeProps={{
+                      className: "text-ocean bg-ocean-50",
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
+              </>
+            )}
+            <ViewToggle className="hidden md:flex" />
+            {!isRecit && <span className="mx-1 hidden h-5 w-px shrink-0 bg-border md:block" aria-hidden="true" />}
             <SearchButton />
             <ThemeToggle />
-            <span className="mx-1 hidden h-5 w-px shrink-0 bg-border md:block" aria-hidden="true" />
-            <ViewToggle className="hidden md:flex" />
           </nav>
         </div>
       </header>
@@ -240,7 +248,7 @@ function SiteHeader() {
         className="fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <div className="mx-4 mb-4 flex h-[60px] items-center justify-around rounded-2xl glass shadow-lg">
-          {visibleNavItems.map((item) => {
+          {!isRecit && visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <Link

@@ -27,8 +27,6 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: HOME_TITLE },
       { property: "og:description", content: HOME_DESCRIPTION },
       { property: "og:url", content: "https://mathysgautier.com/" },
-      { property: "og:image", content: "https://mathysgautier.com/og-image.jpg" },
-      { name: "twitter:image", content: "https://mathysgautier.com/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://mathysgautier.com/" }],
   }),
