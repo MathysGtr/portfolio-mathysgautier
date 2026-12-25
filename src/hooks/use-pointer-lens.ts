@@ -1,24 +1,16 @@
 import { useEffect, type RefObject } from "react";
 
-const IDLE_MS = 1500;
-const FADE_MS = 300;
+const IDLE_MS = 500;
 
-/**
- * Moves the lens layer (--lx / --ly) under a fine pointer hovering its parent.
- * One write per frame, no React state. Without a pointer, or after 1.5 s of
- * rest, the layer goes back to its own CSS drift.
- */
+/** The lens shows only while a mouse or a finger is gliding over the page. */
 export function usePointerLens(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const layer = ref.current;
-    const host = layer?.parentElement;
-    if (!layer || !host) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!layer) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
     let idle = 0;
-    let fade = 0;
     let x = 0;
     let y = 0;
 
@@ -29,28 +21,28 @@ export function usePointerLens(ref: RefObject<HTMLElement | null>) {
       layer.style.setProperty("--ly", `${Math.round(y - rect.top)}px`);
       layer.setAttribute("data-lens", "pointer");
     };
-    const release = () => {
-      layer.setAttribute("data-lens", "leaving");
-      fade = window.setTimeout(() => {
-        layer.style.removeProperty("--lx");
-        layer.style.removeProperty("--ly");
-        layer.removeAttribute("data-lens");
-      }, FADE_MS);
-    };
-    const onMove = (event: PointerEvent) => {
-      x = event.clientX;
-      y = event.clientY;
+    const rest = () => layer.setAttribute("data-lens", "leaving");
+    const move = (nextX: number, nextY: number) => {
+      x = nextX;
+      y = nextY;
       window.clearTimeout(idle);
-      window.clearTimeout(fade);
-      idle = window.setTimeout(release, IDLE_MS);
+      idle = window.setTimeout(rest, IDLE_MS);
       if (!frame) frame = requestAnimationFrame(write);
     };
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") move(event.clientX, event.clientY);
+    };
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) move(touch.clientX, touch.clientY);
+    };
 
-    host.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
     return () => {
-      host.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("touchmove", onTouch);
       window.clearTimeout(idle);
-      window.clearTimeout(fade);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [ref]);
