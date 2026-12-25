@@ -1,9 +1,25 @@
 import { useLayoutEffect } from "react";
-import { dehydrate, hydrate, useQueryClient } from "@tanstack/react-query";
+import { dehydrate, hydrate, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const CACHE_KEY = "mg-query-cache";
 const CACHE_MAX_AGE = 5 * 60 * 1000;
-const CACHE_BUSTER = "v2";
+const CACHE_BUSTER = "v3-public-only";
+
+const PUBLIC_QUERY_KEYS = new Set([
+  "portfolio",
+  "projets",
+  "projets-count",
+  "parcours",
+  "dataviz-projects",
+  "home-highlights",
+  "home-editorial-favorites",
+  "recit-chapters",
+]);
+
+function isPublicQueryKey(queryKey: QueryKey): boolean {
+  return queryKey.length === 1 && typeof queryKey[0] === "string" && PUBLIC_QUERY_KEYS.has(queryKey[0]);
+}
 
 interface PersistedQueryCache {
   timestamp: number;
@@ -23,7 +39,7 @@ function isPersistedQueryCache(value: unknown): value is PersistedQueryCache {
 }
 
 /**
- * Restaure et sauvegarde le cache des requêtes dans localStorage.
+ * Restaure et sauvegarde uniquement les requêtes publiques dans localStorage.
  * Monté côté client uniquement (aucun rendu) : le contenu déjà consulté
  * s'affiche instantanément au retour sur le site.
  */
@@ -35,6 +51,7 @@ export function QueryPersistence() {
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    let persistenceEnabled = true;
 
     try {
       const serializedCache = window.localStorage.getItem(CACHE_KEY);
@@ -50,7 +67,10 @@ export function QueryPersistence() {
           const cache = queryClient.getQueryCache();
           const state = {
             ...persisted.state,
-            queries: (persisted.state.queries ?? []).filter((query) => !cache.get(query.queryHash)),
+            mutations: [],
+            queries: (persisted.state.queries ?? []).filter((query) =>
+              isPublicQueryKey(query.queryKey) && query.state.status === "success" && !cache.get(query.queryHash),
+            ),
           };
           hydrate(queryClient, state);
         } else {
@@ -62,13 +82,19 @@ export function QueryPersistence() {
     }
 
     const unsubscribe = queryClient.getQueryCache().subscribe(() => {
+      if (!persistenceEnabled) return;
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
+        if (!persistenceEnabled) return;
         try {
           const persisted: PersistedQueryCache = {
             timestamp: Date.now(),
             buster: CACHE_BUSTER,
-            state: dehydrate(queryClient),
+            state: dehydrate(queryClient, {
+              shouldDehydrateQuery: (query) =>
+                query.state.status === "success" && isPublicQueryKey(query.queryKey),
+              shouldDehydrateMutation: () => false,
+            }),
           };
           window.localStorage.setItem(CACHE_KEY, JSON.stringify(persisted));
         } catch {
@@ -77,9 +103,24 @@ export function QueryPersistence() {
       }, 1000);
     });
 
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN") persistenceEnabled = true;
+      if (event !== "SIGNED_OUT") return;
+      // Une sauvegarde retardée ne doit pas recréer le cache après la déconnexion.
+      persistenceEnabled = false;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = undefined;
+      try {
+        window.localStorage.removeItem(CACHE_KEY);
+      } catch {
+        // La persistance reste suspendue même si localStorage est indisponible.
+      }
+    });
+
     return () => {
       if (saveTimer) clearTimeout(saveTimer);
       unsubscribe();
+      subscription.unsubscribe();
     };
   }, [queryClient]);
 
