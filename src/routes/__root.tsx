@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('mg-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(_){}})();`;
+const THEME_SCRIPT = `(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');var system=mq.matches?'dark':'light';var theme=system;try{var raw=localStorage.getItem('mg-theme');if(raw){var choice=null;try{choice=JSON.parse(raw);}catch(_){}if(choice&&typeof choice==='object'&&(choice.theme==='light'||choice.theme==='dark')&&choice.system===system){theme=choice.theme;}else{localStorage.removeItem('mg-theme');}}}catch(_){}document.documentElement.classList.toggle('dark',theme==='dark');mq.addEventListener('change',function(e){try{localStorage.removeItem('mg-theme');}catch(_){}document.documentElement.classList.toggle('dark',e.matches);window.dispatchEvent(new Event('mg:theme-change'));});})();`;
 
 /** Arrivée directe sur « / » avec la vue Onglets mémorisée : redirection avant l'affichage. */
 const VIEW_SCRIPT = `(function(){try{var v=localStorage.getItem('${VIEW_STORAGE_KEY}')||'${DEFAULT_VIEW}';if(location.pathname==='/'&&v==='onglets'){location.replace('${VIEW_PATHS.onglets}'+location.hash);}}catch(_){}})();`;
