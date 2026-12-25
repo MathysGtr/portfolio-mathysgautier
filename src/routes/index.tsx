@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
 import { BackToTop } from "@/components/story/BackToTop";
 import { ChapterNav } from "@/components/story/ChapterNav";
@@ -13,6 +13,7 @@ import { STORY_CHAPTERS, StoryChapter } from "@/components/story/StoryChapter";
 import { listenDatawrapperResize } from "@/lib/datawrapper-resize";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-meta";
 import { recitChaptersQueryOptions } from "@/lib/recit-queries";
+import { usePointerLens } from "@/hooks/use-pointer-lens";
 
 // Vue « Scrollytelling » : même contenu que le site, lu d'un seul trait. Les métadonnées sont
 // celles de l'accueil, dont cette page est une autre présentation (canonique vers « / »).
@@ -47,12 +48,15 @@ export const Route = createFileRoute("/")({
 
 function Recit() {
   const { data: chapters } = useSuspenseQuery(recitChaptersQueryOptions);
+  const lens = useRef<HTMLDivElement | null>(null);
+  usePointerLens(lens);
   useEffect(() => listenDatawrapperResize(), []);
 
   const [ouverture, profil, portfolio, dataviz, parcoursChapter, contact] = STORY_CHAPTERS;
 
   return (
     <div className="story-root">
+      <div ref={lens} className="story-lens" aria-hidden="true" />
       <ChapterNav />
       <BackToTop />
 

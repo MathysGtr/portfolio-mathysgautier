@@ -9,7 +9,6 @@ import {
 import { SplitWords } from "@/components/story/SplitWords";
 import { StoryScreen } from "@/components/story/StoryScreen";
 import { wrapPhrases } from "@/components/story/wrapPhrases";
-import { usePointerLens } from "@/hooks/use-pointer-lens";
 import { useInView, usePinProgress } from "@/hooks/use-story";
 import { segmentsAfter } from "@/lib/story-phrases";
 import type { Phase } from "@/lib/story-progress";
@@ -20,13 +19,6 @@ import type { Phase } from "@/lib/story-progress";
    cercles (VENN_*), exception voulue à la règle de texte. */
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
-
-/** Text-free layer behind the title: dot grid and cross-hair, seen through a round mask. */
-function ProfileLens() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  usePointerLens(ref);
-  return <div ref={ref} className="story-lens story-ambient" aria-hidden="true" />;
-}
 
 /** Word 0 gets a traced rule, word 2 a drawn cross. Both are graphics without text. */
 const decorateTitle = (index: number): ReactNode => {
@@ -119,7 +111,6 @@ export function ProfileStory() {
   return (
     <>
       <StoryScreen className="story-profile-a relative overflow-hidden">
-        <ProfileLens />
         <div className="relative mx-auto flex max-w-6xl flex-col items-center justify-center px-6 py-16 text-center sm:py-24 lg:min-h-svh">
           <div className="story-rise">
             <ProfileEyebrow />

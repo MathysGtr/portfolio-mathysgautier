@@ -844,11 +844,19 @@ h1 + p:not(.eyebrow) {
    Seuls transform, opacity et clip-path sont animés.
    Sans JavaScript, rien ne porte data-in="false" : tout reste visible.
    ========================================================= */
+.story-root {
+  position: relative;
+  isolation: isolate;
+}
 .story-chapter {
   position: relative;
-  background: var(--background);
+  z-index: 1;
+  background: transparent;
   color: var(--foreground);
   scroll-margin-top: 4.5rem;
+}
+.story-chapter.tone-night {
+  background: color-mix(in oklab, var(--background) 70%, transparent);
 }
 .story-chapter :is(h1, h2):focus {
   outline: none;
@@ -1043,7 +1051,7 @@ h1 + p:not(.eyebrow) {
   inset: 0 0 auto;
   height: 30svh;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--story-from), transparent);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--story-from) 70%, transparent), transparent);
 }
 .story-chapter.tone-night + .story-chapter::before {
   content: "";
@@ -1051,7 +1059,7 @@ h1 + p:not(.eyebrow) {
   inset: 0 0 auto;
   height: 30svh;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--story-night), transparent);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--story-night) 70%, transparent), transparent);
 }
 .story-chapter[data-pinned="true"] {
   height: calc(var(--pin-screens, 3) * 100svh);
@@ -1099,10 +1107,10 @@ h1 + p:not(.eyebrow) {
   height: 100svh;
   max-height: 100%;
   pointer-events: none;
-  background: var(--story-to, var(--background));
+  background: color-mix(in oklab, var(--story-to, var(--background)) 70%, transparent);
   opacity: calc(var(--p-out, 0) * 0.85);
 }
-/* Profil, écran A : filet et croix du titre, loupe sans texte. */
+/* Loupe globale sans texte ; profil, écran A : filet et croix du titre. */
 @property --lx {
   syntax: "<length-percentage>";
   inherits: false;
@@ -1161,8 +1169,9 @@ h1 + p:not(.eyebrow) {
 .story-lens {
   --lens-tint: color-mix(in oklab, var(--ocean) 25%, transparent);
   display: none;
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   background:
     linear-gradient(var(--lens-tint), var(--lens-tint)) var(--lx) 0 / 1px 100% no-repeat,
@@ -2315,6 +2324,9 @@ h1 + p:not(.eyebrow) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .story-lens {
+    display: none;
+  }
   [class*="story-"]:not(.story-chapter):not(.story-pin),
   .story-word > span,
   .story-clip img {
