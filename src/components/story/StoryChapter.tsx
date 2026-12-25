@@ -5,7 +5,7 @@ import { useChapterProgress, useInView, usePinProgress } from "@/hooks/use-story
 /** Shared with ChapterNav. Labels are existing site strings, never reworded. */
 export const STORY_CHAPTERS = [
   { id: "ouverture", label: EDITORIAL_TITLE_TEXT },
-  { id: "profil", label: "Datajournaliste en devenir" },
+  { id: "profil", label: "Profil" },
   { id: "portfolio", label: "Portfolio" },
   { id: "dataviz", label: "Dataviz" },
   { id: "parcours", label: "Parcours" },
