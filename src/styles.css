@@ -288,6 +288,221 @@ html {
   }
 }
 
+/* Recherche : verre, halo et navigation native de cmdk. */
+[data-state]:has(+ .search-dialog) {
+  background: color-mix(in oklab, var(--ink) 28%, transparent);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+[data-state]:has(+ .search-dialog)::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 38%, color-mix(in oklab, var(--ocean) 25%, transparent), transparent 58%);
+}
+.search-dialog {
+  width: min(720px, calc(100vw - 40px));
+  max-width: 720px;
+  gap: 0;
+  border-radius: 28px;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  backdrop-filter: blur(32px) saturate(160%);
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--paper) 70%, transparent) inset,
+    0 28px 90px -30px color-mix(in oklab, var(--ink) 45%, transparent);
+}
+.search-dialog .search-command {
+  background: transparent;
+  border-radius: inherit;
+  color: var(--foreground);
+}
+.search-dialog [cmdk-input-wrapper] {
+  margin: 24px 24px 12px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--paper) 40%, transparent);
+}
+.search-dialog [cmdk-input-wrapper]:focus-within {
+  border-color: var(--ocean);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ocean) 12%, transparent);
+}
+.search-dialog [cmdk-input-wrapper] > svg {
+  color: var(--ocean);
+  opacity: 1;
+  width: 22px;
+  height: 22px;
+}
+.search-dialog .search-input {
+  min-width: 0;
+  height: 76px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.2;
+  border-radius: 0;
+}
+.search-dialog .search-input::placeholder {
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+}
+.search-dialog .search-results {
+  max-height: min(55dvh, 520px);
+  padding: 0 16px 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.search-dialog [cmdk-group-heading] {
+  padding: 14px 12px 8px;
+}
+.search-group-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.search-group-heading svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ocean);
+  stroke-width: 1.75;
+}
+.search-dialog .search-result {
+  padding: 13px 16px;
+  margin: 3px 0;
+  border-radius: 14px;
+  color: var(--foreground);
+  background: transparent;
+  cursor: pointer;
+}
+.search-dialog .search-result[data-selected="true"] {
+  background: color-mix(in oklab, var(--ocean) 10%, transparent);
+  color: var(--foreground);
+}
+.search-result::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--ocean);
+  opacity: 0;
+  transform: translateY(-8px) scaleY(0.35);
+}
+.search-result[data-selected="true"]::before {
+  opacity: 1;
+  transform: translateY(0) scaleY(1);
+}
+.search-keyboard {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.search-keyboard kbd {
+  min-width: 22px;
+  padding: 3px 6px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-sans);
+}
+.search-dialog > button {
+  top: 8px;
+  right: 12px;
+}
+@media (max-width: 767px) {
+  .search-dialog {
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    transform: none;
+    border-radius: 0 0 28px 28px;
+    padding-top: env(safe-area-inset-top);
+  }
+  .search-dialog [cmdk-input-wrapper] {
+    margin: 28px 16px 8px;
+  }
+  .search-dialog .search-input {
+    height: 66px;
+  }
+  .search-dialog .search-results {
+    max-height: calc(90dvh - 124px - env(safe-area-inset-top));
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+  .search-keyboard {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-state]:has(+ .search-dialog)::before {
+    animation: search-halo 14s ease-in-out infinite alternate;
+  }
+  .search-dialog[data-state="open"] {
+    animation: search-appear 360ms var(--ease-editorial) both;
+  }
+  .search-dialog[data-state="closed"] {
+    animation: search-disappear 180ms ease-in both;
+  }
+  .search-result {
+    animation: search-cascade 360ms var(--ease-editorial) var(--search-delay, 0ms) backwards;
+    transition: background-color 180ms ease;
+  }
+  .search-result::before {
+    transition: transform 220ms var(--ease-editorial), opacity 180ms ease;
+  }
+  .search-dialog [cmdk-input-wrapper] {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  @keyframes search-halo {
+    from { transform: translate(-5%, -3%) scale(0.9); }
+    to { transform: translate(6%, 5%) scale(1.15); }
+  }
+  @keyframes search-appear {
+    from { opacity: 0; translate: 0 -12px; scale: 0.97; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes search-disappear {
+    to { opacity: 0; translate: 0 -6px; }
+  }
+  @keyframes search-cascade {
+    from { opacity: 0; translate: 0 8px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @media (max-width: 767px) {
+    .search-dialog[data-state="open"] {
+      animation-name: search-sheet;
+    }
+    @keyframes search-sheet {
+      from { opacity: 0; translate: 0 -100%; }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-dialog,
+  .search-dialog *,
+  .search-dialog *::before,
+  [data-state]:has(+ .search-dialog),
+  [data-state]:has(+ .search-dialog)::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Protection basique et globale des images : pas de glisser-déposer,
    pas de sélection, pas d'aperçu long-press iOS. */
 img,

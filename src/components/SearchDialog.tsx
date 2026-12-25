@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { BarChart3, Files, FolderOpen, Mic, Newspaper, type LucideIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { searchGroups } from "@/lib/search-filter";
 
@@ -16,7 +17,16 @@ import {
   STATIC_PAGES,
   fetchSearchIndex,
   type SearchEntry,
+  type SearchCategory,
 } from "@/data/search-index";
+
+const GROUP_ICONS: Record<SearchCategory, LucideIcon> = {
+  Pages: Files,
+  Articles: Newspaper,
+  Podcasts: Mic,
+  Dataviz: BarChart3,
+  Projets: FolderOpen,
+};
 
 export default function SearchDialog({
   open,
@@ -67,25 +77,34 @@ export default function SearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="overflow-hidden p-0">
+      <DialogContent className="search-dialog overflow-hidden p-0">
         <DialogTitle className="sr-only">Recherche</DialogTitle>
         <Command
           shouldFilter={false}
-          className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3"
+          className="search-command"
         >
           <CommandInput
             value={query}
             onValueChange={setQuery}
             placeholder="Rechercher un article, une dataviz, une page…"
+            className="search-input"
           />
-          <CommandList className="max-h-[60vh]">
+          <CommandList className="search-results">
             <CommandEmpty>Aucun résultat.</CommandEmpty>
-            {results.map(([category, items], index) => (
+            {results.map(([category, items], index) => {
+              const Icon = GROUP_ICONS[category];
+              return (
               <div key={category}>
                 {index > 0 && <CommandSeparator />}
-                <CommandGroup heading={category}>
-                  {items.map((item) => (
-                    <CommandItem key={item.id} value={item.id} onSelect={() => go(item)}>
+                <CommandGroup heading={<span className="search-group-heading"><Icon aria-hidden="true" />{category}</span>}>
+                  {items.map((item, itemIndex) => (
+                    <CommandItem
+                      key={item.id}
+                      value={item.id}
+                      onSelect={() => go(item)}
+                      className="search-result"
+                      style={{ "--search-delay": `${Math.min(index * 45 + itemIndex * 24, 240)}ms` } as CSSProperties}
+                    >
                       <div className="flex min-w-0 flex-col">
                         <span className="truncate">{item.title}</span>
                         {item.subtitle && (
@@ -98,8 +117,12 @@ export default function SearchDialog({
                   ))}
                 </CommandGroup>
               </div>
-            ))}
+              );
+            })}
           </CommandList>
+          <div className="search-keyboard" aria-hidden="true">
+            <kbd>↑</kbd><kbd>↓</kbd><span>·</span><kbd>↵</kbd><span>·</span><kbd>Esc</kbd>
+          </div>
         </Command>
       </DialogContent>
     </Dialog>
