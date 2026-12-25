@@ -878,7 +878,7 @@ h1 + p:not(.eyebrow) {
   flex-direction: column;
   gap: 0.5rem;
 }
-.chapter-nav-desktop li {
+.chapter-nav-desktop li:not(.chapter-nav-thread) {
   position: relative;
 }
 .chapter-nav-thread {
@@ -985,6 +985,7 @@ h1 + p:not(.eyebrow) {
   gap: 0.25rem;
 }
 .chapter-nav-mobile .chapter-nav-link {
+  position: static;
   width: 32px;
   height: 32px;
   flex-basis: 32px;
@@ -1010,15 +1011,17 @@ h1 + p:not(.eyebrow) {
 }
 .chapter-nav-mobile .chapter-nav-label {
   top: calc(100% + 0.5rem);
-  right: auto;
-  left: 50%;
+  right: 0;
+  left: 0;
   font-size: 0.6875rem;
-  transform: translate(-50%, -0.25rem);
+  text-align: center;
+  white-space: normal;
+  transform: translateY(-0.25rem);
 }
 .chapter-nav-mobile .chapter-nav-link:hover .chapter-nav-label,
 .chapter-nav-mobile .chapter-nav-link:focus-visible .chapter-nav-label,
 .chapter-nav-mobile .chapter-nav-link[aria-current="location"] .chapter-nav-label {
-  transform: translate(-50%, 0);
+  transform: translateY(0);
 }
 @media (min-width: 768px) {
   .chapter-nav-desktop {
