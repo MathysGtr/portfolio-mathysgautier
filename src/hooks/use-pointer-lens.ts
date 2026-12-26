@@ -29,12 +29,16 @@ export function usePointerLens(ref: RefObject<HTMLElement | null>) {
       idle = window.setTimeout(rest, IDLE_MS);
       if (!frame) frame = requestAnimationFrame(write);
     };
+    const overFooter = (target: EventTarget | null) =>
+      target instanceof Element && target.closest("footer") !== null;
     const onPointer = (event: PointerEvent) => {
-      if (event.pointerType !== "touch") move(event.clientX, event.clientY);
+      if (overFooter(event.target)) rest();
+      else if (event.pointerType !== "touch") move(event.clientX, event.clientY);
     };
     const onTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
-      if (touch) move(touch.clientX, touch.clientY);
+      if (overFooter(event.target)) rest();
+      else if (touch) move(touch.clientX, touch.clientY);
     };
 
     window.addEventListener("pointermove", onPointer, { passive: true });
