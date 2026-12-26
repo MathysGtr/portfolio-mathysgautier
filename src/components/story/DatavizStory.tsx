@@ -1,46 +1,22 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { DatavizIntro, DatavizProjectBlock, type DatavizProject } from "@/components/DatavizParts";
+import { AdmissionsChart } from "@/components/story/AdmissionsChart";
 import { SplitWords } from "@/components/story/SplitWords";
 import { StoryPageLink } from "@/components/story/StoryLink";
 import { StoryScreen } from "@/components/story/StoryScreen";
 import { useInView, usePinProgress } from "@/hooks/use-story";
-import { dotLayout, type Dot } from "@/lib/story-dots";
 import type { Phase } from "@/lib/story-progress";
 
-/* Chapitre « dataviz » du récit : en-tête existant, composition de points épinglée
-   (grille → nuage → barres), puis le premier projet avec ses composants existants. */
+/* Chapitre « dataviz » du récit : en-tête existant, graphique des admis en DUT/BUT épinglé
+   (nuage de points → valeurs réelles → courbes), puis le premier projet. */
 
+// Dots reach their values, then the lines draw; a long pause to read before the project fades in.
 const PHASES: Phase[] = [
-  [0, 0.3],
-  [0.3, 0.6],
-  [0.6, 0.85],
-];
-// Fixed seed: the same dots on the server and in the browser, never Math.random at render.
-const DOT_SETS: { size: "l" | "s"; dots: Dot[] }[] = [
-  { size: "l", dots: dotLayout(64) },
-  { size: "s", dots: dotLayout(40) },
+  [0, 0.25],
+  [0.25, 0.5],
+  [0.75, 0.92],
 ];
 const splitTitle = (children: ReactNode) => <SplitWords>{children}</SplitWords>;
-
-/** Purely graphic: no text, no legend, no axis, no figure. */
-function DotMorph() {
-  return (
-    <div className="story-dotmorph" aria-hidden="true">
-      <div className="story-dot-glow story-breathe story-ambient" />
-      {DOT_SETS.map(({ size, dots }) => (
-        <div key={size} className="story-dots" data-size={size}>
-          {dots.map((dot, index) => (
-            <span
-              key={index}
-              className="story-dot"
-              style={{ "--i": index, "--gx": dot.gx, "--gy": dot.gy, "--sx": dot.sx, "--sy": dot.sy, "--bx": dot.bx, "--by": dot.by } as CSSProperties}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function DatavizStory({ project }: { project: DatavizProject | null }) {
   const root = useRef<HTMLDivElement | null>(null);
@@ -61,7 +37,7 @@ export function DatavizStory({ project }: { project: DatavizProject | null }) {
       </div>
       <div ref={pin} className="story-dataviz-pin">
         <div className="story-pin">
-          <DotMorph />
+          <AdmissionsChart />
         </div>
       </div>
       {project && (
