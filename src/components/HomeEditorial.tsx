@@ -73,10 +73,7 @@ function shouldUseLightOpening(): boolean {
       connection?: { saveData?: boolean; effectiveType?: string };
     }
   ).connection;
-  return (
-    connection?.saveData === true ||
-    ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")
-  );
+  return connection?.saveData === true || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
 }
 
 /**
@@ -235,7 +232,13 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
       { offset: at(0.09), opacity: 1 },
       { offset: growEnd, opacity: 1, transform: wave(1), easing: "linear", ...clipped },
       { offset: hold, opacity: 1, transform: wave(1.06), easing: EASE_IN_OUT, ...clipped },
-      { offset: scatter, opacity: 1, transform: place(sx, sy, portrait ? 1.25 : 1.5), easing: EASE_OUT, ...clipped },
+      {
+        offset: scatter,
+        opacity: 1,
+        transform: place(sx, sy, portrait ? 1.25 : 1.5),
+        easing: EASE_OUT,
+        ...clipped,
+      },
       { offset: 1, ...last, ...(clip ? { clipPath: "inset(0px 0px)" } : {}) },
     ];
   };
@@ -269,10 +272,10 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
     const place = (x: number, y: number, scale: number) =>
       `translate(${dx + x}px, ${dy + y}px) scale(${scale * ratio})`;
     animations.push(
-      card.animate(
-        frames(place, cardSlots[k] ?? k, { opacity: 1, transform: "translate(0px, 0px) scale(1)" }, clip),
-        { ...options, fill: "backwards" },
-      ),
+      card.animate(frames(place, cardSlots[k] ?? k, { opacity: 1, transform: "translate(0px, 0px) scale(1)" }, clip), {
+        ...options,
+        fill: "backwards",
+      }),
     );
   });
   // Le fond s'efface quand la vague se disperse : la page apparaît derrière les miniatures.
@@ -330,14 +333,17 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
   const featured = [
     ...favorites,
     ...recent.filter(
-      (article) => article.image_url && !isVideoMedia(article) && !favorites.some((favorite) => favorite.id === article.id),
+      (article) =>
+        article.image_url && !isVideoMedia(article) && !favorites.some((favorite) => favorite.id === article.id),
     ),
   ].slice(0, EDITORIAL_COUNT);
   const selected = featured.find((article) => article.id === selectedId);
   const waveCovers = lightOpening
     ? []
     : covers
-        .filter((cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id))
+        .filter(
+          (cover) => cover.image_url && !isVideoUrl(cover) && !featured.some((article) => article.id === cover.id),
+        )
         .slice(0, WAVE_COVERS[portrait ? "portrait" : "desktop"]);
 
   // A mobile inset must not follow the visitor into the original home content.
@@ -406,10 +412,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
         }
       }}
     >
-      <div
-        className="editorial-stage"
-        style={{ "--editorial-rows": Math.ceil(featured.length / 2) } as CSSProperties}
-      >
+      <div className="editorial-stage" style={{ "--editorial-rows": Math.ceil(featured.length / 2) } as CSSProperties}>
         {/* Écran d'ouverture : présent dans la page reçue du serveur avec le nom seul ; les
             miniatures ne s'ajoutent qu'au lancement de l'animation. */}
         {(intro === undefined || intro === "play") && (
@@ -431,29 +434,31 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
               ))}
           </div>
         )}
-        <div className="editorial-intro">
-          <p className="eyebrow text-ocean">Mathys Gautier</p>
-          <Title id="editorial-title" className="editorial-title mt-5 font-display leading-[0.95] tracking-tight">
-            <span className="editorial-title-mask">
-              <span className="editorial-title-line">{EDITORIAL_TITLE.lead} </span>
-            </span>
-            <span className="editorial-title-mask">
-              <span className="editorial-title-line">
-                {EDITORIAL_TITLE.elision}
-                <span className="italic text-ocean">{EDITORIAL_TITLE.noun}</span>{" "}
+        <div className="editorial-intro-track">
+          <div className="editorial-intro">
+            <p className="eyebrow text-ocean">Mathys Gautier</p>
+            <Title id="editorial-title" className="editorial-title mt-5 font-display leading-[0.95] tracking-tight">
+              <span className="editorial-title-mask">
+                <span className="editorial-title-line">{EDITORIAL_TITLE.lead} </span>
               </span>
-            </span>
-            <span className="editorial-title-mask">
-              <span className="editorial-title-line">
-                <span className="italic text-ocean">{EDITORIAL_TITLE.tail}</span>
+              <span className="editorial-title-mask">
+                <span className="editorial-title-line">
+                  {EDITORIAL_TITLE.elision}
+                  <span className="italic text-ocean">{EDITORIAL_TITLE.noun}</span>{" "}
+                </span>
               </span>
-            </span>
-          </Title>
-          <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-            Une sélection de reportages que j'ai réalisés.
-            <br />
-            Cliquez sur l'une des vignettes pour le découvrir.
-          </p>
+              <span className="editorial-title-mask">
+                <span className="editorial-title-line">
+                  <span className="italic text-ocean">{EDITORIAL_TITLE.tail}</span>
+                </span>
+              </span>
+            </Title>
+            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+              Une sélection de reportages que j'ai réalisés.
+              <br />
+              Cliquez sur l'une des vignettes pour le découvrir.
+            </p>
+          </div>
         </div>
 
         <ol className="editorial-gallery" aria-label="Ma sélection">
@@ -484,7 +489,8 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
                           aria-hidden="true"
                           className="flex h-full flex-col items-center justify-center gap-3 font-display text-4xl italic text-ocean"
                         >
-                          Le Parisien<span className="font-mono text-xs not-italic">Reportage vidéo ↗</span>
+                          Le Parisien
+                          <span className="font-mono text-xs not-italic">Reportage vidéo ↗</span>
                         </span>
                       ) : (
                         <img
@@ -545,9 +551,7 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
           className="editorial-cartel glass fixed right-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] left-4 z-[45] max-h-[55svh] overflow-y-auto rounded-2xl p-5 shadow-lg min-[900px]:right-6 min-[900px]:bottom-8 min-[900px]:left-auto min-[900px]:z-10 min-[900px]:max-h-[min(38rem,70svh)] min-[900px]:w-80"
         >
           <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ocean">
-              Le Parisien · Sélection
-            </p>
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-ocean">Le Parisien · Sélection</p>
             <button
               type="button"
               aria-label="Fermer l’encart"
