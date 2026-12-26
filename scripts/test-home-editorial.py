@@ -131,7 +131,7 @@ async def main():
     await page.goto('http://localhost:8080/', wait_until='domcontentloaded')
     await expect(page.get_by_role('button',name='Refuser',exact=True)).to_be_visible()
     await page.get_by_role('button',name='Refuser',exact=True).click()
-    await expect(page.get_by_role('heading',name='Ma sélection d’articles data.',exact=True)).to_be_visible()
+    await expect(page.get_by_role('heading',name='Ma sélection d’articles data',exact=True)).to_be_visible()
     cartel=page.get_by_role('complementary',name='Article sélectionné',exact=True)
     await expect(cartel).to_have_count(0)
     buttons=page.get_by_role('button',name='Découvrir :')
@@ -258,7 +258,7 @@ async def main():
      # Le routeur peut conserver le même nœud : son animation finie ne repart pas.
      assert await returned_scene.evaluate("scene => scene.__introNode === 'preserved'")
      assert await returned_scene.locator('.editorial-image').first.evaluate("image => image.getAnimations().length === 0")
-    await expect(page.get_by_role('heading',name='Ma sélection d’articles data.',exact=True)).to_be_visible()
+    await expect(page.get_by_role('heading',name='Ma sélection d’articles data',exact=True)).to_be_visible()
     overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')
     assert not overflow, 'horizontal overflow'
     assert not errors, errors

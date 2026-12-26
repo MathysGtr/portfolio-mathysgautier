@@ -10,7 +10,7 @@ ROOT.mkdir(parents=True, exist_ok=True)
 expect.set_options(timeout=15000)
 STORY_CODE = re.compile(r"components/story/|hooks/use-story|lib/story-|lib/recit-queries|routes/recit\.tsx\?tsr-split")
 FRAME = "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))"
-LABELS = ["Ma sélection d’articles data.", "Profil", "Portfolio", "Dataviz", "Parcours", "Contact"]
+LABELS = ["Ma sélection d’articles data", "Profil", "Portfolio", "Dataviz", "Parcours", "Contact"]
 
 
 async def refuse_cookies(page):
