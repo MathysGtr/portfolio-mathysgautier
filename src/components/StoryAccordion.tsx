@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -27,25 +28,42 @@ export function StoryAccordion<T>({
   const [mounted, setMounted] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const shown = items.slice(0, visible);
   const hidden = items.slice(visible);
+  const hash = useRouterState({ select: (state) => state.location.hash });
+  let target = "";
+  try { target = decodeURIComponent(hash); } catch { /* Ancre mal formée. */ }
+  const targetIndex = target ? items.findIndex((item) => meta(item).anchorId === target) : -1;
+  const targetHidden = targetIndex >= visible;
 
-  // Ouvre automatiquement si un lien (recherche, partage) pointe vers un élément replié.
+  // Un seul propriétaire pour les ancres, y compris lors d'une navigation sur la même page.
   useEffect(() => {
-    const check = () => {
-      let h = "";
-      try { h = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
-      if (h && hidden.some((it) => meta(it).anchorId === h)) {
-        setOpen(true);
-        setMounted(true);
-        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: "start" })));
-      }
+    if (targetIndex < 0 || !targetHidden) return;
+    setOpen(true);
+    setMounted(true);
+  }, [target, targetIndex, targetHidden]);
+
+  useEffect(() => {
+    if (targetIndex < 0 || (targetHidden && (!open || !mounted))) return;
+    let cancelled = false;
+    let frame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(async () => {
+        // Attendre la vraie fin du dépliage, sans boucle ni délai arbitraire.
+        const animations = targetHidden ? panelRef.current?.getAnimations() ?? [] : [];
+        await Promise.allSettled(animations.map((animation) => animation.finished));
+        if (cancelled) return;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.getElementById(target)?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(frame);
     };
-    check();
-    window.addEventListener("hashchange", check);
-    return () => window.removeEventListener("hashchange", check);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hidden.length]);
+  }, [target, targetIndex, targetHidden, open, mounted]);
 
   if (hidden.length === 0) return <ul className={gridClass}>{shown.map(render)}</ul>;
 
@@ -66,6 +84,7 @@ export function StoryAccordion<T>({
       <ul className={gridClass}>{shown.map(render)}</ul>
 
       <div
+        ref={panelRef}
         id={panelId}
         aria-hidden={!open}
         className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"

@@ -3,7 +3,7 @@
   python3 scripts/visual-check.py --record   writes scripts/baseline/*.png
   python3 scripts/visual-check.py --check    fails when a capture differs
 
-Full-page captures of the public pages at two sizes and both themes, with
+Successive viewport captures covering each public page at two sizes and both themes, with
 reduced motion. --check fails when more than 0.2 % of the pixels differ (a
 pixel differs when a channel moves by more than 8/255) and writes the
 difference images to /tmp/browser/visual-diff.
@@ -17,7 +17,7 @@ from PIL import Image
 from playwright.async_api import async_playwright, expect
 
 BASE = "http://localhost:8080"
-PAGES = ["/", "/portfolio", "/dataviz", "/parcours", "/contact"]
+PAGES = ["/onglets", "/portfolio", "/dataviz", "/parcours", "/contact"]
 VIEWPORTS = [(1280, 1800), (390, 844)]
 THEMES = ["light", "dark"]
 BASELINE = Path(__file__).resolve().parent / "baseline"
@@ -48,11 +48,11 @@ SCROLL_ALL = """async () => {
 
 
 def name_of(path, width, theme):
-    slug = "accueil" if path == "/" else path.strip("/")
+    slug = "accueil" if path == "/onglets" else path.strip("/")
     return f"{slug}-{width}-{theme}.png"
 
 
-async def capture(browser, path, width, height, theme, target):
+async def capture(browser, path, width, height, theme, target_dir):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
         reduced_motion="reduce",
@@ -60,22 +60,49 @@ async def capture(browser, path, width, height, theme, target):
         is_mobile=width < 900,
         has_touch=width < 900,
     )
-    await context.add_init_script(f"try {{ localStorage.setItem('mg-theme', '{theme}'); }} catch (_) {{}}")
     page = await context.new_page()
-    response = await page.goto(BASE + path, wait_until="domcontentloaded")
-    assert response is not None and response.status == 200, f"{path}: {response and response.status}"
-    refuse = page.get_by_role("button", name="Refuser", exact=True)
-    await expect(refuse).to_be_visible()
-    await refuse.click()
-    await expect(refuse).to_have_count(0)
-    await page.evaluate(SCROLL_ALL)
-    await page.wait_for_load_state("networkidle")
-    await page.evaluate("document.fonts.ready")
-    masks = [page.locator(selector) for selector in MASKS]
-    if path == "/":
-        masks.append(page.locator(".editorial-scene"))
-    await page.screenshot(path=str(target), full_page=True, mask=masks, animations="disabled", caret="hide")
-    await context.close()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        response = await page.goto(BASE + path, wait_until="domcontentloaded")
+        assert response is not None and response.status == 200, f"{path}: {response and response.status}"
+        refuse = page.get_by_role("button", name="Refuser", exact=True)
+        await expect(refuse).to_be_visible()
+        await refuse.click()
+        await expect(refuse).to_have_count(0)
+        await page.evaluate(SCROLL_ALL)
+        await page.evaluate("document.fonts.ready")
+        await page.evaluate("""() => Promise.all([...document.images].map((image) => image.complete
+          ? Promise.resolve() : new Promise((done) => {
+            image.addEventListener('load', done, {once: true});
+            image.addEventListener('error', done, {once: true});
+          })))""")
+        await expect(page.locator("html")).to_have_class("dark" if theme == "dark" else "")
+        masks = [page.locator(selector) for selector in MASKS]
+        if path == "/onglets":
+            await expect(page.locator(".editorial-scene")).to_have_attribute("data-intro", "ready")
+            masks.append(page.locator(".editorial-scene"))
+        # Garder la couverture de toute la page sans capture pleine page ; anciennes
+        # références conservées, nouvelles références à enregistrer explicitement.
+        maximum = await page.evaluate("Math.max(0, document.documentElement.scrollHeight - innerHeight)")
+        positions = sorted({*range(0, maximum + 1, height), maximum})
+        names = []
+        for index, position in enumerate(positions):
+            await page.evaluate("(top) => window.scrollTo({top, behavior: 'instant'})", position)
+            await page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+            stem = Path(name_of(path, width, theme)).stem
+            name = f"{stem}-vue-{index + 1}.png"
+            await page.screenshot(path=str(target_dir / name), mask=masks, animations="disabled", caret="hide")
+            names.append(name)
+        assert not errors, errors
+        return names
+    except Exception:
+        print(await page.locator("body").aria_snapshot())
+        WORK.mkdir(parents=True, exist_ok=True)
+        await page.screenshot(path=str(WORK / "failure.png"))
+        raise
+    finally:
+        await context.close()
 
 
 def compare(name):
@@ -112,9 +139,11 @@ async def main(mode):
         for path in PAGES:
             for width, height in VIEWPORTS:
                 for theme in THEMES:
-                    name = name_of(path, width, theme)
-                    await capture(browser, path, width, height, theme, target_dir / name)
-                    names.append(name)
+                    try:
+                        names.extend(await capture(browser, path, width, height, theme, target_dir))
+                    except Exception:
+                        print(f"ÉCHEC de capture : {path}, {width}, {theme}")
+                        raise
         await browser.close()
     if mode == "--record":
         print(f"OK : {len(names)} captures de référence dans {BASELINE}")

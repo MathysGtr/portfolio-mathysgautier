@@ -1,5 +1,10 @@
 # Corrections ciblées
 
+## Navigation et contrôles actuels
+- [ ] Confier à l’accordéon le défilement vers les articles visibles et repliés, depuis la recherche et les liens directs.
+- [ ] Actualiser visual-check, text-check et test-home-* pour Scrollytelling à / et Onglets à /onglets, en conservant les modifications existantes.
+- [ ] Lire le résultat de compilation et enregistrer les changements ; ne pas exécuter les scripts de contrôle, selon le choix confirmé.
+
 ## Sécurité sélectionnée
 - [x] Protéger les lectures de brouillons et fichiers privés par la double authentification.
 - [x] Vérifier la session active avant l’import des métadonnées, même avec un ancien jeton signé.
