@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { contactSchema, contactMailto, SUBJECT_OPTIONS } from "@/lib/contact-validation";
+import { contactSchema, SUBJECT_OPTIONS } from "@/lib/contact-validation";
+import { sendContactMessage } from "@/lib/contact.functions";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 
 export const Route = createFileRoute("/contact")({
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/contact")({
 
       {
         property: "og:description",
-        content: "Contactez Mathys Gautier pour des idées de reportages, des propositions de pige, des collaborations data, des interviews ou des questions sur ses travaux.",
+        content:
+          "Contactez Mathys Gautier pour des idées de reportages, des propositions de pige, des collaborations data, des interviews ou des questions sur ses travaux.",
       },
       { property: "og:url", content: "https://mathysgautier.com/contact" },
     ],
@@ -103,7 +105,11 @@ function Contact() {
     message?: string;
     subject?: string;
     subject_other?: string;
+    email?: string;
+    outlet?: string;
+    deadline?: string;
   }>({});
+  const [submitError, setSubmitError] = useState("");
 
   const resetForm = () => {
     setSent(false);
@@ -111,6 +117,7 @@ function Contact() {
     setSubject("");
     setOtherSubject("");
     setErrors({});
+    setSubmitError("");
     const form = document.getElementById("contact-form") as HTMLFormElement | null;
     form?.reset();
   };
@@ -120,11 +127,21 @@ function Contact() {
       <div className="grid gap-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-16">
         <div>
           <ContactIntro>
-            <Button variant="outline" size="icon" onClick={copyEmail} aria-label="Copier l’adresse" title="Copier l’adresse">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={copyEmail}
+              aria-label="Copier l’adresse"
+              title="Copier l’adresse"
+            >
               {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             </Button>
             <span role="status" className="text-xs text-muted-foreground">
-              {copyState === "copied" ? "Adresse copiée !" : copyState === "error" ? "Copie indisponible : sélectionnez l’adresse." : ""}
+              {copyState === "copied"
+                ? "Adresse copiée !"
+                : copyState === "error"
+                  ? "Copie indisponible : sélectionnez l’adresse."
+                  : ""}
             </span>
           </ContactIntro>
 
@@ -159,8 +176,7 @@ function Contact() {
               <Link to="/parcours" className="text-ocean underline underline-offset-4">
                 mon parcours professionnel
               </Link>
-              . Le formulaire ci-contre vous permettra, une fois rempli, d'ouvrir directement votre logiciel de
-              messagerie avec un message pré-rempli.
+              . Le formulaire ci-contre me transmet directement votre message, sans passer par votre messagerie.
             </p>
           </div>
         </div>
@@ -171,39 +187,72 @@ function Contact() {
         <form
           id="contact-form"
           noValidate
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            setIsLoading(true);
+            if (isLoading) return;
+            setSubmitError("");
             const formData = new FormData(e.currentTarget);
-            const name = String(formData.get("name") ?? "").trim();
-            const phoneRaw = String(formData.get("phone") ?? "").trim();
-            const subjectValue = String(formData.get("subject") ?? "");
-            const subjectOther = String(formData.get("subject_other") ?? "").trim();
-            const message = String(formData.get("message") ?? "").trim();
+            const read = (key: string) => String(formData.get(key) ?? "").trim();
 
-            const result = contactSchema.safeParse({ name, phone: phoneRaw, subject: subjectValue, subject_other: subjectOther, message });
+            const result = contactSchema.safeParse({
+              name: read("name"),
+              email: read("email"),
+              phone: read("phone"),
+              outlet: read("outlet"),
+              deadline: read("deadline"),
+              subject: read("subject"),
+              subject_other: read("subject_other"),
+              message: read("message"),
+            });
             if (!result.success) {
               const fields = result.error.flatten().fieldErrors;
               const nextErrors: typeof errors = {};
-              for (const key of ["name", "phone", "message", "subject", "subject_other"] as const) {
+              for (const key of [
+                "name",
+                "email",
+                "phone",
+                "outlet",
+                "deadline",
+                "message",
+                "subject",
+                "subject_other",
+              ] as const) {
                 const error = fields[key]?.[0];
                 if (error) nextErrors[key] = error;
               }
               setErrors(nextErrors);
-              setIsLoading(false);
               return;
             }
             setErrors({});
-            window.location.href = contactMailto(result.data);
-            setSent(true);
-            setIsLoading(false);
+            setIsLoading(true);
+            try {
+              const response = await sendContactMessage({
+                data: { ...result.data, website: read("website") },
+              });
+              if (response.ok) setSent(true);
+              else if (response.reason === "rate")
+                setSubmitError("Trop d’envois en peu de temps. Réessayez dans quelques minutes.");
+              else setSubmitError("L’envoi a échoué. Réessayez dans un instant.");
+            } catch {
+              setSubmitError("L’envoi a échoué. Réessayez dans un instant.");
+            } finally {
+              setIsLoading(false);
+            }
           }}
           className="relative rounded-3xl border border-border bg-background p-8 shadow-[0_20px_60px_-30px_rgba(28,42,63,0.25)] sm:p-10"
         >
           <div className="space-y-6">
             <Field label="Nom et prénom" name="name" type="text" required maxLength={100} error={errors.name} />
             <Field
-              label="Téléphone (facultatif)"
+              label="Rédaction ou média (facultatif)"
+              name="outlet"
+              type="text"
+              maxLength={120}
+              error={errors.outlet}
+            />
+            <Field label="E-mail" name="email" type="email" inputMode="email" maxLength={254} error={errors.email} />
+            <Field
+              label="Téléphone (si vous préférez être rappelé)"
               name="phone"
               type="tel"
               inputMode="tel"
@@ -234,7 +283,11 @@ function Contact() {
                   </option>
                 ))}
               </select>
-              {errors.subject && <p role="alert" className="mt-2 text-xs text-destructive">{errors.subject}</p>}
+              {errors.subject && (
+                <p role="alert" className="mt-2 text-xs text-destructive">
+                  {errors.subject}
+                </p>
+              )}
             </div>
             {subject === "Autre" && (
               <Field
@@ -248,6 +301,11 @@ function Contact() {
                 onChange={(e) => setOtherSubject(e.target.value)}
               />
             )}
+            <Field label="Échéance (facultatif)" name="deadline" type="text" maxLength={80} error={errors.deadline} />
+            <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+              <label htmlFor="website">Ne pas remplir</label>
+              <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <div>
               <label className="eyebrow" htmlFor="message">
                 Message <RequiredMark />
@@ -270,6 +328,17 @@ function Contact() {
             >
               Envoyer
             </Button>
+            {submitError && (
+              <p role="alert" className="text-sm text-destructive">
+                {submitError}
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Vos informations servent uniquement à vous répondre et sont conservées 12 mois au plus.{" "}
+              <Link to="/confidentialite" className="underline underline-offset-4">
+                Confidentialité
+              </Link>
+            </p>
           </div>
 
           {sent && (
@@ -279,22 +348,8 @@ function Contact() {
                   <Check className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div className="mt-6 space-y-6 text-center text-sm text-muted-foreground">
-                  <p className="font-serif text-base font-semibold text-foreground">
-                    Une dernière étape…
-                  </p>
-                  <p>
-                    Votre logiciel de messagerie s’est ouvert avec le message pré-rempli. Il ne
-                    reste plus qu’à cliquer sur « Envoyer » dans votre application.
-                  </p>
-                  <p>
-                    Si cela ne fonctionne pas, envoyez un mail directement à{" "}
-                    <a
-                      href="mailto:mathys.gautier@sciencespo.fr"
-                      className="text-ocean underline underline-offset-4 decoration-ocean decoration-2"
-                    >
-                      mathys.gautier@sciencespo.fr
-                    </a>
-                    .
+                  <p role="status" className="font-serif text-base font-semibold text-foreground">
+                    Message envoyé
                   </p>
                   <p>Je vous recontacterai d’ici peu !</p>
                 </div>
