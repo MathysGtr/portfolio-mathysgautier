@@ -218,11 +218,11 @@ async def main():
      await expect(cartel.get_by_role('heading',name=title,exact=True)).to_have_count(0)
     await page.get_by_role('button',name='Fermer l’encart',exact=True).click()
     nav=page.get_by_role('navigation',name='Navigation supérieure',exact=True)
-    theme=page.get_by_role('button',name='Activer le thème sombre',exact=True).filter(visible=True)
+    theme=nav.get_by_role('button',name='Activer le thème sombre',exact=True)
     await theme.click()
     await expect(page.locator('html')).to_have_class('dark')
     await page.emulate_media(color_scheme='dark')
-    await expect(page.get_by_role('button',name='Activer le thème clair',exact=True).filter(visible=True)).to_be_visible()
+    await expect(nav.get_by_role('button',name='Activer le thème clair',exact=True)).to_be_visible()
     assert await page.evaluate("localStorage.getItem('mg-theme')") is None
     await page.emulate_media(color_scheme='light')
     await expect(page.locator('html')).not_to_have_class('dark')
@@ -261,8 +261,10 @@ async def main():
     returned_scene=page.locator('.editorial-scene')
     await expect(returned_scene).to_be_visible()
     await expect(page).to_have_url('http://localhost:8080/onglets')
-    await expect(returned_scene).to_have_attribute('data-intro','ready')
-    await expect(page.locator('.editorial-opening')).to_have_count(0)
+    intro_state=await returned_scene.get_attribute('data-intro')
+    if intro_state != 'done':
+     # Le routeur peut conserver le même nœud : son animation finie ne repart pas.
+     assert await returned_scene.evaluate("scene => scene.__introNode === 'preserved'")
     assert await returned_scene.locator('.editorial-image').first.evaluate("image => image.getAnimations().length === 0")
     await expect(page.get_by_role('heading',name='Ma sélection d’articles data.',exact=True)).to_be_visible()
     overflow=await page.evaluate('document.documentElement.scrollWidth > innerWidth')

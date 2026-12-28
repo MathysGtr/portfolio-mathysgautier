@@ -32,6 +32,9 @@ export function StoryAccordion<T>({
   const shown = items.slice(0, visible);
   const hidden = items.slice(visible);
   const hash = useRouterState({ select: (state) => state.location.hash });
+  // Change à chaque navigation, même vers la même ancre : un défilement par demande, pas par dépliage.
+  const visit = useRouterState({ select: (state) => state.location.state.__TSR_key ?? "" });
+  const handled = useRef<string | null>(null);
   let target = "";
   try { target = decodeURIComponent(hash); } catch { /* Ancre mal formée. */ }
   const targetIndex = target ? items.findIndex((item) => meta(item).anchorId === target) : -1;
@@ -39,13 +42,14 @@ export function StoryAccordion<T>({
 
   // Un seul propriétaire pour les ancres, y compris lors d'une navigation sur la même page.
   useEffect(() => {
-    if (targetIndex < 0 || !targetHidden) return;
+    if (targetIndex < 0 || !targetHidden || handled.current === `${visit}#${target}`) return;
     setOpen(true);
     setMounted(true);
-  }, [target, targetIndex, targetHidden]);
+  }, [target, targetIndex, targetHidden, visit]);
 
   useEffect(() => {
-    if (targetIndex < 0 || (targetHidden && (!open || !mounted))) return;
+    const request = `${visit}#${target}`;
+    if (targetIndex < 0 || handled.current === request || (targetHidden && (!open || !mounted))) return;
     let cancelled = false;
     let frame = 0;
     const firstFrame = requestAnimationFrame(() => {
@@ -54,6 +58,7 @@ export function StoryAccordion<T>({
         const animations = targetHidden ? panelRef.current?.getAnimations() ?? [] : [];
         await Promise.allSettled(animations.map((animation) => animation.finished));
         if (cancelled) return;
+        handled.current = request;
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         document.getElementById(target)?.scrollIntoView({ block: "start", behavior: reduced ? "instant" : "smooth" });
       });
@@ -63,7 +68,7 @@ export function StoryAccordion<T>({
       cancelAnimationFrame(firstFrame);
       cancelAnimationFrame(frame);
     };
-  }, [target, targetIndex, targetHidden, open, mounted]);
+  }, [target, targetIndex, targetHidden, open, mounted, visit]);
 
   if (hidden.length === 0) return <ul className={gridClass}>{shown.map(render)}</ul>;
 

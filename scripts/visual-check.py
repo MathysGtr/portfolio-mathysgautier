@@ -3,7 +3,7 @@
   python3 scripts/visual-check.py --record   writes scripts/baseline/*.png
   python3 scripts/visual-check.py --check    fails when a capture differs
 
-Successive viewport captures covering each public page at two sizes and both themes, with
+Full-page captures of the public pages at two sizes and both themes, with
 reduced motion. --check fails when more than 0.2 % of the pixels differ (a
 pixel differs when a channel moves by more than 8/255) and writes the
 difference images to /tmp/browser/visual-diff.
@@ -52,7 +52,7 @@ def name_of(path, width, theme):
     return f"{slug}-{width}-{theme}.png"
 
 
-async def capture(browser, path, width, height, theme, target_dir):
+async def capture(browser, path, width, height, theme, target):
     context = await browser.new_context(
         viewport={"width": width, "height": height},
         reduced_motion="reduce",
@@ -77,25 +77,16 @@ async def capture(browser, path, width, height, theme, target_dir):
             image.addEventListener('load', done, {once: true});
             image.addEventListener('error', done, {once: true});
           })))""")
-        await expect(page.locator("html")).to_have_class("dark" if theme == "dark" else "")
+        if theme == "dark":
+            await expect(page.locator("html")).to_have_class("dark")
+        else:
+            await expect(page.locator("html")).not_to_have_class("dark")
         masks = [page.locator(selector) for selector in MASKS]
         if path == "/onglets":
             await expect(page.locator(".editorial-scene")).to_have_attribute("data-intro", "ready")
             masks.append(page.locator(".editorial-scene"))
-        # Garder la couverture de toute la page sans capture pleine page ; anciennes
-        # références conservées, nouvelles références à enregistrer explicitement.
-        maximum = await page.evaluate("Math.max(0, document.documentElement.scrollHeight - innerHeight)")
-        positions = sorted({*range(0, maximum + 1, height), maximum})
-        names = []
-        for index, position in enumerate(positions):
-            await page.evaluate("(top) => window.scrollTo({top, behavior: 'instant'})", position)
-            await page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-            stem = Path(name_of(path, width, theme)).stem
-            name = f"{stem}-vue-{index + 1}.png"
-            await page.screenshot(path=str(target_dir / name), mask=masks, animations="disabled", caret="hide")
-            names.append(name)
+        await page.screenshot(path=str(target), full_page=True, mask=masks, animations="disabled", caret="hide")
         assert not errors, errors
-        return names
     except Exception:
         print(await page.locator("body").aria_snapshot())
         WORK.mkdir(parents=True, exist_ok=True)
@@ -139,11 +130,13 @@ async def main(mode):
         for path in PAGES:
             for width, height in VIEWPORTS:
                 for theme in THEMES:
+                    name = name_of(path, width, theme)
                     try:
-                        names.extend(await capture(browser, path, width, height, theme, target_dir))
+                        await capture(browser, path, width, height, theme, target_dir / name)
                     except Exception:
                         print(f"ÉCHEC de capture : {path}, {width}, {theme}")
                         raise
+                    names.append(name)
         await browser.close()
     if mode == "--record":
         print(f"OK : {len(names)} captures de référence dans {BASELINE}")

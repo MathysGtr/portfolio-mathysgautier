@@ -64,11 +64,6 @@ export default function SearchDialog({
     setOpen(false);
     setQuery("");
     if (entry.hash) {
-      try {
-        sessionStorage.setItem("pendingArticleAnchor", entry.hash);
-      } catch {
-        /* ignore */
-      }
       navigate({ to: entry.to, hash: entry.hash });
       return;
     }
