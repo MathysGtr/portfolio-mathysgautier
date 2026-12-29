@@ -1,14 +1,13 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { contactSchema, contactMailto } from "./contact-validation";
+import { contactSchema } from "./contact-validation";
 import { decodeEditorialText, cleanEditorialUrl } from "./editorial-cleanup";
 import { externalUrl } from "./external-content";
 
-const contact = { name: "Mathys Gautier", phone: "", subject: "Idée de reportage" as const, subject_other: "", message: "Une proposition de reportage suffisamment détaillée." };
+const contact = { name: "Mathys Gautier", email: "redaction@example.com", outlet: "", deadline: "", phone: "", subject: "Idée de reportage" as const, subject_other: "", message: "Une proposition de reportage suffisamment détaillée." };
 describe("audit priorities", () => {
   it("allows contact without a telephone number", () => {
     assert.equal(contactSchema.safeParse(contact).success, true);
-    assert.equal(decodeURIComponent(contactMailto(contact)).includes("Tél."), false);
   });
   it("rejects invalid optional telephone numbers", () => {
     assert.equal(contactSchema.safeParse({ ...contact, phone: "abc" }).success, false);
@@ -18,9 +17,10 @@ describe("audit priorities", () => {
     assert.equal(contactSchema.safeParse({ ...contact, message: "a".repeat(3001) }).success, false);
     assert.equal(contactSchema.safeParse({ ...contact, subject: "Autre" }).success, false);
   });
-  it("encodes mail parameters without injecting another recipient", () => {
-    const url = new URL(contactMailto({ ...contact, message: contact.message + "&bcc=intrus@example.com" }));
-    assert.equal(url.searchParams.has("bcc"), false);
+  it("needs an e-mail or a telephone number to answer", () => {
+    assert.equal(contactSchema.safeParse({ ...contact, email: "" }).success, false);
+    assert.equal(contactSchema.safeParse({ ...contact, email: "", phone: "06 12 34 56 78" }).success, true);
+    assert.equal(contactSchema.safeParse({ ...contact, email: "pas-une-adresse" }).success, false);
   });
   it("decodes the GRDF excerpt as plain text", () => {
     assert.equal(decodeEditorialText("C&rsquo;est au retour des vacances d&rsquo;&eacute;t&eacute;"), "C’est au retour des vacances d’été");

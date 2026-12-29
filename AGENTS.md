@@ -21,22 +21,23 @@
 - Story reads data through recitChaptersQueryOptions (lib/recit-queries.ts), never the full page queries, with the pages’ mappers (toArticle, toEntry).
 - Motion: every story chapter has entrance, scroll-linked and ambient motion; scroll effects write CSS variables through the shared subscribeScroll loop, never React state per frame; reduced motion shows the final state. Story graphics: text-free, aria-hidden, seeded (never Math.random at render). Story link labels come from navItems or shared link components. Then run scripts/test-home-chapters.py and test-recit-*.py.
 - Text policy: every visible string in / must be copied from the existing site, character for character (punctuation, typographic apostrophes, non-breaking spaces, italics, line breaks). Never add, reword, translate, shorten, number or caption text: no counters, legends, taglines, chapter numbers or invented labels. Never retype a string: reuse the existing component, or extract it into a shared component that the original page also renders unchanged. Omitting existing text is allowed; adding is not. Only exceptions (data-text-exempt, listed in text-check.py): the two labels of the view selector (Onglets, Scrollytelling) and its aria-label (Vue); the Venn scene labels (Sciences sociales, Mathématiques, Datajournalisme, Investigation, OSINT, Analyse de données) are allowed; the back-to-top aria-label; the DUT/BUT admissions chart of the dataviz chapter (title, subtitle, series names, values, note and credit, taken from the author’s Datawrapper chart, data in lib/admissions-data.ts). Run python3 scripts/text-check.py with the visual check.
-- Render the floating podcast player through a body portal so page transforms cannot alter its fixed positioning or overlay order.
-- Preserve a single child in Button's asChild mode so Radix can safely style links without receiving loading-icon siblings.
-- Use one shared editorial form for Dataviz and Projets so fields, attachment parsing and validation remain identical; retain legacy project embeds for backward-compatible display.
-- Apply image indexing directives through the shared response helper, root metadata, robots.txt and static asset headers so pages remain searchable while their images are excluded.
-- Gate third-party previews through ExternalFrame with per-content activation; avoid page-level Instagram scripts to prevent connections before a visitor requests them.
-- Decode editorial entities as text at import/save time and remove only known tracking parameters; never use raw HTML to fix excerpts.
+- Portal the floating podcast player to body so page transforms cannot shift or cover it.
+- Button `asChild` keeps a single child so Radix links get no loading-icon sibling.
+- Dataviz and Projets share one editorial form so validation stays identical; keep legacy project embeds displaying.
+- Image indexing directives come from the shared response helper, root meta, robots.txt and asset headers, keeping pages searchable.
+- Third-party previews load only through per-item ExternalFrame activation (no page-level Instagram script), preventing early connections.
+- Decode editorial entities as text at import/save and strip only known tracking params; never raw HTML.
 - Cache only fingerprinted static assets immutably; public media is `private, max-age=300` (browser only, publication re-checked on every server hit); media signing and private/API responses remain no-store.
 - Article media renders whole at its stored ratio (`image_width`/`image_height`, else natural size): no fixed aspect box or object-cover on article thumbnails; upload sizing, bitrate and byte budgets live in `lib/media-encode.ts`.
-- Serve public media by streaming the policy-checked authenticated storage endpoint without public signed redirects; each new request must respect publication withdrawal while preserving video ranges.
-- Resolve editorial previews with authenticated no-store downloads into local object URLs; revoke them on sign-out, disposal and interrupted downloads so drafts never receive reusable signed links.
-- Let dynamic route imports drive automatic production chunking rather than broad vendor chunks, which can pull editor/chart dependencies into initial preloads; keep public source maps disabled.
+- Stream public media from the policy-checked storage endpoint (no signed redirects) so withdrawal applies to each request; keep video ranges.
+- Editorial previews use authenticated no-store downloads into object URLs, revoked on sign-out or disposal, so drafts get no reusable links.
+- Chunk by dynamic route imports, not vendor chunks that preload editor/chart code; no public source maps.
 
-- Use cmdk's native fuzzy scorer for search, normalizing accents and retaining field priorities and category limits to avoid a second search engine.
-- Render editorial view histograms with responsive React SVG and integer scales, retaining period controls and keyboard-accessible value tooltips without a chart dependency.
+- Search uses cmdk's native scorer (accent-normalized, field priorities, category limits) to avoid a second engine.
+- View histograms are React SVG with integer scales, period controls and keyboard tooltips, without a chart dependency.
 - Keep the home editorial scene in HomeEditorial with a bounded visual selection, semantic theme tokens and CSS-only pointer/focus feedback (sole exception: usePointerLens on the story profile lens, passive, one CSS-variable write per frame); its compact inset opens only on activation and closes outside the scene to preserve the profile.
 - Run the node:test suites with `bun test src/lib/*.test.ts`, not Vitest; retain `python3 scripts/test-home-editorial.py` for home interaction checks because inset activation, themes and scrolling require a browser.
 - Render editorial rich text through RichText (allow-listed parse to React elements), never innerHTML, so stored content cannot become markup or scripts.
 - Pass the per-request CSP nonce via the request context to the router's `ssr.nonce`; never rewrite the rendered HTML, which would bless injected scripts and break streaming.
 - Keep the restrictive `mfa_requise_*` policies on every RLS table and storage.objects, and add them to new tables, gating writes, private reads and editorial server actions on `editorial_session_is_active()` (aal2 and live auth.sessions row) so sign-out revokes access.
+- Visitor form submissions are saved only by server functions with a fail-closed rate limit, so visitors need no table access.

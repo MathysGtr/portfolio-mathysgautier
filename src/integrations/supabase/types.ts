@@ -81,6 +81,46 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          deadline: string | null
+          email: string | null
+          id: string
+          message: string
+          name: string
+          outlet: string | null
+          phone: string | null
+          read_at: string | null
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deadline?: string | null
+          email?: string | null
+          id?: string
+          message: string
+          name: string
+          outlet?: string | null
+          phone?: string | null
+          read_at?: string | null
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string | null
+          email?: string | null
+          id?: string
+          message?: string
+          name?: string
+          outlet?: string | null
+          phone?: string | null
+          read_at?: string | null
+          subject?: string
+        }
+        Relationships: []
+      }
       content_views: {
         Row: {
           content_id: string
