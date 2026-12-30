@@ -1,5 +1,10 @@
 # Corrections ciblées
 
+## Contact : effacement et hébergement
+- [x] Préciser que les messages de plus de 12 mois sont effacés à l’ouverture de la Rédaction, sans tâche quotidienne.
+- [x] Vérifier la compilation après la correction des textes (journal : build OK).
+- [ ] Confirmer l’envoi sur mathysgautier.com : attend un hébergement disposant des accès serveur nécessaires ; la clé privilégiée de Lovable Cloud n’est pas exportable.
+
 ## Navigation et contrôles actuels
 - [x] Confier à l’accordéon le défilement vers les articles visibles et repliés, depuis la recherche et les liens directs.
 - [x] Actualiser visual-check, text-check et test-home-* pour Scrollytelling à / et Onglets à /onglets, en conservant les modifications existantes.

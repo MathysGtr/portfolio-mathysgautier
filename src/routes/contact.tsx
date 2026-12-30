@@ -334,7 +334,7 @@ function Contact() {
               </p>
             )}
             <p className="text-xs text-muted-foreground">
-              Vos informations servent uniquement à vous répondre et sont conservées 12 mois au plus.{" "}
+              Vos informations servent uniquement à vous répondre. Les messages de plus de 12 mois sont supprimés lors de l’ouverture de la Rédaction.{" "}
               <Link to="/confidentialite" className="underline underline-offset-4">
                 Confidentialité
               </Link>

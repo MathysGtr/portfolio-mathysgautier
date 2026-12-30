@@ -86,8 +86,9 @@ function Confidentialite() {
           <p className="mt-3 text-muted-foreground">
             Le formulaire enregistre dans la base de données du site (Lovable Cloud) les informations que vous saisissez
             : nom, e-mail ou téléphone, rédaction, échéance, objet et message. Elles servent uniquement à vous répondre,
-            sur la base de l’intérêt légitime, ne sont accessibles qu’à Mathys Gautier et sont supprimées au bout de 12
-            mois, ou plus tôt sur simple demande. Pour limiter le spam, une empreinte irréversible de votre adresse IP
+            sur la base de l’intérêt légitime et ne sont accessibles qu’à Mathys Gautier. Les messages de plus de 12
+            mois sont supprimés lors de l’ouverture de la Rédaction, et non par une tâche quotidienne. Ils peuvent
+            donc être conservés plus longtemps si cet espace n’est pas ouvert, ou supprimés plus tôt sur simple demande. Pour limiter le spam, une empreinte irréversible de votre adresse IP
             est conservée au maximum une heure.
           </p>
         </section>
