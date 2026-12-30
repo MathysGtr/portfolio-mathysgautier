@@ -1694,60 +1694,10 @@ h1 + p:not(.eyebrow) {
 .story-contact-intro > h2 {
   margin-top: 3rem;
 }
-/* Dataviz : scène épinglée de points sans texte, puis le projet qui la recouvre. */
+/* Dataviz : scène épinglée, puis le projet qui la recouvre. */
 .story-dataviz-pin {
   position: relative;
   height: 420svh;
-}
-.story-dotmorph {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.story-dot-glow {
-  position: absolute;
-  inset: 12%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--ocean-500) 16%, transparent), transparent);
-}
-.story-dots {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-}
-.story-dots[data-size="s"] {
-  display: none;
-}
-.story-dot {
-  position: absolute;
-  top: -0.6vmin;
-  left: -0.6vmin;
-  width: 1.2vmin;
-  height: 1.2vmin;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--ocean-500) calc(var(--k2, 1) * 100%), var(--ocean-300));
-  transform: translate3d(
-    calc((var(--gx) + (var(--sx) - var(--gx)) * var(--k1, 1) + (var(--bx) - var(--sx)) * var(--k2, 1)) * 1vmin),
-    calc((var(--gy) + (var(--sy) - var(--gy)) * var(--k1, 1) + (var(--by) - var(--sy)) * var(--k2, 1)) * 1vmin),
-    0
-  );
-}
-@media (max-width: 639.98px) {
-  .story-dots[data-size="l"] {
-    display: none;
-  }
-  .story-dots[data-size="s"] {
-    display: block;
-  }
-  .story-dot {
-    top: -0.9vmin;
-    left: -0.9vmin;
-    width: 1.8vmin;
-    height: 1.8vmin;
-  }
-  .story-dots[data-size="s"] {
-    scale: 1.45;
-  }
 }
 .story-dataviz-project {
   position: relative;
@@ -1945,8 +1895,6 @@ h1 + p:not(.eyebrow) {
 @media (prefers-reduced-motion: no-preference) {
   .story-rise,
   .story-word > span,
-  .story-clip,
-  .story-clip img,
   .story-rule,
   .story-redact::after {
     transition-timing-function: var(--ease-editorial);
@@ -1959,14 +1907,6 @@ h1 + p:not(.eyebrow) {
   .story-word > span {
     transition-property: transform;
     transition-duration: var(--dur-reveal);
-  }
-  .story-clip {
-    transition-property: clip-path;
-    transition-duration: var(--dur-reveal);
-  }
-  .story-clip img {
-    transition-property: transform;
-    transition-duration: calc(var(--dur-reveal) * 1.4);
   }
   .story-rule,
   .story-redact::after {
@@ -1984,18 +1924,6 @@ h1 + p:not(.eyebrow) {
   [data-in="false"].story-word > span {
     transform: translateY(105%);
     will-change: transform;
-  }
-  .story-clip {
-    clip-path: inset(0 round 0px);
-  }
-  [data-in="false"] .story-clip,
-  .story-clip[data-in="false"] {
-    clip-path: inset(8% round 6px);
-    will-change: clip-path;
-  }
-  [data-in="false"] .story-clip img,
-  .story-clip[data-in="false"] img {
-    transform: scale(1.18);
   }
   [data-in="false"] .story-rule,
   .story-rule[data-in="false"] {
@@ -2291,16 +2219,6 @@ h1 + p:not(.eyebrow) {
       transform: translateY(8vh) rotate(3deg);
     }
   }
-  @keyframes story-kenburns {
-    from {
-      scale: 1;
-      translate: 0 0;
-    }
-    to {
-      scale: 1.08;
-      translate: -1.5% 1%;
-    }
-  }
   @keyframes story-underline-loop {
     0% {
       transform: scaleX(0);
@@ -2338,22 +2256,7 @@ h1 + p:not(.eyebrow) {
     transform: translateY(1.5rem);
   }
 
-  /* Dataviz : les points scintillent, puis se dissolvent quand le projet arrive (--k3). */
-  .story-dot {
-    animation: story-twinkle 3s ease-in-out calc(var(--i) * -137ms) infinite alternate;
-  }
-  .story-dot:nth-child(4n + 2) {
-    animation-duration: 3.7s;
-  }
-  .story-dot:nth-child(4n + 3) {
-    animation-duration: 4.3s;
-  }
-  .story-dot:nth-child(4n) {
-    animation-duration: 5s;
-  }
-  .story-dots {
-    opacity: calc(1 - var(--k3, 1));
-  }
+  /* Dataviz : le projet arrive (--k3). */
   .story-dataviz-project {
     opacity: var(--k3, 1);
     translate: 0 calc((1 - var(--k3, 1)) * 6svh);
@@ -2381,14 +2284,6 @@ h1 + p:not(.eyebrow) {
   }
   .story-dataviz-project[data-in="true"] span[class*="rounded-full"][class*="bg-paper"] {
     animation: story-pill-in var(--dur-mid) var(--ease-editorial) calc(var(--i, 0) * var(--stagger) + 300ms) backwards;
-  }
-  @keyframes story-twinkle {
-    from {
-      opacity: 0.55;
-    }
-    to {
-      opacity: 1;
-    }
   }
   @keyframes story-appear {
     from {
@@ -2524,15 +2419,6 @@ h1 + p:not(.eyebrow) {
   .chapter-nav {
     transition: opacity 0.6s var(--ease-editorial);
   }
-  .story-drift {
-    animation: story-drift 14s ease-in-out infinite alternate;
-  }
-  .story-breathe {
-    animation: story-breathe 9s ease-in-out infinite alternate;
-  }
-  .story-marquee {
-    animation: story-marquee 40s linear infinite;
-  }
   .story-ping {
     animation: story-ping 2.4s var(--ease-editorial) infinite;
   }
@@ -2552,14 +2438,6 @@ h1 + p:not(.eyebrow) {
       transform: scale(1.02);
     }
   }
-  @keyframes story-marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
   @keyframes story-ping {
     from {
       transform: scale(1);
@@ -2576,8 +2454,7 @@ h1 + p:not(.eyebrow) {
     display: none;
   }
   [class*="story-"]:not(.story-chapter):not(.story-pin),
-  .story-word > span,
-  .story-clip img {
+  .story-word > span {
     transition: none !important;
     animation: none !important;
     opacity: 1 !important;
@@ -2595,7 +2472,7 @@ h1 + p:not(.eyebrow) {
   .story-stack {
     gap: 2rem;
   }
-  /* Dataviz sans animation : les barres, puis le projet, dans le flux. */
+  /* Dataviz sans animation : la scène, puis le projet, dans le flux. */
   .story-dataviz-pin {
     height: 70svh;
   }
@@ -2605,9 +2482,6 @@ h1 + p:not(.eyebrow) {
   }
   .story-dataviz .story-dataviz-project {
     margin-top: 0;
-  }
-  .story-dotmorph .story-dots .story-dot {
-    transform: translate3d(calc(var(--bx) * 1vmin), calc(var(--by) * 1vmin), 0) !important;
   }
   .story-ads li {
     rotate: 0deg;

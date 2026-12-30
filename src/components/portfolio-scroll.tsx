@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Respecte prefers-reduced-motion (évalué côté client uniquement). */
-export function useReducedMotion(): boolean {
+function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -102,7 +102,7 @@ const ACCENT_STEPS = [
   "var(--ocean-700)",
 ] as const;
 
-export function accentForIndex(index: number): string {
+function accentForIndex(index: number): string {
   return ACCENT_STEPS[((index % ACCENT_STEPS.length) + ACCENT_STEPS.length) % ACCENT_STEPS.length];
 }
 

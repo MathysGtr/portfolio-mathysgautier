@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import identiteUrl from "@/assets/portrait-637w.webp";
 import { highlightsQueryOptions } from "@/components/HomeHighlights";
 import { HomeEditorial, homeEditorialQueryOptions } from "@/components/HomeEditorial";
