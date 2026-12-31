@@ -1,5 +1,11 @@
 # Corrections ciblées
 
+## Ajustements approuvés du 31 décembre
+- [x] Remplacer la croix derrière « croiser » par deux cercles discrets ; préférence enregistrée.
+- [x] Versionner les icônes existantes pour renouveler les demandes des navigateurs.
+- [x] Relier les quatre cases du récit à Contact avec l’objet présélectionné, sans changer Onglets.
+- [ ] Mettre à jour le site externe et l’aperçu Google : attend le redéploiement Cloudflare du propriétaire et une nouvelle exploration Google.
+
 ## Contact : effacement et hébergement
 - [x] Préciser que les messages de plus de 12 mois sont effacés à l’ouverture de la Rédaction, sans tâche quotidienne.
 - [x] Vérifier la compilation après la correction des textes (journal : build OK).

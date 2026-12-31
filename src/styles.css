@@ -1399,16 +1399,16 @@ h1 + p:not(.eyebrow) {
   height: 2px;
   background: var(--ocean);
 }
-.story-title-cross {
+.story-title-circles {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.story-title-cross path {
+.story-title-circles circle {
   fill: none;
-  stroke: color-mix(in oklab, var(--ocean) 45%, transparent);
+  stroke: color-mix(in oklab, var(--ocean) 22%, transparent);
   stroke-width: 1.2;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
@@ -1856,6 +1856,18 @@ h1 + p:not(.eyebrow) {
 .story-ads li:nth-child(even) {
   --ad-tilt: 0.6deg;
 }
+.story-topic-link {
+  display: block;
+  margin: -1rem -1.1rem;
+  padding: 1rem 1.1rem;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.story-topic-link:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 4px;
+}
 @media (min-width: 640px) {
   .story-ads ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1984,13 +1996,13 @@ h1 + p:not(.eyebrow) {
     transition-duration: 700ms;
     transition-delay: 900ms;
   }
-  .story-title-cross path {
+  .story-title-circles circle {
     transition: stroke-dashoffset 600ms var(--ease-editorial) 1100ms;
   }
-  .story-title-cross path + path {
+  .story-title-circles circle + circle {
     transition-delay: 1400ms;
   }
-  [data-in="false"] .story-title-cross path {
+  [data-in="false"] .story-title-circles circle {
     stroke-dashoffset: 1;
   }
   .story-profile-a[data-in="true"] .story-word[data-i="0"] {

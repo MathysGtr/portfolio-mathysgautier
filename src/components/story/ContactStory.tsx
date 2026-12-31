@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 import { ProfileContactLink } from "@/components/HomeProfile";
 import { SplitWords } from "@/components/story/SplitWords";
 import { StoryScreen } from "@/components/story/StoryScreen";
+import { SUBJECT_OPTIONS } from "@/lib/contact-validation";
 
 /* Chapitre « contact » du récit : titre sous barres de caviardage, sujets en petites
    annonces, puis le lien existant « Prendre contact ». Aucun texte n'est écrit ici. */
@@ -17,7 +19,11 @@ export function ContactStory() {
         <ContactIntro as="h2" wrap={redactTitle} />
       </StoryScreen>
       <StoryScreen className="story-ads mt-14 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        <ContactTopics />
+        <ContactTopics renderTopic={(children, index) => (
+          <Link to="/contact" search={{ subject: SUBJECT_OPTIONS[index] }} className="story-topic-link no-link-underline">
+            {children}
+          </Link>
+        )} />
       </StoryScreen>
       <StoryScreen className="story-rise mt-14 flex text-sm">
         <span className="story-run-border">

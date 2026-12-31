@@ -41,15 +41,19 @@ export function ContactIntro({
   );
 }
 
-export function ContactTopics() {
+export function ContactTopics({
+  renderTopic = (children) => children,
+}: {
+  renderTopic?: (children: ReactNode, index: number) => ReactNode;
+}) {
   return (
     <>
             <h2 className="font-serif text-lg text-foreground">Pour quels sujets m’écrire&nbsp;?</h2>
             <ul className="list-disc space-y-1 pl-5">
-              <li>Idées de reportages ou de sujets d’enquête à creuser ensemble.</li>
-              <li>Propositions de pige pour une rédaction.</li>
-              <li>Collaborations data : nettoyage, analyse et mise en forme de jeux de données.</li>
-              <li>Interviews, interventions et questions sur mes différents travaux publiés.</li>
+              <li>{renderTopic(<>Idées de reportages ou de sujets d’enquête à creuser ensemble.</>, 0)}</li>
+              <li>{renderTopic(<>Propositions de pige pour une rédaction.</>, 1)}</li>
+              <li>{renderTopic(<>Collaborations data : nettoyage, analyse et mise en forme de jeux de données.</>, 2)}</li>
+              <li>{renderTopic(<>Interviews, interventions et questions sur mes différents travaux publiés.</>, 3)}</li>
             </ul>
     </>
   );

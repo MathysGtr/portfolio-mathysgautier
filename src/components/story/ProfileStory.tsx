@@ -20,14 +20,14 @@ import type { Phase } from "@/lib/story-progress";
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
 
-/** Word 0 gets a traced rule, word 2 a drawn cross. Both are graphics without text. */
+/** Word 0 gets a traced rule, word 2 intersecting circles behind the letters. */
 const decorateTitle = (index: number): ReactNode => {
   if (index === 0) return <i className="story-rule story-title-rule" aria-hidden="true" />;
   if (index === 2) {
     return (
-      <svg className="story-title-cross" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M2 14 L98 86" pathLength={1} />
-        <path d="M98 14 L2 86" pathLength={1} />
+      <svg className="story-title-circles" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+        <circle cx="60" cy="50" r="38" pathLength={1} />
+        <circle cx="100" cy="50" r="38" pathLength={1} />
       </svg>
     );
   }

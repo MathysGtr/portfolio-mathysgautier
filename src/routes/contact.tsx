@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { contactSchema, SUBJECT_OPTIONS } from "@/lib/contact-validation";
@@ -8,6 +9,7 @@ import { sendContactMessage } from "@/lib/contact.functions";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
 
 export const Route = createFileRoute("/contact")({
+  validateSearch: z.object({ subject: z.string().optional() }),
   head: () => ({
     meta: [
       { name: "twitter:card", content: "summary_large_image" },
@@ -80,6 +82,8 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
+  const { subject: requestedSubject } = Route.useSearch();
+  const initialSubject = SUBJECT_OPTIONS.find((option) => option === requestedSubject) ?? "";
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   useEffect(() => {
     if (copyState !== "copied") return;
@@ -97,7 +101,10 @@ function Contact() {
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(initialSubject);
+  useEffect(() => {
+    setSubject(initialSubject);
+  }, [initialSubject]);
   const [otherSubject, setOtherSubject] = useState("");
   const [errors, setErrors] = useState<{
     name?: string;
