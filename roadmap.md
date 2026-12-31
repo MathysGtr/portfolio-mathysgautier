@@ -1,5 +1,9 @@
 # Corrections ciblées
 
+## Échéance et titre de sélection
+- [x] Ajouter un calendrier français pour l’échéance facultative du formulaire, sans modifier l’envoi.
+- [x] Retirer l’italique et augmenter légèrement la taille du titre de sélection, en conservant textes, lignes et couleurs.
+
 ## Ajustements approuvés du 31 décembre
 - [x] Remplacer la croix derrière « croiser » par deux cercles discrets ; préférence enregistrée.
 - [x] Versionner les icônes existantes pour renouveler les demandes des navigateurs.

@@ -766,7 +766,7 @@ h1 + p:not(.eyebrow) {
   max-width: 28rem;
 }
 .editorial-title {
-  font-size: clamp(2.75rem, 4.4vw, 4.75rem);
+  font-size: clamp(2.9rem, 4.65vw, 5rem);
 }
 .editorial-title-mask {
   display: block;

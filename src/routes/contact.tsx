@@ -1,9 +1,13 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { CalendarIcon, Check, Copy } from "lucide-react";
 import { z } from "zod";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { contactSchema, SUBJECT_OPTIONS } from "@/lib/contact-validation";
 import { sendContactMessage } from "@/lib/contact.functions";
 import { ContactIntro, ContactTopics } from "@/components/ContactParts";
@@ -106,6 +110,8 @@ function Contact() {
     setSubject(initialSubject);
   }, [initialSubject]);
   const [otherSubject, setOtherSubject] = useState("");
+  const [deadline, setDeadline] = useState<Date>();
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string;
     phone?: string;
@@ -123,6 +129,8 @@ function Contact() {
     setIsLoading(false);
     setSubject("");
     setOtherSubject("");
+    setDeadline(undefined);
+    setCalendarOpen(false);
     setErrors({});
     setSubmitError("");
     const form = document.getElementById("contact-form") as HTMLFormElement | null;
@@ -308,7 +316,41 @@ function Contact() {
                 onChange={(e) => setOtherSubject(e.target.value)}
               />
             )}
-            <Field label="Échéance (facultatif)" name="deadline" type="text" maxLength={80} error={errors.deadline} />
+            <div>
+              <label className="eyebrow" htmlFor="deadline-picker">Échéance (facultatif)</label>
+              <input type="hidden" name="deadline" value={deadline ? format(deadline, "yyyy-MM-dd") : ""} />
+              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="deadline-picker"
+                    type="button"
+                    variant="outline"
+                    aria-label="Échéance (facultatif)"
+                    aria-invalid={Boolean(errors.deadline)}
+                    className="mt-2 w-full justify-start text-left font-normal"
+                  >
+                    <CalendarIcon aria-hidden="true" />
+                    <span className={deadline ? "" : "text-muted-foreground"}>
+                      {deadline ? format(deadline, "PPP", { locale: fr }) : "Choisir une date…"}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
+                  <Calendar
+                    mode="single"
+                    locale={fr}
+                    selected={deadline}
+                    onSelect={(date) => {
+                      setDeadline(date);
+                      setCalendarOpen(false);
+                    }}
+                    autoFocus
+                    className="p-3 pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+              {errors.deadline && <p role="alert" className="mt-2 text-xs text-destructive">{errors.deadline}</p>}
+            </div>
             <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
               <label htmlFor="website">Ne pas remplir</label>
               <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />

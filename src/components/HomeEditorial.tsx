@@ -444,12 +444,12 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
               <span className="editorial-title-mask">
                 <span className="editorial-title-line">
                   {EDITORIAL_TITLE.elision}
-                  <span className="italic text-ocean">{EDITORIAL_TITLE.noun}</span>{" "}
+                  <span className="text-ocean">{EDITORIAL_TITLE.noun}</span>{" "}
                 </span>
               </span>
               <span className="editorial-title-mask">
                 <span className="editorial-title-line">
-                  <span className="italic text-ocean">{EDITORIAL_TITLE.tail}</span>
+                  <span className="text-ocean">{EDITORIAL_TITLE.tail}</span>
                 </span>
               </span>
             </Title>
