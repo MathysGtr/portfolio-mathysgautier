@@ -149,11 +149,13 @@ export function MediaSection({
 }) {
   const reduced = useReducedMotion();
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const stickyOffset = useStickyOffset();
   const accent = accentForIndex(accentIndex);
 
   useEffect(() => {
+    let lastValue = -1;
     const compute = () => {
       const el = contentRef.current;
       if (!el) return;
@@ -162,7 +164,12 @@ export function MediaSection({
       const scrolled = anchor - rect.top;
       const total = Math.max(rect.height - (window.innerHeight - anchor), 1);
       const next = Math.min(1, Math.max(0, scrolled / total));
-      setProgress(next);
+      barRef.current?.style.setProperty("--progress", `${next * 100}%`);
+      const value = Math.round(next * 100);
+      if (value !== lastValue) {
+        trackRef.current?.setAttribute("aria-valuenow", String(value));
+        lastValue = value;
+      }
     };
     compute();
     return subscribeScroll(compute);
@@ -185,15 +192,17 @@ export function MediaSection({
         )}
         <div
           className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-border/70"
+          ref={trackRef}
           role="progressbar"
           aria-label={`Progression dans la section ${title}`}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
+          aria-valuenow={0}
         >
           <div
             className={`h-full rounded-full ${reduced ? "" : "transition-[width] duration-150 ease-out"}`}
-            style={{ width: `${progress * 100}%`, backgroundColor: accent }}
+            ref={barRef}
+            style={{ width: "var(--progress, 0%)", backgroundColor: accent }}
           />
         </div>
       </header>

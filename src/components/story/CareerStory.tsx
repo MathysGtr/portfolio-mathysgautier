@@ -13,20 +13,18 @@ import { railPath, type CareerBlocks, type CareerGroup } from "@/lib/story-caree
 const splitTitle = (children: ReactNode) => <SplitWords>{children}</SplitWords>;
 const CARDS = ".story-career-list > li";
 
-/** The lit head of the thread sits where the drawn part ends. */
-const placeHead = (block: HTMLElement, p: number) => {
-  const line = block.querySelector<SVGPathElement>(".story-career-line");
-  if (!line) return;
-  const point = line.getPointAtLength(line.getTotalLength() * p);
-  const x = String(Math.round(point.x * 10) / 10);
-  // In pixels: the head moves by transform, never by layout.
-  const y = String(Math.round((point.y / 1000) * block.offsetHeight));
-  if (block.style.getPropertyValue("--hx") !== x) block.style.setProperty("--hx", x);
-  if (block.style.getPropertyValue("--hy") !== y) block.style.setProperty("--hy", y);
-};
-
 function CareerBlock({ name, groups }: { name: "experiences" | "formations"; groups: CareerGroup<EntryRow>[] }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const geometry = useRef<{ line: SVGPathElement; length: number; height: number } | null>(null);
+  const placeHead = (block: HTMLElement, p: number) => {
+    const cached = geometry.current;
+    if (!cached) return;
+    const point = cached.line.getPointAtLength(cached.length * p);
+    const x = String(Math.round(point.x * 10) / 10);
+    const y = String(Math.round((point.y / 1000) * cached.height));
+    if (block.style.getPropertyValue("--hx") !== x) block.style.setProperty("--hx", x);
+    if (block.style.getPropertyValue("--hy") !== y) block.style.setProperty("--hy", y);
+  };
   const count = groups.reduce((total, group) => total + group.rows.length, 0);
   const d = useMemo(() => railPath(Math.max(4, count * 2)), [count]);
   useAnchorProgress(ref, 0.6, placeHead);
@@ -35,8 +33,11 @@ function CareerBlock({ name, groups }: { name: "experiences" | "formations"; gro
   useLayoutEffect(() => {
     const block = ref.current;
     if (!block) return;
+    const line = block.querySelector<SVGPathElement>(".story-career-line");
+    const length = line?.getTotalLength() ?? 0;
     const measure = () => {
       const height = block.offsetHeight || 1;
+      geometry.current = line ? { line, length, height } : null;
       block.querySelectorAll<HTMLElement>(CARDS).forEach((card) => {
         const list = card.offsetParent as HTMLElement | null;
         const dot = card.firstElementChild as HTMLElement | null;
@@ -44,13 +45,19 @@ function CareerBlock({ name, groups }: { name: "experiences" | "formations"; gro
         const next = (top / height).toFixed(4);
         if (card.style.getPropertyValue("--t") !== next) card.style.setProperty("--t", next);
       });
+      placeHead(block, Number(block.style.getPropertyValue("--p")) || 0);
     };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    window.addEventListener("resize", measure);
+    if (typeof ResizeObserver === "undefined") return () => window.removeEventListener("resize", measure);
     const observer = new ResizeObserver(measure);
     observer.observe(block);
-    return () => observer.disconnect();
-  }, [groups]);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      geometry.current = null;
+    };
+  }, [groups, d]);
 
   return (
     <div ref={ref} className="story-career-block" data-block={name}>

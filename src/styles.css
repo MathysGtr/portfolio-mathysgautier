@@ -240,6 +240,11 @@ html {
     0 10px 30px -18px color-mix(in oklab, var(--ink) 30%, transparent);
 }
 
+.cookie-surface.glass {
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
 /* View Transitions : fondu + léger glissement entre pages. Désactivé si prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {

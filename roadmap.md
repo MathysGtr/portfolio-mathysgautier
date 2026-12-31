@@ -115,3 +115,10 @@
 - [x] CV : expériences puis formations, un fil par bloc à toutes les largeurs, cartes éclairées par le fil.
 - [x] Bouton « remonter » au-dessus du dock et du bandeau de cookies.
 - [x] Contrôles : textes, chapitres, profil, portfolio, fin du récit, captures de référence.
+
+## Fluidité sans refonte
+- [x] Mémoriser les cartes, hauteurs et styles de Portfolio ; conserver la position sticky dynamique.
+- [x] Mettre à jour la barre Portfolio sans re-rendu React et conserver son arrondi et sa transition.
+- [x] Mémoriser le chemin et la hauteur du fil Parcours ; alléger la loupe fixe.
+- [x] Précharger les polices existantes et différer le bandeau cookies ; alléger uniquement son flou.
+- [x] Journal de compilation : build OK ; aucun test ni contrôle visuel exécuté, selon la consigne.

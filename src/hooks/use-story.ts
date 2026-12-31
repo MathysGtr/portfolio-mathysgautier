@@ -182,28 +182,58 @@ export function usePinProgress(
  * transforms. Reduced motion: nothing is covered.
  */
 export function useStackProgress(ref: ElementRef, selector: string) {
-  useScrollVars(
-    ref,
-    true,
-    (el) => {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const motion = window.matchMedia(REDUCED);
+    let cards: { card: HTMLElement; height: number; stickyTop: number }[] = [];
+    const write = () => {
+      if (motion.matches) {
+        cards.forEach(({ card }) => setVar(card, "--cover", 0));
+        return;
+      }
       const rect = el.getBoundingClientRect();
       if (isFarAway(rect.top, rect.height, window.innerHeight)) return;
-      const cards = Array.from(el.querySelectorAll<HTMLElement>(selector));
-      const tops = cards.map((card) => card.offsetTop);
-      cards.forEach((card, index) => {
+      // Sticky offsetTop changes during scroll: keep this read, but batch it
+      // before writes. Heights and computed styles only change on layout.
+      const tops = cards.map(({ card }) => card.offsetTop);
+      cards.forEach(({ card, height, stickyTop }, index) => {
         const next = cards[index + 1];
         const nextTop = tops[index + 1];
-        if (!next || nextTop === undefined) {
-          setVar(card, "--cover", 0);
-          return;
-        }
-        const stride = (parseFloat(getComputedStyle(next).top) || 0) - (parseFloat(getComputedStyle(card).top) || 0);
-        setVar(card, "--cover", stackCover(tops[index] ?? 0, card.offsetHeight, nextTop, stride));
+        setVar(card, "--cover", next && nextTop !== undefined
+          ? stackCover(tops[index] ?? 0, height, nextTop, next.stickyTop - stickyTop)
+          : 0);
       });
-    },
-    (el) => el.querySelectorAll<HTMLElement>(selector).forEach((card) => setVar(card, "--cover", 0)),
-    `stack:${selector}`,
-  );
+    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(false));
+    const measure = (observe = true) => {
+      if (observe) observer?.disconnect();
+      cards = Array.from(el.querySelectorAll<HTMLElement>(selector), (card) => ({
+        card,
+        height: card.offsetHeight,
+        stickyTop: parseFloat(getComputedStyle(card).top) || 0,
+      }));
+      if (observe) {
+        observer?.observe(el);
+        cards.forEach(({ card }) => observer?.observe(card));
+      }
+      write();
+    };
+    measure();
+    const unsubscribe = subscribeScroll(write);
+    const remeasure = () => measure();
+    window.addEventListener("resize", remeasure);
+    motion.addEventListener("change", remeasure);
+    const mutation = new MutationObserver(remeasure);
+    mutation.observe(el, { childList: true, subtree: true });
+    return () => {
+      unsubscribe();
+      observer?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener("resize", remeasure);
+      motion.removeEventListener("change", remeasure);
+    };
+  }, [ref, selector]);
 }
 
 /**

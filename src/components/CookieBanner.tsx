@@ -23,10 +23,17 @@ export function CookieBanner() {
   const [analytics, setAnalytics] = useState(false);
 
   useEffect(() => {
-    setVisible(readConsent() === null);
-    const onChange = () => setVisible(readConsent() === null);
+    const show = () => setVisible(readConsent() === null);
+    const idle = typeof window.requestIdleCallback === "function"
+      ? window.requestIdleCallback(show, { timeout: 1000 }) : null;
+    const timer = idle === null ? window.setTimeout(show, 250) : null;
+    const onChange = show;
     window.addEventListener(CONSENT_EVENT, onChange);
-    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+    return () => {
+      if (idle !== null) window.cancelIdleCallback(idle);
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener(CONSENT_EVENT, onChange);
+    };
   }, []);
 
   if (!visible) return null;
@@ -43,7 +50,7 @@ export function CookieBanner() {
       aria-label="Préférences de cookies"
       className="fixed inset-x-0 bottom-0 z-[70] px-4 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-6"
     >
-      <div className="glass mx-auto max-w-2xl rounded-2xl p-5 shadow-lg">
+      <div className="cookie-surface glass mx-auto max-w-2xl rounded-2xl p-5 shadow-lg">
         <p className="font-serif text-lg">Nous utilisons des cookies</p>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           Ce site n’utilise que des données strictement nécessaires à son fonctionnement, ainsi

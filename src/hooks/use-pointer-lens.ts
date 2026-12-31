@@ -16,12 +16,15 @@ export function usePointerLens(ref: RefObject<HTMLElement | null>) {
 
     const write = () => {
       frame = 0;
-      const rect = layer.getBoundingClientRect();
-      layer.style.setProperty("--lx", `${Math.round(x - rect.left)}px`);
-      layer.style.setProperty("--ly", `${Math.round(y - rect.top)}px`);
+      layer.style.setProperty("--lx", `${Math.round(x)}px`);
+      layer.style.setProperty("--ly", `${Math.round(y)}px`);
       layer.setAttribute("data-lens", "pointer");
     };
-    const rest = () => layer.setAttribute("data-lens", "leaving");
+    const rest = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      layer.setAttribute("data-lens", "leaving");
+    };
     const move = (nextX: number, nextY: number) => {
       x = nextX;
       y = nextY;
@@ -29,8 +32,15 @@ export function usePointerLens(ref: RefObject<HTMLElement | null>) {
       idle = window.setTimeout(rest, IDLE_MS);
       if (!frame) frame = requestAnimationFrame(write);
     };
-    const overFooter = (target: EventTarget | null) =>
-      target instanceof Element && target.closest("footer") !== null;
+    let lastTarget: EventTarget | null = null;
+    let inFooter = false;
+    const overFooter = (target: EventTarget | null) => {
+      if (target !== lastTarget) {
+        lastTarget = target;
+        inFooter = target instanceof Element && target.closest("footer") !== null;
+      }
+      return inFooter;
+    };
     const onPointer = (event: PointerEvent) => {
       if (overFooter(event.target)) rest();
       else if (event.pointerType !== "touch") move(event.clientX, event.clientY);
