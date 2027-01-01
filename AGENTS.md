@@ -15,7 +15,7 @@
 - Two views. « Onglets » = /onglets plus /portfolio, /projets, /dataviz, /parcours, /contact with tab/rail/dock navigation. « Scrollytelling » = /; /recit redirects to /.
 - The Onglets view must NOT change. The only allowed changes on it, exhaustively: E1 Getty-style opening replacing the intro video; E2 Getty-style hover on the home scene; E3 the view selector in the navigation; E4 invisible fixes (metadata, security, cache); E5 selection of 6 articles, grid without overlap, « Sélection » label, vertical mobile opening; E6 upright titles and mobile dock hidden on down-scroll, shown on up-scroll. Any other visual or functional difference is a regression; python3 scripts/visual-check.py --check must pass after every change.
 - Story code is imported only by routes/index.tsx. Six chapters: no « À la une », no portrait.
-- Story CV (lib/story-career.ts): formations, journalism, media volunteering, other experiences; preserve row order, darker formations, separator and wavy threads; places on story cards only.
+- Story CV: formations, journalism, media volunteering, other experiences; preserve row order, darker formations, separator and wavy threads; places on story cards only.
 - View choice lives in localStorage (mg-view) plus a nonce’d head script redirecting only "/"; never in cookies or server HTML, so CDN-cached pages stay identical for everyone.
 - Page text shared with / lives in components/*Parts, HomeProfile and PortfolioCover, rendered unchanged by the original route.
 - Story reads data through recitChaptersQueryOptions (lib/recit-queries.ts), never the full page queries, with the pages’ mappers (toArticle, toEntry).
