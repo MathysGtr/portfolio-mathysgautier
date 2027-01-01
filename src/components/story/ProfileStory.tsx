@@ -20,19 +20,9 @@ import type { Phase } from "@/lib/story-progress";
 
 const vars = (values: Record<string, number>) => values as CSSProperties;
 
-/** Word 0 gets a traced rule, word 2 intersecting circles behind the letters. */
-const decorateTitle = (index: number): ReactNode => {
-  if (index === 0) return <i className="story-rule story-title-rule" aria-hidden="true" />;
-  if (index === 2) {
-    return (
-      <svg className="story-title-circles" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
-        <circle cx="60" cy="50" r="38" pathLength={1} />
-        <circle cx="100" cy="50" r="38" pathLength={1} />
-      </svg>
-    );
-  }
-  return null;
-};
+/** Both action words get the same traced underline. */
+const decorateTitle = (index: number): ReactNode =>
+  index === 0 || index === 2 ? <i className="story-rule story-title-rule" aria-hidden="true" /> : null;
 const splitTitle = (children: ReactNode) => <SplitWords decorate={decorateTitle}>{children}</SplitWords>;
 
 /* Screen B: where the paragraph is cut, and which of its words follow the circles. */

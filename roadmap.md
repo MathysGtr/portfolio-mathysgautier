@@ -1,5 +1,8 @@
 # Corrections ciblées
 
+## Décoration du profil — 1 janvier 2027
+- [x] Remplacer les bulles de « croiser » par le même soulignement que « Fouiller » ; préférence mise à jour.
+
 ## Titres, Parcours et navigation — 1 janvier 2027
 - [x] Retirer l’italique des titres dans les deux vues, sans modifier le texte courant.
 - [x] Présenter les formations puis journalisme, bénévolat médias et autres expériences ; garder séparation et vague.
