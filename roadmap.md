@@ -1,5 +1,12 @@
 # Corrections ciblées
 
+## Titres, Parcours et navigation — 1 janvier 2027
+- [x] Retirer l’italique des titres dans les deux vues, sans modifier le texte courant.
+- [x] Présenter les formations puis journalisme, bénévolat médias et autres expériences ; garder séparation et vague.
+- [x] Afficher les lieux sur les vignettes du récit seulement.
+- [x] Masquer le dock mobile en descendant et le réafficher en remontant.
+- [x] Journal de compilation : build OK ; aucun test ni capture exécuté.
+
 ## Échéance et titre de sélection
 - [x] Ajouter un calendrier français pour l’échéance facultative du formulaire, sans modifier l’envoi.
 - [x] Retirer l’italique et augmenter légèrement la taille du titre de sélection, en conservant textes, lignes et couleurs.

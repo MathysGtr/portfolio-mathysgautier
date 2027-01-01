@@ -6,8 +6,8 @@ import { StoryScreen } from "@/components/story/StoryScreen";
 import { useAnchorProgress, useInViewEach } from "@/hooks/use-story";
 import { railPath, type CareerBlocks, type CareerGroup } from "@/lib/story-career";
 
-/* Chapitre « parcours » du récit : l'en-tête existant, puis deux blocs, les expériences et les
-   formations. Chaque bloc suit son propre fil, qui se dessine avec la lecture, à toutes les
+/* Chapitre « parcours » du récit : l'en-tête existant, puis deux blocs, les formations et les
+   expériences. Chaque bloc suit son propre fil, qui se dessine avec la lecture, à toutes les
    largeurs. Les libellés viennent des catégories de la page Parcours. */
 
 const splitTitle = (children: ReactNode) => <SplitWords>{children}</SplitWords>;
@@ -77,7 +77,7 @@ function CareerBlock({ name, groups }: { name: "experiences" | "formations"; gro
           </h3>
           <ol className="story-career-list relative mt-8 ml-1 space-y-8 pl-7 sm:ml-3 sm:pl-10">
             {group.rows.map((row) => (
-              <ParcoursEntryCard key={row.id} entry={toEntry(row)} />
+              <ParcoursEntryCard key={row.id} entry={toEntry(row)} showPlace />
             ))}
           </ol>
         </div>
@@ -111,13 +111,13 @@ function CareerBlocksView({ career }: { career: CareerBlocks<EntryRow> }) {
 
   return (
     <div ref={root} className="story-career mt-16">
-      {career.experiences.length > 0 && <CareerBlock name="experiences" groups={career.experiences} />}
+      {formations.length > 0 && <CareerBlock name="formations" groups={formations} />}
       {career.experiences.length > 0 && formations.length > 0 && (
         <StoryScreen className="story-career-gap">
           <span className="story-rule story-career-rule" aria-hidden="true" />
         </StoryScreen>
       )}
-      {formations.length > 0 && <CareerBlock name="formations" groups={formations} />}
+      {career.experiences.length > 0 && <CareerBlock name="experiences" groups={career.experiences} />}
     </div>
   );
 }

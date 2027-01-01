@@ -13,7 +13,7 @@ export function PortfolioIntro({
 }) {
   const title = (
               <>
-              Mes <em className="text-ocean">réalisations</em>
+              Mes <em className="not-italic text-ocean">réalisations</em>
               </>
   );
   return (

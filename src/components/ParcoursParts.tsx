@@ -102,7 +102,7 @@ export function ParcoursHeader({ as: Title = "h1", wrap }: { as?: "h1" | "h2"; w
   const title = (
             <>
             <span className="text-foreground">Mon </span>
-            <em className="text-ocean">parcours</em>
+            <em className="not-italic text-ocean">parcours</em>
             </>
   );
   return (
@@ -132,7 +132,7 @@ export function ParcoursHeader({ as: Title = "h1", wrap }: { as?: "h1" | "h2"; w
 }
 
 /** Une entrée du parcours (poste, période, précisions, points). */
-export function ParcoursEntryCard({ entry: e }: { entry: Entry }) {
+export function ParcoursEntryCard({ entry: e, showPlace = false }: { entry: Entry; showPlace?: boolean }) {
   return (
                 <li className="relative">
                   <span
@@ -157,6 +157,8 @@ export function ParcoursEntryCard({ entry: e }: { entry: Entry }) {
                       {e.period}
                     </p>
                   </div>
+
+                  {showPlace && e.place && <p className="mt-2 text-sm font-medium text-ocean">{e.place}</p>}
 
                   {(e.type || e.city || e.duration) && (
                     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">

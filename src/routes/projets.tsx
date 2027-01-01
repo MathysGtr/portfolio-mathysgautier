@@ -152,7 +152,7 @@ function Projets() {
         <header className="max-w-3xl px-8 pt-16 pb-10 sm:px-12 sm:pt-20 sm:pb-12">
           <p className="eyebrow text-ocean mb-12">L’envers du décor</p>
           <h1 className="mt-12 font-display text-5xl leading-[1.05] sm:text-6xl">
-            Projets, <em className="text-ocean">brouillons</em> &amp; ratures
+            Projets, <em className="not-italic text-ocean">brouillons</em> &amp; ratures
           </h1>
           <p className="mt-16 max-w-2xl text-base leading-relaxed text-muted-foreground">
             Sont rassemblées ici mes productions réalisées en dehors des rédactions&nbsp;: exercices

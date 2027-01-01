@@ -15,7 +15,7 @@ export function ProfileTitle({ wrap }: { wrap?: (children: ReactNode) => ReactNo
   const content = (
     <>
       Fouiller et croiser <br />
-      <span className="italic text-ocean">les données,</span>
+      <span className="text-ocean">les données,</span>
       <br />
       pour décrypter le réel.
     </>

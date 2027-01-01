@@ -77,7 +77,7 @@ export const datavizQueryOptions = queryOptions({
 export function DatavizIntro({ as: Title = "h1", wrap }: { as?: "h1" | "h2"; wrap?: (children: ReactNode) => ReactNode }) {
   const title = (
             <>
-            Visualisations de <em className="text-ocean">données</em>
+            Visualisations de <em className="not-italic text-ocean">données</em>
             </>
   );
   return (

@@ -15,7 +15,7 @@ export function ContactIntro({
 }) {
   const title = (
             <>
-            Une piste, <em className="text-ocean">une idée,</em> un projet&nbsp;?
+            Une piste, <em className="not-italic text-ocean">une idée,</em> un projet&nbsp;?
             </>
   );
   return (

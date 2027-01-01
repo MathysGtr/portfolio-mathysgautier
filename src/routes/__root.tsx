@@ -149,6 +149,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const [dockHidden, setDockHidden] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Le récit est l'accueil racine : la capsule du haut reste, ChapterNav remplace le rail.
   const isRecit = pathname === VIEW_PATHS.recit;
@@ -160,11 +161,32 @@ function SiteHeader() {
   const visibleNavItems = navItems.filter((item) => item.to !== "/projets" || hasProjets);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 120);
+    let previousY = Math.max(0, window.scrollY);
+    const mobile = window.matchMedia("(max-width: 767px)");
+    setDockHidden(false);
+    const onScroll = () => {
+      // Clamp rubber-band overscroll so reaching the bottom cannot mimic scrolling up.
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.min(maxY, Math.max(0, window.scrollY));
+      setScrolled(y > 120);
+      if (mobile.matches) {
+        if (y <= 6) setDockHidden(false);
+        else if (Math.abs(y - previousY) >= 6) setDockHidden(y > previousY);
+      }
+      if (y <= 6 || Math.abs(y - previousY) >= 6) previousY = y;
+    };
+    const onViewportChange = () => {
+      previousY = Math.max(0, window.scrollY);
+      setDockHidden(false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    mobile.addEventListener("change", onViewportChange);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      mobile.removeEventListener("change", onViewportChange);
+    };
+  }, [pathname]);
 
   return (
     <>
@@ -252,7 +274,9 @@ function SiteHeader() {
       {/* Mobile: compact liquid-glass dock fixed at the bottom */}
       <nav
         aria-label="Navigation principale"
-        className="fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] md:hidden"
+        aria-hidden={dockHidden}
+        inert={dockHidden}
+        className={`fixed right-0 bottom-0 left-0 z-50 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 motion-reduce:transition-none md:hidden ${dockHidden ? "pointer-events-none translate-y-full" : "translate-y-0"}`}
       >
         <div className="mx-4 mb-4 flex h-[60px] items-center justify-around rounded-2xl glass shadow-lg">
           {!isRecit && visibleNavItems.map((item) => {
