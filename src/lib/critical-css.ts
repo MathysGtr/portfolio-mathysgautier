@@ -1,8 +1,8 @@
 /**
  * CSS critique (above-the-fold) inliné dans le <head> :
  * jetons de couleur, polices système de repli, fond/typo du body et
- * squelette de la navigation. Le reste de la feuille de styles est chargé
- * de manière asynchrone (media="print" puis bascule sur "all").
+ * squelette de la navigation. La feuille complète est chargée normalement
+ * avant le premier affichage pour éviter une page sans mise en forme.
  */
 export const CRITICAL_CSS = `
 :root{

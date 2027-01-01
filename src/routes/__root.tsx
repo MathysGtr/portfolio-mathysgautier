@@ -119,9 +119,6 @@ const THEME_SCRIPT = `(function(){var mq=window.matchMedia('(prefers-color-schem
 /** Arrivée directe sur « / » avec la vue Onglets mémorisée : redirection avant l'affichage. */
 const VIEW_SCRIPT = `(function(){try{var v=localStorage.getItem('${VIEW_STORAGE_KEY}')||'${DEFAULT_VIEW}';if(location.pathname==='/'&&v==='onglets'){location.replace('${VIEW_PATHS.onglets}'+location.hash);}}catch(_){}})();`;
 
-/** Bascule la feuille de styles non critique de media="print" vers "all" une fois téléchargée. */
-const ASYNC_CSS_SCRIPT = `(function(){var l=document.querySelector('link[data-async-css]');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';});})();`;
-
 function RootShell({ children }: { children: ReactNode }) {
   const nonce = useRouter().options.ssr?.nonce;
   return (
@@ -131,13 +128,9 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* Le nonce CSP vient du routeur (option `ssr.nonce`) : seuls les scripts écrits ici
             le portent, jamais un contenu venu de la base. */}
         <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CRITICAL_CSS }} />
-        <link rel="stylesheet" href={appCss} media="print" data-async-css="" suppressHydrationWarning />
-        <noscript>
-          <link rel="stylesheet" href={appCss} />
-        </noscript>
+        <link rel="stylesheet" href={appCss} />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: VIEW_SCRIPT }} />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ASYNC_CSS_SCRIPT }} />
       </head>
       <body>
         {children}
