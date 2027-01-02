@@ -1,5 +1,10 @@
 # Corrections ciblées
 
+## Dépendances — 2 janvier 2027
+- [x] Lancer bun audit fix et fixer Vite à 8.1.7 minimum.
+- [x] Relever typescript-eslint pour corriger les alertes minimatch ; audit final : 42 alertes supprimées, aucune critique ou élevée.
+- [ ] Corriger l’alerte modérée esbuild transitive de drizzle-kit : attend une version amont compatible ; la dernière version publiée conserve la dépendance vulnérable. Aucun contournement forcé.
+
 ## Hébergement et ouverture — 1 janvier 2027
 - [x] Aligner les informations d’hébergement des deux pages juridiques sur la région technique vérifiée.
 - [x] Transmettre les requêtes publiques du serveur au navigateur sans inclure les données privées.
