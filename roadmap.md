@@ -1,5 +1,10 @@
 # Corrections ciblées
 
+## Appareil de secours — 2 janvier 2027
+- [x] Permettre l’ajout d’un second appareil et son choix à la connexion.
+- [x] Confirmer chaque désactivation, avec avertissement pour le dernier appareil.
+- [ ] Vérifier la compilation signalée ; aucun test ni contrôle visuel demandé.
+
 ## Dépendances — 2 janvier 2027
 - [x] Lancer bun audit fix et fixer Vite à 8.1.7 minimum.
 - [x] Relever typescript-eslint pour corriger les alertes minimatch ; audit final : 42 alertes supprimées, aucune critique ou élevée.

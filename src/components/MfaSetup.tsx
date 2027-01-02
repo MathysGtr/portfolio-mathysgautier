@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 
 type Factor = { id: string; status: string; friendly_name?: string };
 
@@ -15,6 +19,7 @@ export function MfaSetup() {
   const [enroll, setEnroll] = useState<{ id: string; qr: string; secret: string } | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [removeFactor, setRemoveFactor] = useState<Factor | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -31,16 +36,18 @@ export function MfaSetup() {
   const verified = factors.filter((f) => f.status === "verified");
 
   async function startEnroll() {
+    if (busy || verified.length >= 2) return;
     setError(null);
     setBusy(true);
     try {
       // Nettoie d'éventuels enrôlements inachevés
       for (const f of factors.filter((f) => f.status !== "verified")) {
-        await supabase.auth.mfa.unenroll({ factorId: f.id });
+        const { error } = await supabase.auth.mfa.unenroll({ factorId: f.id });
+        if (error) throw error;
       }
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: `Authenticator ${new Date().toLocaleDateString("fr-FR")}`,
+        friendlyName: `${verified.length ? "Appareil de secours" : "Appareil principal"} — ${new Date().toLocaleString("fr-FR")} (${Date.now()})`,
       });
       if (error) throw error;
       setEnroll({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
@@ -78,12 +85,36 @@ export function MfaSetup() {
   }
 
   async function remove(factorId: string) {
+    if (busy) return;
     setBusy(true);
     setError(null);
-    const { error } = await supabase.auth.mfa.unenroll({ factorId });
-    if (error) setError(error.message);
-    await refresh();
-    setBusy(false);
+    try {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId });
+      if (error) throw error;
+      setRemoveFactor(null);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de retirer cet appareil.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancelEnroll() {
+    if (!enroll || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: enroll.id });
+      if (error) throw error;
+      setEnroll(null);
+      setCode("");
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible d’annuler l’activation.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -103,7 +134,7 @@ export function MfaSetup() {
               <span>✅ Activée — {f.friendly_name ?? "Application d’authentification"}</span>
               <button
                 type="button"
-                onClick={() => void remove(f.id)}
+                onClick={() => { setError(null); setRemoveFactor(f); }}
                 disabled={busy}
                 className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted disabled:opacity-50"
               >
@@ -112,7 +143,9 @@ export function MfaSetup() {
             </div>
           ))}
         </div>
-      ) : enroll ? (
+      ) : null}
+
+      {!loading && (enroll ? (
         <form onSubmit={confirmEnroll} className="mt-4 space-y-3">
           <img src={enroll.qr} alt="QR code à scanner" className="h-44 w-44 bg-white p-2" />
           <p className="text-xs text-muted-foreground">
@@ -124,6 +157,8 @@ export function MfaSetup() {
             inputMode="numeric"
             autoComplete="one-time-code"
             placeholder="Code à 6 chiffres"
+            aria-label="Code à 6 chiffres"
+            maxLength={6}
             className="w-48 rounded-md border border-border bg-paper px-3 py-2 text-sm"
           />
           <div className="flex gap-2">
@@ -136,23 +171,52 @@ export function MfaSetup() {
             </button>
             <button
               type="button"
-              onClick={() => setEnroll(null)}
+              onClick={() => void cancelEnroll()}
+              disabled={busy}
               className="rounded-md border border-border px-4 py-2 text-sm"
             >
               Annuler
             </button>
           </div>
         </form>
-      ) : (
+      ) : verified.length < 2 ? (
         <button
           type="button"
           onClick={() => void startEnroll()}
           disabled={busy}
           className="mt-4 rounded-md bg-foreground px-4 py-2 text-sm text-background disabled:opacity-50"
         >
-          Activer la double authentification
+          {verified.length ? "Ajouter un appareil de secours" : "Activer la double authentification"}
         </button>
+      ) : null)}
+
+      {!loading && verified.length === 1 && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Enregistre un second appareil pour pouvoir te connecter si le premier est indisponible.
+        </p>
       )}
+
+      <AlertDialog open={!!removeFactor} onOpenChange={(open) => { if (!open && !busy) setRemoveFactor(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Retirer cet appareil ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {removeFactor?.friendly_name ?? "Application d’authentification"} ne pourra plus générer de code pour ce compte.
+              {verified.length <= 1
+                ? " Il s’agit du dernier appareil : les modifications seront bloquées jusqu’à l’activation d’un nouvel appareil."
+                : " L’autre appareil restera utilisable pour la double authentification."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Annuler</AlertDialogCancel>
+            <AlertDialogAction disabled={busy} onClick={(event) => {
+              event.preventDefault();
+              if (removeFactor) void remove(removeFactor.id);
+            }}>Confirmer la désactivation</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </div>

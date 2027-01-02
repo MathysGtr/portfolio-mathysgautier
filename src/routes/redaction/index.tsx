@@ -22,6 +22,7 @@ function RedactionAuth() {
   const [error, setError] = useState<string | null>(null);
   /** Facteur TOTP à valider quand la 2FA est active sur le compte. */
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaFactors, setMfaFactors] = useState<{ id: string; friendly_name?: string }[]>([]);
   const [code, setCode] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [failures, setFailures] = useState(0);
@@ -66,8 +67,10 @@ function RedactionAuth() {
       if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
         const { data: factors, error: fErr } = await supabase.auth.mfa.listFactors();
         if (fErr) throw fErr;
-        const totp = factors?.totp?.find((f) => f.status === "verified");
+        const available = factors?.totp?.filter((f) => f.status === "verified") ?? [];
+        const totp = available[0];
         if (!totp) throw new Error("Aucune application d’authentification enrôlée.");
+        setMfaFactors(available);
         setMfaFactorId(totp.id);
         return;
       }
@@ -107,6 +110,7 @@ function RedactionAuth() {
   async function handleCancelMfa() {
     await supabase.auth.signOut();
     setMfaFactorId(null);
+    setMfaFactors([]);
     setCode("");
     setPassword("");
   }
@@ -123,6 +127,20 @@ function RedactionAuth() {
 
       {mfaFactorId ? (
         <form onSubmit={handleVerify} className="mt-8 space-y-4">
+          {mfaFactors.length > 1 && (
+            <div>
+              <label htmlFor="mfa-device" className="block text-xs uppercase tracking-widest text-muted-foreground">
+                Appareil d’authentification
+              </label>
+              <select id="mfa-device" value={mfaFactorId} disabled={loading}
+                onChange={(event) => { setMfaFactorId(event.target.value); setCode(""); setError(null); }}
+                className="mt-1 w-full rounded-md border border-border bg-paper px-3 py-2 text-sm">
+                {mfaFactors.map((factor, index) => (
+                  <option key={factor.id} value={factor.id}>{factor.friendly_name ?? `Appareil ${index + 1}`}</option>
+                ))}
+              </select>
+            </div>
+          )}
           <div>
             <label
               className="block text-xs uppercase tracking-widest text-muted-foreground"
