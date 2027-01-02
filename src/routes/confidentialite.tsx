@@ -96,10 +96,12 @@ function Confidentialite() {
         <section>
           <h2 className="font-serif text-2xl">Hébergement et transferts hors UE</h2>
           <p className="mt-3 text-muted-foreground">
-            Le site est distribué par Cloudflare, Inc. (États-Unis) via son réseau mondial ; la base de données,
-            l’authentification de l’espace rédaction et les fichiers médias sont gérés par Lovable Cloud. La région
-            d’hébergement et les garanties applicables aux éventuels transferts doivent être confirmées auprès des
-            prestataires ; aucune localisation précise n’est garantie ici.
+            Le site est distribué par Cloudflare, Inc. (États-Unis) via son réseau mondial ;
+            l’authentification de l’espace rédaction est gérée par Lovable Cloud. La base de données
+            est gérée par Lovable Cloud ; sa région technique est Zurich (Suisse), en Europe mais hors
+            Union européenne. Les fichiers médias sont également gérés par Lovable Cloud ; leur
+            localisation précise n’a pas été vérifiée séparément. Cette région ne garantit pas que
+            tous les traitements et transferts restent dans l’Union européenne.
           </p>
         </section>
 

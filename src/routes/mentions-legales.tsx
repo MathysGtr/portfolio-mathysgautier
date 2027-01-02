@@ -59,8 +59,11 @@ function MentionsLegales() {
             ). Les contenus sont servis depuis le réseau mondial de Cloudflare : certaines requêtes
             techniques peuvent donc transiter hors de l’Union européenne. Ces transferts sont
             encadrés par les clauses contractuelles types de la Commission européenne et par le
-            Data Privacy Framework. La base de données et les fichiers médias sont hébergés dans
-            l’Union européenne.
+            Data Privacy Framework. La base de données est gérée par Lovable Cloud ; sa région
+            technique est Zurich (Suisse), en Europe mais hors Union européenne. Les fichiers médias
+            sont également gérés par Lovable Cloud ; leur localisation précise n’a pas été vérifiée
+            séparément. Cette région ne garantit pas que tous les traitements et transferts restent
+            dans l’Union européenne.
           </p>
         </section>
 

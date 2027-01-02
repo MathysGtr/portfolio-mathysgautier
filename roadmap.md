@@ -1,5 +1,12 @@
 # Corrections ciblées
 
+## Hébergement et ouverture — 1 janvier 2027
+- [x] Aligner les informations d’hébergement des deux pages juridiques sur la région technique vérifiée.
+- [x] Transmettre les requêtes publiques du serveur au navigateur sans inclure les données privées.
+- [x] Limiter l’ouverture à 2 secondes, une fois par session d’onglet, interrompue au clic/défilement.
+- [x] Attendre la fin de l’ouverture avant le premier affichage du bandeau cookies.
+- [x] Journal de compilation : build OK ; aucun test ni capture demandé.
+
 ## Décoration du profil — 1 janvier 2027
 - [x] Remplacer les bulles de « croiser » par le même soulignement que « Fouiller » ; préférence mise à jour.
 

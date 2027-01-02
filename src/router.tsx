@@ -1,6 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { getGlobalStartContext } from "@tanstack/react-start";
+import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { isPublicQueryKey } from "./lib/public-query-cache";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -29,6 +31,17 @@ export const getRouter = () => {
     // (désactivé automatiquement si prefers-reduced-motion est actif, cf. styles.css).
     defaultViewTransition: true,
     ...(nonce ? { ssr: { nonce } } : {}),
+  });
+
+  setupRouterSsrQueryIntegration({
+    router,
+    queryClient,
+    wrapQueryClient: false,
+    dehydrateOptions: {
+      shouldDehydrateQuery: (query) =>
+        query.state.status === "success" && isPublicQueryKey(query.queryKey),
+      shouldDehydrateMutation: () => false,
+    },
   });
 
   return router;

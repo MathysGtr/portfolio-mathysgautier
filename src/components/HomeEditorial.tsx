@@ -57,10 +57,9 @@ export const homeEditorialQueryOptions = queryOptions({
 
 // Une visite interne de l'accueil ne rejoue pas l'ouverture déjà affichée.
 let editorialIntroDone = false;
+const INTRO_SESSION_KEY = "mg-editorial-intro-done";
 
-const OPENING_MS = 4500;
-const OPENING_MS_PORTRAIT = 3000;
-const OPENING_MS_LIGHT = 1800;
+const OPENING_MS = 2000;
 /** Le nom reste seul à l'écran pendant ce temps, comme dans la page reçue du serveur. */
 const NAME_MS = 700;
 export const WAVE_COVERS = { desktop: 8, portrait: 6 } as const;
@@ -83,7 +82,7 @@ function shouldUseLightOpening(): boolean {
  */
 function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void, light = false) {
   const portrait = window.matchMedia("(max-width: 899px)").matches;
-  const duration = light ? OPENING_MS_LIGHT : portrait ? OPENING_MS_PORTRAIT : OPENING_MS;
+  const duration = OPENING_MS;
   const viewWidth = opening.clientWidth;
   const height = opening.clientHeight;
   const centerX = viewWidth / 2;
@@ -112,14 +111,34 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
       ),
     );
   const finish = () => {
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      if (!cancelled) onEnd();
-    }, duration);
-    return () => {
-      cancelled = true;
+    let ended = false;
+    const removeListeners = () => {
+      window.removeEventListener("click", end, true);
+      window.removeEventListener("wheel", end);
+      window.removeEventListener("touchmove", end);
+      window.removeEventListener("scroll", end);
+      motion.removeEventListener("change", end);
+    };
+    const end = () => {
+      if (ended) return;
+      ended = true;
       window.clearTimeout(timer);
       animations.forEach((animation) => animation.cancel());
+      removeListeners();
+      onEnd();
+    };
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setTimeout(end, duration);
+    window.addEventListener("click", end, { capture: true, passive: true });
+    window.addEventListener("wheel", end, { passive: true });
+    window.addEventListener("touchmove", end, { passive: true });
+    window.addEventListener("scroll", end, { passive: true });
+    motion.addEventListener("change", end);
+    return () => {
+      ended = true;
+      window.clearTimeout(timer);
+      animations.forEach((animation) => animation.cancel());
+      removeListeners();
     };
   };
   // Le titre, les libellés et les boutons n'apparaissent qu'à la fin, sans aucun déplacement.
@@ -151,7 +170,7 @@ function playOpening(stage: HTMLElement, opening: HTMLElement, onEnd: () => void
     );
 
   if (light) {
-    // Connexion économe ou lente : le nom, puis la simple apparition des cartes, en 1,8 s.
+    // Connexion économe ou lente : le nom, puis la simple apparition des cartes.
     stage.querySelectorAll<HTMLElement>(".editorial-gallery .editorial-image").forEach((card, index) => {
       const start = Math.min(at(0.5), at(0.1) + index * 0.04);
       animations.push(
@@ -292,23 +311,30 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(false);
   const [lightOpening, setLightOpening] = useState(false);
-  const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>(() =>
-    typeof window !== "undefined" && editorialIntroDone ? "done" : undefined,
-  );
+  const [intro, setIntro] = useState<"done" | "play" | "ready" | undefined>();
+  const introInitialized = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const media = window.matchMedia("(max-width: 899px)");
     const update = () => setPortrait(media.matches);
     update();
-    setLightOpening(shouldUseLightOpening());
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  useEffect(() => {
-    if (editorialIntroDone) return;
+  useLayoutEffect(() => {
+    if (introInitialized.current) return;
+    introInitialized.current = true;
+    let seen = editorialIntroDone;
+    try {
+      seen ||= window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      // Le cache mémoire suffit si le stockage de session est indisponible.
+    }
     editorialIntroDone = true;
-    setIntro(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "play");
+    setLightOpening(shouldUseLightOpening());
+    setIntro(seen ? "done" : window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "play");
   }, []);
   useLayoutEffect(() => {
     if (intro !== "play") return;
@@ -338,6 +364,11 @@ export function HomeEditorial({ titleAs: Title = "h2" }: { titleAs?: "h2" | "p" 
     ),
   ].slice(0, EDITORIAL_COUNT);
   const selected = featured.find((article) => article.id === selectedId);
+  useLayoutEffect(() => {
+    if (intro === "ready" || intro === "done" || featured.length === 0) {
+      window.dispatchEvent(new Event("mg-editorial-opening-end"));
+    }
+  }, [intro, featured.length]);
   const waveCovers = lightOpening
     ? []
     : covers

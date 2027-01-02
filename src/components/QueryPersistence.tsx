@@ -1,25 +1,11 @@
 import { useLayoutEffect } from "react";
-import { dehydrate, hydrate, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { dehydrate, hydrate, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { isPublicQueryKey } from "@/lib/public-query-cache";
 
 const CACHE_KEY = "mg-query-cache";
 const CACHE_MAX_AGE = 5 * 60 * 1000;
 const CACHE_BUSTER = "v3-public-only";
-
-const PUBLIC_QUERY_KEYS = new Set([
-  "portfolio",
-  "projets",
-  "projets-count",
-  "parcours",
-  "dataviz-projects",
-  "home-highlights",
-  "home-editorial-favorites",
-  "recit-chapters",
-]);
-
-function isPublicQueryKey(queryKey: QueryKey): boolean {
-  return queryKey.length === 1 && typeof queryKey[0] === "string" && PUBLIC_QUERY_KEYS.has(queryKey[0]);
-}
 
 interface PersistedQueryCache {
   timestamp: number;

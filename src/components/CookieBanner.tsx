@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 
 import { CONSENT_EVENT, readConsent, resetConsent, saveConsent } from "@/lib/consent";
 
@@ -18,23 +19,34 @@ export function CookiePreferencesButton({ className = "" }: { className?: string
  * Deux catégories : nécessaire (toujours actif) et mesure d'audience (désactivée par défaut).
  */
 export function CookieBanner() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isLoading = useRouterState({ select: (state) => state.isLoading });
   const [visible, setVisible] = useState(false);
   const [preferences, setPreferences] = useState(false);
   const [analytics, setAnalytics] = useState(false);
 
   useEffect(() => {
+    setVisible(false);
     const show = () => setVisible(readConsent() === null);
+    const isHome = pathname === "/" || pathname === "/onglets";
+    const showWhenReady = () => {
+      const scene = document.querySelector(".editorial-scene");
+      if (isHome && ((scene && !scene.matches('[data-intro="ready"], [data-intro="done"]')) || (!scene && isLoading))) return;
+      show();
+    };
     const idle = typeof window.requestIdleCallback === "function"
-      ? window.requestIdleCallback(show, { timeout: 1000 }) : null;
-    const timer = idle === null ? window.setTimeout(show, 250) : null;
+      ? window.requestIdleCallback(showWhenReady, { timeout: 1000 }) : null;
+    const timer = idle === null ? window.setTimeout(showWhenReady, 250) : null;
     const onChange = show;
+    window.addEventListener("mg-editorial-opening-end", show);
     window.addEventListener(CONSENT_EVENT, onChange);
     return () => {
       if (idle !== null) window.cancelIdleCallback(idle);
       if (timer !== null) window.clearTimeout(timer);
       window.removeEventListener(CONSENT_EVENT, onChange);
+      window.removeEventListener("mg-editorial-opening-end", show);
     };
-  }, []);
+  }, [pathname, isLoading]);
 
   if (!visible) return null;
 
